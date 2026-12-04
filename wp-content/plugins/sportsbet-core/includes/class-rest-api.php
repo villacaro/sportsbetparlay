@@ -1,0 +1,220 @@
+<?php
+/**
+ * REST API Interna de Sportsbet Parlay (`/wp-json/sbp/v1/...`).
+ *
+ * Endpoints:
+ * - GET  /wp-json/sbp/v1/matches               (Marcadores en vivo y calendario)
+ * - GET  /wp-json/sbp/v1/draws                 (Sorteos abiertos y resultados)
+ * - GET  /wp-json/sbp/v1/wallet                (Saldo e historial del usuario autenticado)
+ * - POST /wp-json/sbp/v1/lottery/tickets       (Emitir carrito de tickets con débito atómico)
+ * - POST /wp-json/sbp/v1/wallet/deposit        (Solicitar recarga)
+ * - POST /wp-json/sbp/v1/wallet/withdrawal     (Solicitar retiro con bloqueo de fondos)
+ * - POST /wp-json/sbp/v1/casino/waitlist       (Registro de interés para Casino Fase 2)
+ */
+
+declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+final class SBP_REST_API {
+
+	public const NAMESPACE = 'sbp/v1';
+
+	public static function register_routes(): void {
+		register_rest_route(
+			self::NAMESPACE,
+			'/matches',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_matches' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/draws',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_draws' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/wallet',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_wallet' ),
+				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/lottery/tickets',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'create_tickets' ),
+				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/wallet/deposit',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'request_deposit' ),
+				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/wallet/withdrawal',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'request_withdrawal' ),
+				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/casino/waitlist',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'join_casino_waitlist' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+
+	public static function check_logged_in(): bool {
+		return is_user_logged_in();
+	}
+
+	public static function get_matches( WP_REST_Request $request ): WP_REST_Response {
+		$sport  = sanitize_key( (string) $request->get_param( 'sport' ) );
+		$status = sanitize_key( (string) $request->get_param( 'status' ) );
+
+		$response = new WP_REST_Response(
+			array(
+				'matches'    => SBP_Live_Feed::get_matches( $sport, $status ),
+				'live_count' => SBP_Live_Feed::count_live(),
+				'updated_at' => current_time( 'c' ),
+			),
+			200
+		);
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
+	}
+
+	public static function get_draws( WP_REST_Request $request ): WP_REST_Response {
+		$status = sanitize_key( (string) $request->get_param( 'status' ) );
+
+		$response = new WP_REST_Response(
+			array(
+				'draws' => SBP_Lottery_CPT::get_draws( $status ),
+			),
+			200
+		);
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
+	}
+
+	public static function get_wallet(): WP_REST_Response {
+		$user_id = get_current_user_id();
+		$response = new WP_REST_Response(
+			array(
+				'wallet'       => SBP_Wallet::get_wallet( $user_id ),
+				'transactions' => SBP_Wallet::get_transactions( $user_id, 20 ),
+				'tickets'      => SBP_Lottery_Tickets::get_user_tickets( $user_id, 20 ),
+			),
+			200
+		);
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
+	}
+
+	public static function create_tickets( WP_REST_Request $request ): WP_REST_Response {
+		$params = $request->get_json_params();
+		$items  = isset( $params['items'] ) && is_array( $params['items'] ) ? $params['items'] : array();
+
+		$result = SBP_Lottery_Tickets::place_cart( get_current_user_id(), $items );
+		if ( is_wp_error( $result ) ) {
+			return new WP_REST_Response( array( 'message' => $result->get_error_message() ), 400 );
+		}
+
+		return new WP_REST_Response( $result, 201 );
+	}
+
+	public static function request_deposit( WP_REST_Request $request ): WP_REST_Response {
+		$params = $request->get_json_params();
+		$amount = isset( $params['amount'] ) ? (float) $params['amount'] : 0.0;
+		$method = isset( $params['method'] ) ? sanitize_text_field( (string) $params['method'] ) : 'Pago Móvil';
+		$ref    = isset( $params['reference'] ) ? sanitize_text_field( (string) $params['reference'] ) : '';
+
+		$result = SBP_Payments::create_deposit_request( get_current_user_id(), $amount, $method, $ref );
+		if ( is_wp_error( $result ) ) {
+			return new WP_REST_Response( array( 'message' => $result->get_error_message() ), 400 );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'message' => 'Solicitud de recarga registrada. En breve un operador acreditará tu saldo.',
+				'data'    => $result,
+			),
+			201
+		);
+	}
+
+	public static function request_withdrawal( WP_REST_Request $request ): WP_REST_Response {
+		$params = $request->get_json_params();
+		$amount = isset( $params['amount'] ) ? (float) $params['amount'] : 0.0;
+		$method = isset( $params['method'] ) ? sanitize_text_field( (string) $params['method'] ) : 'Transferencia';
+		$dest   = isset( $params['destination'] ) ? sanitize_text_field( (string) $params['destination'] ) : '';
+
+		$result = SBP_Payments::create_withdrawal_request( get_current_user_id(), $amount, $method, $dest );
+		if ( is_wp_error( $result ) ) {
+			return new WP_REST_Response( array( 'message' => $result->get_error_message() ), 400 );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'message' => 'Solicitud de retiro creada y monto reservado correctamente.',
+				'data'    => $result,
+			),
+			201
+		);
+	}
+
+	public static function join_casino_waitlist( WP_REST_Request $request ): WP_REST_Response {
+		$params = $request->get_json_params();
+		$email  = isset( $params['email'] ) ? sanitize_email( (string) $params['email'] ) : '';
+
+		if ( ! is_email( $email ) ) {
+			return new WP_REST_Response( array( 'message' => 'Por favor ingresa un correo electrónico válido.' ), 400 );
+		}
+
+		$list = get_option( 'sbp_casino_waitlist', array() );
+		if ( ! is_array( $list ) ) {
+			$list = array();
+		}
+		if ( ! in_array( $email, $list, true ) ) {
+			$list[] = $email;
+			update_option( 'sbp_casino_waitlist', $list, false );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'message' => '¡Listo! Te avisaremos en exclusiva cuando inauguremos el Casino Online (Fase 2).',
+			),
+			200
+		);
+	}
+}

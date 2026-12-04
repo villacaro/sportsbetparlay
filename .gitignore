@@ -1,0 +1,11 @@
+# Archivos locales / temporales
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.local
+
+# Caché y datos temporales de WordPress local
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/

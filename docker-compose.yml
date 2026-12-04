@@ -1,0 +1,84 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: sbp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: sportsbet_parlay
+      MYSQL_USER: sbp_user
+      MYSQL_PASSWORD: sbp_password_2026
+      MYSQL_ROOT_PASSWORD: sbp_root_password_2026
+    volumes:
+      - sbp_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psbp_root_password_2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:6.7-php8.2-apache
+    container_name: sbp-wordpress
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - "8085:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: sbp_user
+      WORDPRESS_DB_PASSWORD: sbp_password_2026
+      WORDPRESS_DB_NAME: sportsbet_parlay
+      WORDPRESS_DEBUG: "1"
+    volumes:
+      - sbp_wp_core:/var/www/html
+      - ./wp-content/themes/sportsbet-parlay:/var/www/html/wp-content/themes/sportsbet-parlay
+      - ./wp-content/plugins/sportsbet-core:/var/www/html/wp-content/plugins/sportsbet-core
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    container_name: sbp-wpcli
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_started
+    user: "33:33"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: sbp_user
+      WORDPRESS_DB_PASSWORD: sbp_password_2026
+      WORDPRESS_DB_NAME: sportsbet_parlay
+    volumes:
+      - sbp_wp_core:/var/www/html
+      - ./wp-content/themes/sportsbet-parlay:/var/www/html/wp-content/themes/sportsbet-parlay
+      - ./wp-content/plugins/sportsbet-core:/var/www/html/wp-content/plugins/sportsbet-core
+    entrypoint: >
+      sh -c '
+        echo "Esperando a que WordPress copie archivos base..."
+        until [ -f /var/www/html/wp-config.php ]; do sleep 2; done
+        sleep 3
+        if ! wp core is-installed --path=/var/www/html; then
+          wp core install \
+            --path=/var/www/html \
+            --url="http://localhost:8085" \
+            --title="Sportsbet Parlay" \
+            --admin_user="admin" \
+            --admin_password="Sportsbet2026!" \
+            --admin_email="admin@sportbetparley.com" \
+            --skip-email
+        fi
+        wp language core install es_ES --activate --path=/var/www/html || true
+        wp option update blogdescription "Noticias Deportivas, En Vivo y Loterías" --path=/var/www/html
+        wp option update users_can_register 1 --path=/var/www/html
+        wp rewrite structure "/%postname%/" --hard --path=/var/www/html
+        wp theme activate sportsbet-parlay --path=/var/www/html
+        wp plugin activate sportsbet-core --path=/var/www/html
+        wp rewrite flush --hard --path=/var/www/html
+        echo "SPORTSBET_PARLAY_READY"
+      '
+
+volumes:
+  sbp_db_data:
+  sbp_wp_core:

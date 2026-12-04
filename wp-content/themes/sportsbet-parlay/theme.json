@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 2,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "1240px",
+      "wideSize": "1380px"
+    },
+    "color": {
+      "palette": [
+        { "slug": "magenta", "color": "#C81D77", "name": "Magenta Deportivo" },
+        { "slug": "magenta-dark", "color": "#A2145F", "name": "Magenta Oscuro" },
+        { "slug": "graphite", "color": "#12151E", "name": "Grafito Oscuro" },
+        { "slug": "graphite-card", "color": "#1B2030", "name": "Grafito Tarjeta" },
+        { "slug": "score-green", "color": "#0F9D58", "name": "Verde Marcador" },
+        { "slug": "live-red", "color": "#E53935", "name": "Rojo En Vivo" },
+        { "slug": "surface-light", "color": "#F7F8FA", "name": "Fondo Claro" },
+        { "slug": "white", "color": "#FFFFFF", "name": "Blanco Editorial" },
+        { "slug": "ink", "color": "#161B26", "name": "Texto Principal" },
+        { "slug": "muted", "color": "#5C667A", "name": "Texto Secundario" }
+      ]
+    },
+    "typography": {
+      "fontFamilies": [
+        {
+          "fontFamily": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          "slug": "sans",
+          "name": "Inter Sans"
+        },
+        {
+          "fontFamily": "'Oswald', 'Barlow Condensed', Impact, sans-serif",
+          "slug": "display",
+          "name": "Sports Display"
+        }
+      ]
+    },
+    "spacing": {
+      "units": ["px", "rem", "%"]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--wp--preset--color--surface-light)",
+      "text": "var(--wp--preset--color--ink)"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--sans)",
+      "lineHeight": "1.6"
+    }
+  }
+}
