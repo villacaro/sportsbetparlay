@@ -58,6 +58,16 @@ final class SBP_Lottery_CPT {
 				'digits'      => 3,
 				'description' => 'Acierta las 3 cifras exactas en Triple B. Paga 600x.',
 			),
+			'triple_c'           => array(
+				'label'       => 'Triple C',
+				'group'       => 'triples',
+				'short'       => '3 cifras',
+				'multiplier'  => 600,
+				'placeholder' => 'Ej. 905 (000 al 999)',
+				'kind'        => 'triple',
+				'digits'      => 3,
+				'description' => 'Acierta las 3 cifras exactas en Triple C. Paga 600x.',
+			),
 			'triple_signo'       => array(
 				'label'       => 'Triple + Signo',
 				'group'       => 'triples',

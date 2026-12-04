@@ -156,9 +156,12 @@
   updateCountdowns();
   setInterval(updateCountdowns, 1000);
 
-  // 5. Taquilla Oficial de EL ARREJUNTAO (`/loterias/` — 3 Cards: Triples, 77 Animalitos y El Pegadito).
+  // 5. Taquilla Oficial de EL ARREJUNTAO (`/loterias/` — 3 Cards superiores clicables que abren el configurador).
   const taquilla = document.querySelector('[data-sbp-taquilla]');
   if (taquilla) {
+    const productCards = taquilla.querySelectorAll('[data-product-card]');
+    const modePanels = taquilla.querySelectorAll('[data-mode-panel]');
+    const builderHeading = taquilla.querySelector('[data-builder-heading]');
     const drawButtons = taquilla.querySelectorAll('[data-draw-select]');
     const cartItemsEl = taquilla.querySelector('[data-cart-items]');
     const cartCountEl = taquilla.querySelector('[data-cart-count]');
@@ -170,9 +173,32 @@
     let selectedDraw = null;
     const cart = [];
 
+    const headingMap = {
+      pegadito: '2. Configura tu Jugada — El Pegadito',
+      animalitos: '2. Configura tu Jugada — Animalito El Arrejuntao (77)',
+      triples: '2. Configura tu Jugada — Triple A, B, C y Triple con Signo',
+    };
+
+    function openProductCard(key) {
+      productCards.forEach((c) => c.classList.toggle('is-selected', c.getAttribute('data-product-card') === key));
+      modePanels.forEach((p) => {
+        p.hidden = p.getAttribute('data-mode-panel') !== key;
+      });
+      if (builderHeading && headingMap[key]) {
+        builderHeading.textContent = headingMap[key];
+      }
+    }
+
+    productCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const key = card.getAttribute('data-product-card') || 'animalitos';
+        openProductCard(key);
+      });
+    });
+
     function selectDraw(btn) {
       if (!btn) return;
-      drawButtons.forEach((b) => b.classList.toggle('is-selected', b === btn));
+      drawButtons.forEach((b) => b.classList.toggle('sbp-chip--accent', b === btn));
       selectedDraw = {
         id: parseInt(btn.getAttribute('data-draw-id') || '0', 10),
         title: btn.getAttribute('data-draw-title') || 'El Arrejuntao',
@@ -278,7 +304,7 @@
           showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
           return;
         }
-        const labelMap = { triple_a: 'Triple A', triple_b: 'Triple B', triple_signo: 'Triple + Signo' };
+        const labelMap = { triple_a: 'Triple A', triple_b: 'Triple B', triple_c: 'Triple C', triple_signo: 'Triple + Signo' };
         const selection = tripleMode === 'triple_signo'
           ? `${digits} - ${zodiacSelect?.value || 'Aries'}`
           : digits;

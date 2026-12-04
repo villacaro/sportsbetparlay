@@ -44,20 +44,22 @@ $resolve_hero_img = static function ( WP_Post $post, int $slot ) use ( $photo_po
 	if ( has_post_thumbnail( $post->ID ) ) {
 		return (string) get_the_post_thumbnail_url( $post->ID, 'large' );
 	}
+	$base = get_template_directory_uri() . '/assets/images/';
+	if ( 0 === $slot ) {
+		return $base . 'hero-futbol-main.jpg';
+	}
 	$sport = sbp_get_post_sport( (int) $post->ID );
 	$slug  = $sport['slug'];
-	$idx   = $photo_cursors[ $slug ] ?? 0;
-	if ( ! empty( $photo_pool[ $slug ][ $idx ] ) ) {
-		$photo_cursors[ $slug ] = $idx + 1;
-		return (string) $photo_pool[ $slug ][ $idx ];
+	if ( 'beisbol' === $slug ) {
+		return $base . 'hero-beisbol-sub.jpg';
 	}
-	if ( 0 === $slot ) {
-		return get_template_directory_uri() . '/assets/images/banner-champions.jpg';
+	if ( 'formula-1' === $slug ) {
+		return $base . 'hero-f1-sub.jpg';
 	}
 	if ( 1 === $slot ) {
-		return get_template_directory_uri() . '/assets/images/banner-en-vivo.jpg';
+		return $base . 'hero-futbol-sub.jpg';
 	}
-	return '';
+	return $base . 'banner-champions.jpg';
 };
 ?>
 <section class="sbp-section">

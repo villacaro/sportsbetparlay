@@ -120,10 +120,15 @@ function sbp_render_article_media( int $post_id, string $size = 'large', bool $i
 
 	$fallback_img = '';
 	if ( ! has_post_thumbnail( $post_id ) ) {
-		if ( str_contains( $title, 'champions' ) || ( $is_hero && 'futbol' === $sport['slug'] ) ) {
-			$fallback_img = get_template_directory_uri() . '/assets/images/banner-champions.jpg';
-		} elseif ( str_contains( $title, 'en vivo' ) || str_contains( $title, 'vinotinto' ) ) {
-			$fallback_img = get_template_directory_uri() . '/assets/images/banner-en-vivo.jpg';
+		$base = get_template_directory_uri() . '/assets/images/';
+		if ( str_contains( $title, 'champions' ) ) {
+			$fallback_img = $base . 'banner-champions.jpg';
+		} elseif ( 'futbol' === $sport['slug'] ) {
+			$fallback_img = ( 0 === $post_id % 2 ) ? $base . 'hero-futbol-main.jpg' : $base . 'hero-futbol-sub.jpg';
+		} elseif ( 'beisbol' === $sport['slug'] ) {
+			$fallback_img = $base . 'hero-beisbol-sub.jpg';
+		} elseif ( 'formula-1' === $sport['slug'] ) {
+			$fallback_img = $base . 'hero-f1-sub.jpg';
 		}
 	}
 	?>

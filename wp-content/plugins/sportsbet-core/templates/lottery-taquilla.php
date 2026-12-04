@@ -1,11 +1,10 @@
 <?php
 /**
  * Plantilla de Plugin: Taquilla Oficial Exclusiva de EL ARREJUNTAO (`/loterias/`).
- * Producto único autorizado (Lotería de Cojedes / Servicios Integrados Triple 7).
- * Separado en 3 tarjetas independientes:
- *   1) Triples (Triple A, Triple B, Triple + Signo)
- *   2) Animalitos (77 Animalitos: 0, 00 y 01–75)
- *   3) El Pegadito
+ * Distribución de 3 tarjetas superiores clicables que abren el configurador de apuesta debajo:
+ *   Card 1 (Izq):    El Pegadito
+ *   Card 2 (Centro): Animalito El Arrejuntao (77 animalitos)
+ *   Card 3 (Der):    El Arrejuntao Triple A, B, C y Triple con Signo
  * (El Arrimao no se incluye todavía.)
  */
 
@@ -16,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $open_draws       = SBP_Lottery_CPT::get_draws( 'abierto' );
+$next_draw        = $open_draws[0] ?? null;
+$next_close_ts    = $next_draw ? (int) $next_draw['close_ts'] : 0;
+$next_close_label = $next_draw ? (string) $next_draw['hora_label'] : '7:00 PM';
 $official_results = SBP_Lottery_CPT::get_official_arrejuntao_results();
 $animalitos       = SBP_Lottery_CPT::get_animalitos();
 $zodiac_signs     = SBP_Lottery_CPT::get_zodiac_signs();
@@ -25,9 +27,9 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 <section class="sbp-taquilla" data-sbp-taquilla>
 	<div class="sbp-taquilla__header">
 		<div>
-			<span class="sbp-badge sbp-badge--magenta">TAQUILLA OFICIAL AUTORIZADA · LOTERÍA DE COJEDES</span>
-			<h1>🍀 El Arrejuntao — Taquilla Oficial</h1>
-			<p>Producto único autorizado. 5 sorteos diarios (10:00 AM · 1:00 PM · 4:00 PM · 7:00 PM · 11:00 PM, hora Venezuela).</p>
+			<span class="sbp-badge sbp-badge--magenta">TAQUILLA OFICIAL · LOTERÍA DE COJEDES</span>
+			<h1>EL ARREJUNTAO — APUESTAS EN LÍNEA</h1>
+			<p>Producto único autorizado. Selecciona una tarjeta para configurar tu jugada y recibe pagos automáticos en tu billetera única.</p>
 		</div>
 		<div class="sbp-taquilla__wallet-pill">
 			<?php if ( $is_logged_in && $wallet ) : ?>
@@ -44,49 +46,147 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 
 	<div class="sbp-taquilla__grid">
 		<div class="sbp-taquilla__main">
-			<!-- Paso 1: Horario del Sorteo de El Arrejuntao -->
-			<h2 class="sbp-dark-heading">1. Elige el Horario de El Arrejuntao</h2>
-			<div class="sbp-schedule-grid">
-				<?php foreach ( $open_draws as $index => $draw ) : ?>
-					<button
-						type="button"
-						class="sbp-schedule-pill <?php echo 0 === $index ? 'is-selected' : ''; ?>"
-						data-draw-select
-						data-draw-id="<?php echo esc_attr( (string) $draw['id'] ); ?>"
-						data-draw-title="<?php echo esc_attr( $draw['title'] ); ?>"
-					>
-						<strong>🕒 <?php echo esc_html( $draw['hora_label'] ); ?></strong>
-						<span data-countdown="<?php echo esc_attr( (string) $draw['close_ts'] ); ?>">
-							<?php echo esc_html( $draw['hora_cierre'] ); ?>
-						</span>
-					</button>
-				<?php endforeach; ?>
+			<!-- Paso 1: 3 Cards Horizontales Clicables (Distribución exacta solicitada) -->
+			<h2 class="sbp-dark-heading">1. Elige tu Modalidad de El Arrejuntao</h2>
+			<div class="sbp-draws-grid">
+				<!-- CARD 1: EL PEGADITO -->
+				<button type="button" class="sbp-draw-card" data-product-card="pegadito">
+					<div class="sbp-draw-card__top">
+						<span class="sbp-tag">EL PEGADITO</span>
+						<span class="sbp-mult">Paga 6.000x</span>
+					</div>
+					<h3>El Pegadito — El Arrejuntao</h3>
+					<p>Jugada oficial El Pegadito con pago directo a tu billetera única en los 5 sorteos diarios.</p>
+					<div class="sbp-draw-card__timer" data-countdown="<?php echo esc_attr( (string) $next_close_ts ); ?>">
+						Próximo cierre: <?php echo esc_html( $next_close_label ); ?>
+					</div>
+				</button>
+
+				<!-- CARD 2: ANIMALITO EL ARREJUNTAO (77) -->
+				<button type="button" class="sbp-draw-card is-selected" data-product-card="animalitos">
+					<div class="sbp-draw-card__top">
+						<span class="sbp-tag">77 ANIMALITOS</span>
+						<span class="sbp-mult">Paga 60x</span>
+					</div>
+					<h3>Animalito El Arrejuntao</h3>
+					<p>Selecciona tu animalito de la suerte entre los 77 oficiales (0 Delfín, 00 Ballena al 75 Guácharo).</p>
+					<div class="sbp-draw-card__timer" data-countdown="<?php echo esc_attr( (string) $next_close_ts ); ?>">
+						Próximo cierre: <?php echo esc_html( $next_close_label ); ?>
+					</div>
+				</button>
+
+				<!-- CARD 3: EL ARREJUNTAO TRIPLE A, B, C Y TRIPLE CON SIGNO -->
+				<button type="button" class="sbp-draw-card" data-product-card="triples">
+					<div class="sbp-draw-card__top">
+						<span class="sbp-tag">TRIPLES + SIGNO</span>
+						<span class="sbp-mult">Hasta 6.000x</span>
+					</div>
+					<h3>El Arrejuntao Triple A, B, C y Triple con Signo</h3>
+					<p>Elige 3 cifras (000 al 999) en Triple A, B, C (600x) o combina con Signo Zodiacal (6.000x).</p>
+					<div class="sbp-draw-card__timer" data-countdown="<?php echo esc_attr( (string) $next_close_ts ); ?>">
+						Próximo cierre: <?php echo esc_html( $next_close_label ); ?>
+					</div>
+				</button>
 			</div>
 
-			<!-- Paso 2: Las 3 Tarjetas Separadas de El Arrejuntao -->
-			<h2 class="sbp-dark-heading" style="margin-top:22px;">2. Elige tu Modalidad de El Arrejuntao</h2>
-
-			<div class="sbp-arrejuntao-cards">
-				<!-- CARD 1: TRIPLES -->
-				<div class="sbp-modality-card" data-card-triples>
-					<div class="sbp-modality-card__head">
-						<div>
-							<span class="sbp-tag" style="background:rgba(200,29,119,0.28);color:#FF92CC;">CARD 1 · TRIPLES</span>
-							<h3>🎯 Triples de El Arrejuntao</h3>
-						</div>
-						<span class="sbp-mult" data-triple-mult-badge>Paga 600x</span>
+			<!-- Paso 2: Panel Dinámico que abre el configurador según la Card seleccionada -->
+			<div class="sbp-bet-builder" data-bet-builder>
+				<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+					<h2 class="sbp-dark-heading" style="margin:0;" data-builder-heading>2. Configura tu Jugada — Animalito El Arrejuntao (77)</h2>
+					<div class="sbp-quick-picks" aria-label="Horario del sorteo">
+						<span>Horario:</span>
+						<?php foreach ( $open_draws as $index => $draw ) : ?>
+							<button
+								type="button"
+								class="sbp-chip <?php echo 0 === $index ? 'sbp-chip--accent' : ''; ?>"
+								data-draw-select
+								data-draw-id="<?php echo esc_attr( (string) $draw['id'] ); ?>"
+								data-draw-title="<?php echo esc_attr( $draw['title'] ); ?>"
+							>
+								<?php echo esc_html( $draw['hora_label'] ); ?>
+							</button>
+						<?php endforeach; ?>
 					</div>
-					<p class="sbp-modality-card__desc">Juega Triple A, Triple B o combina 3 cifras con Signo Zodiacal (paga 6.000x).</p>
+				</div>
+
+				<!-- PANEL A: EL PEGADITO -->
+				<div data-mode-panel="pegadito" hidden>
+					<div class="sbp-builder-row">
+						<div class="sbp-field">
+							<label for="sbp-pegadito-input">Número El Pegadito</label>
+							<input type="text" id="sbp-pegadito-input" placeholder="Ingresa tu número Pegadito (ej. 74285)" maxlength="6" inputmode="numeric" />
+						</div>
+						<div class="sbp-field">
+							<label for="sbp-pegadito-stake">Monto ($ USD)</label>
+							<input type="number" id="sbp-pegadito-stake" value="2" min="1" max="10000" step="1" />
+						</div>
+						<div class="sbp-field sbp-field--action">
+							<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--block" data-add-pegadito>
+								+ Añadir al Ticket
+							</button>
+						</div>
+					</div>
+					<div class="sbp-quick-picks">
+						<span>Montos rápidos:</span>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-pegadito-stake" data-val="1">$1</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-pegadito-stake" data-val="2">$2</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-pegadito-stake" data-val="5">$5</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-pegadito-stake" data-val="10">$10</button>
+						<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-digits="5" data-target="#sbp-pegadito-input">🎲 Número Aleatorio</button>
+					</div>
+				</div>
+
+				<!-- PANEL B: ANIMALITO EL ARREJUNTAO (77 FIGURAS) -->
+				<div data-mode-panel="animalitos">
+					<div class="sbp-builder-row">
+						<div class="sbp-field">
+							<label for="sbp-animal-selected">Animalito seleccionado (77 figuras)</label>
+							<input type="text" id="sbp-animal-selected" placeholder="Selecciona un animalito abajo (ej. 09 - Águila)" readonly />
+						</div>
+						<div class="sbp-field">
+							<label for="sbp-animal-stake">Monto ($ USD)</label>
+							<input type="number" id="sbp-animal-stake" value="5" min="1" max="10000" step="1" />
+						</div>
+						<div class="sbp-field sbp-field--action">
+							<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--block" data-add-animal>
+								+ Añadir al Ticket
+							</button>
+						</div>
+					</div>
 
 					<div class="sbp-quick-picks" style="margin-bottom:12px;">
+						<span>Montos rápidos:</span>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="2">$2</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="5">$5</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="10">$10</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="25">$25</button>
+						<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-animal>🎲 Animalito Aleatorio</button>
+						<input type="text" id="sbp-animal-search" placeholder="🔍 Filtrar entre los 77..." style="margin-left:auto;padding:6px 10px;border-radius:8px;border:1px solid var(--sbp-dark-border);background:var(--sbp-dark);color:#fff;font-size:0.8rem;min-width:170px;" />
+					</div>
+
+					<p class="sbp-muted" style="margin:0 0 6px;font-size:0.82rem;">Selector rápido de los 77 Animalitos de El Arrejuntao:</p>
+					<div class="sbp-animalitos-grid sbp-animalitos-grid--77" data-animalitos-grid>
+						<?php foreach ( $animalitos as $ani ) : ?>
+							<button type="button" class="sbp-ani-btn" data-pick-animal="<?php echo esc_attr( $ani ); ?>">
+								<?php echo esc_html( $ani ); ?>
+							</button>
+						<?php endforeach; ?>
+					</div>
+				</div>
+
+				<!-- PANEL C: TRIPLES A, B, C Y TRIPLE CON SIGNO -->
+				<div data-mode-panel="triples" hidden>
+					<div class="sbp-quick-picks" style="margin-bottom:12px;">
+						<span>Modalidad Triple:</span>
 						<button type="button" class="sbp-chip sbp-chip--accent" data-triple-mode="triple_a" data-triple-mult="600">Triple A (600x)</button>
 						<button type="button" class="sbp-chip" data-triple-mode="triple_b" data-triple-mult="600">Triple B (600x)</button>
+						<button type="button" class="sbp-chip" data-triple-mode="triple_c" data-triple-mult="600">Triple C (600x)</button>
 						<button type="button" class="sbp-chip" data-triple-mode="triple_signo" data-triple-mult="6000">🔮 Triple + Signo (6.000x)</button>
 					</div>
 
 					<div class="sbp-builder-row">
 						<div class="sbp-field">
-							<label for="sbp-triple-input">Número Triple (3 cifras: 000–999)</label>
+							<label for="sbp-triple-input">Número Triple (3 dígitos: 000–999)</label>
 							<input type="text" id="sbp-triple-input" placeholder="Ej. 742" maxlength="3" inputmode="numeric" />
 						</div>
 						<div class="sbp-field" data-zodiac-wrap hidden>
@@ -101,105 +201,28 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 							<label for="sbp-triple-stake">Monto ($ USD)</label>
 							<input type="number" id="sbp-triple-stake" value="5" min="1" max="10000" step="1" />
 						</div>
-					</div>
-
-					<div class="sbp-modality-card__foot">
-						<div class="sbp-quick-picks">
-							<button type="button" class="sbp-chip" data-set-input="#sbp-triple-stake" data-val="2">$2</button>
-							<button type="button" class="sbp-chip" data-set-input="#sbp-triple-stake" data-val="5">$5</button>
-							<button type="button" class="sbp-chip" data-set-input="#sbp-triple-stake" data-val="10">$10</button>
-							<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-digits="3" data-target="#sbp-triple-input">🎲 Aleatorio</button>
-						</div>
-						<button type="button" class="sbp-btn sbp-btn--primary" data-add-triple>+ Añadir Triple al Ticket</button>
-					</div>
-				</div>
-
-				<!-- CARD 2: 77 ANIMALITOS -->
-				<div class="sbp-modality-card" data-card-animalitos>
-					<div class="sbp-modality-card__head">
-						<div>
-							<span class="sbp-tag" style="background:rgba(15,157,88,0.25);color:#4CF09C;">CARD 2 · 77 ANIMALITOS</span>
-							<h3>🐾 Animalitos de El Arrejuntao (77 Figuras)</h3>
-						</div>
-						<span class="sbp-mult">Paga 60x</span>
-					</div>
-					<p class="sbp-modality-card__desc">Tabla completa oficial de los <strong>77 animalitos</strong> (0 Delfín, 00 Ballena y del 01 al 75).</p>
-
-					<div class="sbp-builder-row">
-						<div class="sbp-field">
-							<label for="sbp-animal-selected">Animalito seleccionado</label>
-							<input type="text" id="sbp-animal-selected" placeholder="Haz clic en un animalito abajo" readonly />
-						</div>
-						<div class="sbp-field">
-							<label for="sbp-animal-search">Buscar entre los 77</label>
-							<input type="text" id="sbp-animal-search" placeholder="Ej. 09, Águila, 75, Guácharo..." />
-						</div>
-						<div class="sbp-field">
-							<label for="sbp-animal-stake">Monto ($ USD)</label>
-							<input type="number" id="sbp-animal-stake" value="5" min="1" max="10000" step="1" />
-						</div>
-					</div>
-
-					<div class="sbp-animalitos-grid sbp-animalitos-grid--77" data-animalitos-grid>
-						<?php foreach ( $animalitos as $ani ) : ?>
-							<button type="button" class="sbp-ani-btn" data-pick-animal="<?php echo esc_attr( $ani ); ?>">
-								<?php echo esc_html( $ani ); ?>
-							</button>
-						<?php endforeach; ?>
-					</div>
-
-					<div class="sbp-modality-card__foot" style="margin-top:12px;">
-						<div class="sbp-quick-picks">
-							<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="2">$2</button>
-							<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="5">$5</button>
-							<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="10">$10</button>
-							<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-animal>🎲 Animalito Aleatorio</button>
-						</div>
-						<button type="button" class="sbp-btn sbp-btn--green" data-add-animal>+ Añadir Animalito al Ticket</button>
-					</div>
-				</div>
-
-				<!-- CARD 3: EL PEGADITO -->
-				<div class="sbp-modality-card" data-card-pegadito>
-					<div class="sbp-modality-card__head">
-						<div>
-							<span class="sbp-tag" style="background:rgba(255,193,7,0.22);color:#FFD54F;">CARD 3 · EL PEGADITO</span>
-							<h3>📌 El Pegadito de El Arrejuntao</h3>
-						</div>
-						<span class="sbp-mult">Paga 6.000x</span>
-					</div>
-					<p class="sbp-modality-card__desc">Juega tu combinación especial de <strong>El Pegadito</strong> en el horario oficial seleccionado.</p>
-
-					<div class="sbp-builder-row">
-						<div class="sbp-field">
-							<label for="sbp-pegadito-input">Número El Pegadito</label>
-							<input type="text" id="sbp-pegadito-input" placeholder="Ej. 74285" maxlength="6" inputmode="numeric" />
-						</div>
-						<div class="sbp-field">
-							<label for="sbp-pegadito-stake">Monto ($ USD)</label>
-							<input type="number" id="sbp-pegadito-stake" value="2" min="1" max="10000" step="1" />
-						</div>
 						<div class="sbp-field sbp-field--action">
-							<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--block" data-add-pegadito>
-								+ Añadir Pegadito al Ticket
+							<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--block" data-add-triple>
+								+ Añadir al Ticket
 							</button>
 						</div>
 					</div>
 
 					<div class="sbp-quick-picks">
 						<span>Montos rápidos:</span>
-						<button type="button" class="sbp-chip" data-set-input="#sbp-pegadito-stake" data-val="1">$1</button>
-						<button type="button" class="sbp-chip" data-set-input="#sbp-pegadito-stake" data-val="2">$2</button>
-						<button type="button" class="sbp-chip" data-set-input="#sbp-pegadito-stake" data-val="5">$5</button>
-						<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-digits="5" data-target="#sbp-pegadito-input">🎲 Número Aleatorio</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-triple-stake" data-val="2">$2</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-triple-stake" data-val="5">$5</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-triple-stake" data-val="10">$10</button>
+						<button type="button" class="sbp-chip" data-set-input="#sbp-triple-stake" data-val="25">$25</button>
+						<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-digits="3" data-target="#sbp-triple-input">🎲 Número Aleatorio</button>
 					</div>
 				</div>
 			</div>
 
-			<!-- Resultados Oficiales en Vivo de El Arrejuntao (API Triple 7) -->
-			<div class="sbp-results-box" style="margin-top:26px;">
+			<!-- Resultados Oficiales en Vivo de El Arrejuntao -->
+			<div class="sbp-results-box">
 				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-					<h2 class="sbp-dark-heading" style="margin:0;">Resultados Oficiales — El Arrejuntao</h2>
+					<h2 class="sbp-dark-heading" style="margin:0;">Últimos Resultados Oficiales — El Arrejuntao</h2>
 					<span class="sbp-tag">Lotería de Cojedes · Servicios Integrados Triple 7</span>
 				</div>
 				<div class="sbp-results-list">
@@ -224,13 +247,13 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 		</div>
 
 		<!-- Ticket Slip Derecho -->
-		<aside class="sbp-ticket-slip" aria-label="Ticket de El Arrejuntao">
+		<aside class="sbp-ticket-slip" aria-label="Tu Ticket de El Arrejuntao">
 			<div class="sbp-ticket-slip__head">
 				<h3>Tu Ticket · El Arrejuntao</h3>
 				<span class="sbp-badge" data-cart-count>0 jugadas</span>
 			</div>
 			<div class="sbp-ticket-slip__items" data-cart-items>
-				<p class="sbp-muted">Agrega jugadas de Triples, Animalitos (77) o El Pegadito para armar tu comprobante oficial.</p>
+				<p class="sbp-muted">Selecciona una card y añade tus jugadas para armar tu comprobante oficial.</p>
 			</div>
 			<div class="sbp-ticket-slip__summary">
 				<div class="sbp-summary-line">
