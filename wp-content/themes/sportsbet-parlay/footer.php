@@ -15,11 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div>
 				<a class="sbp-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Sportsbet Parlay">
 					<img
-						src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-parlay.svg' ); ?>"
+						src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-official.jpg' ); ?>"
 						alt="Sportsbet Parlay"
 						class="sbp-brand__logo"
-						width="176"
-						height="43"
+						width="172"
+						height="52"
 					/>
 				</a>
 				<p style="margin-top:12px;font-size:0.88rem;">

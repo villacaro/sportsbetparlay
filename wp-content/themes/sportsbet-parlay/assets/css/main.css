@@ -262,10 +262,11 @@ img {
 }
 
 .sbp-brand__logo {
-  height: 42px;
+  height: 48px;
   width: auto;
   display: block;
-  border-radius: 8px;
+  border-radius: 10px;
+  object-fit: contain;
 }
 
 .sbp-brand__mark {

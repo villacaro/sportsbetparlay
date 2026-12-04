@@ -1,0 +1,64 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: sbp-mysql-prod
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-sportsbet_parlay}
+      MYSQL_USER: ${MYSQL_USER:-sbp_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-sbp_secure_pass_2026}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-sbp_root_pass_2026}
+    volumes:
+      - sbp_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-sbp_root_pass_2026}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sbp-wordpress-prod
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      PORT: "80"
+      MYSQLHOST: db
+      MYSQLPORT: "3306"
+      MYSQLDATABASE: ${MYSQL_DATABASE:-sportsbet_parlay}
+      MYSQLUSER: ${MYSQL_USER:-sbp_user}
+      MYSQLPASSWORD: ${MYSQL_PASSWORD:-sbp_secure_pass_2026}
+      WP_SITE_URL: ${WP_SITE_URL:-http://localhost}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-admin}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-Sportsbet2026!}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@sportbetparley.com}
+      SBP_GEMINI_API_KEY: ${SBP_GEMINI_API_KEY:-}
+    volumes:
+      - sbp_wp_uploads:/var/www/html/wp-content/uploads
+    ports:
+      - "80:80"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: sbp-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sportsbet_parlay_ledger}
+      POSTGRES_USER: ${POSTGRES_USER:-sbp_pg_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sbp_pg_pass_2026}
+    volumes:
+      - sbp_pg_data:/var/lib/postgresql/data
+      - ./database/schema-postgres.sql:/docker-entrypoint-initdb.d/01-schema-postgres.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+
+volumes:
+  sbp_mysql_data:
+  sbp_pg_data:
+  sbp_wp_uploads:

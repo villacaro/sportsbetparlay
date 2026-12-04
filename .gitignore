@@ -5,7 +5,8 @@ Thumbs.db
 .env
 .env.local
 
-# Caché y datos temporales de WordPress local
+# Caché, subidas y archivo binario de base de datos local de desarrollo
 wp-content/uploads/
 wp-content/cache/
 wp-content/upgrade/
+database/data/
