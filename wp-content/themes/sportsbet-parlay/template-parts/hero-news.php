@@ -1,6 +1,8 @@
 <?php
 /**
- * Template Part: Bloque Hero Editorial (Noticia principal + 2 secundarias + Sidebar widgets).
+ * Template Part: Bloque Hero Editorial estilo Portal Deportivo Premium.
+ * Estructura: 1 gran foto destacada con titular superpuesto arriba + 3 tarjetas fotográficas debajo
+ * y barra lateral derecha con Posiciones + Próximo Sorteo de El Arrejuntao.
  */
 
 declare(strict_types=1);
@@ -13,7 +15,7 @@ $hero_query = new WP_Query(
 	array(
 		'post_type'      => 'post',
 		'post_status'    => 'publish',
-		'posts_per_page' => 3,
+		'posts_per_page' => 4,
 		'meta_key'       => '_sbp_etiqueta_destacada',
 		'orderby'        => array(
 			'meta_value_num' => 'DESC',
@@ -22,57 +24,95 @@ $hero_query = new WP_Query(
 	)
 );
 
-if ( ! $hero_query->have_posts() ) {
+if ( $hero_query->post_count < 4 ) {
 	$hero_query = new WP_Query(
 		array(
 			'post_type'      => 'post',
 			'post_status'    => 'publish',
-			'posts_per_page' => 3,
+			'posts_per_page' => 4,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
 		)
 	);
 }
 
-$posts = $hero_query->posts;
+$posts         = $hero_query->posts;
+$photo_pool    = class_exists( 'SBP_Live_Feed' ) ? SBP_Live_Feed::get_editorial_photos() : array();
+$photo_cursors = array();
+
+$resolve_hero_img = static function ( WP_Post $post, int $slot ) use ( $photo_pool, &$photo_cursors ): string {
+	if ( has_post_thumbnail( $post->ID ) ) {
+		return (string) get_the_post_thumbnail_url( $post->ID, 'large' );
+	}
+	$sport = sbp_get_post_sport( (int) $post->ID );
+	$slug  = $sport['slug'];
+	$idx   = $photo_cursors[ $slug ] ?? 0;
+	if ( ! empty( $photo_pool[ $slug ][ $idx ] ) ) {
+		$photo_cursors[ $slug ] = $idx + 1;
+		return (string) $photo_pool[ $slug ][ $idx ];
+	}
+	if ( 0 === $slot ) {
+		return get_template_directory_uri() . '/assets/images/banner-champions.jpg';
+	}
+	if ( 1 === $slot ) {
+		return get_template_directory_uri() . '/assets/images/banner-en-vivo.jpg';
+	}
+	return '';
+};
 ?>
 <section class="sbp-section">
-	<div class="sbp-hero-grid">
-		<?php if ( ! empty( $posts[0] ) ) : ?>
-			<?php $main = $posts[0]; ?>
-			<article class="sbp-article-card sbp-article-card--hero">
-				<a href="<?php echo esc_url( get_permalink( $main->ID ) ); ?>">
-					<?php sbp_render_article_media( (int) $main->ID, 'large', true ); ?>
-				</a>
-				<div class="sbp-article-card__body">
-					<span class="sbp-badge sbp-badge--magenta" style="align-self:flex-start;">Portada Destacada</span>
-					<h1 class="sbp-article-card__title">
-						<a href="<?php echo esc_url( get_permalink( $main->ID ) ); ?>"><?php echo esc_html( get_the_title( $main->ID ) ); ?></a>
-					</h1>
-					<p class="sbp-article-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt( $main->ID ), 28 ) ); ?></p>
-					<div class="sbp-article-card__meta">
-						<span><?php echo esc_html( get_the_date( 'd M Y · H:i', $main->ID ) ); ?></span>
-						<a href="<?php echo esc_url( get_permalink( $main->ID ) ); ?>" style="color:#C81D77;font-weight:800;">Leer nota →</a>
-					</div>
-				</div>
-			</article>
-		<?php endif; ?>
-
-		<div class="sbp-hero-stack">
-			<?php foreach ( array_slice( $posts, 1, 2 ) as $sub ) : ?>
-				<article class="sbp-article-card">
-					<a href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>">
-						<?php sbp_render_article_media( (int) $sub->ID, 'medium_large', false ); ?>
-					</a>
-					<div class="sbp-article-card__body">
-						<h2 class="sbp-article-card__title">
-							<a href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>"><?php echo esc_html( get_the_title( $sub->ID ) ); ?></a>
-						</h2>
-						<div class="sbp-article-card__meta">
-							<span><?php echo esc_html( get_the_date( 'd M Y', $sub->ID ) ); ?></span>
-							<a href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>" style="color:#C81D77;">Ver más →</a>
+	<div class="sbp-showcase-layout">
+		<div class="sbp-showcase-main">
+			<?php if ( ! empty( $posts[0] ) ) : ?>
+				<?php
+				$main       = $posts[0];
+				$main_sport = sbp_get_post_sport( (int) $main->ID );
+				$main_img   = $resolve_hero_img( $main, 0 );
+				?>
+				<a class="sbp-overlay-card sbp-overlay-card--big sbp-media--<?php echo esc_attr( sanitize_html_class( $main_sport['slug'] ) ); ?>" href="<?php echo esc_url( get_permalink( $main->ID ) ); ?>">
+					<?php if ( '' !== $main_img ) : ?>
+						<img src="<?php echo esc_url( $main_img ); ?>" alt="<?php echo esc_attr( get_the_title( $main->ID ) ); ?>" loading="eager" />
+					<?php else : ?>
+						<div class="sbp-media__artwork" aria-hidden="true">
+							<span class="sbp-media__icon"><?php echo esc_html( $main_sport['icon'] ); ?></span>
 						</div>
+					<?php endif; ?>
+					<div class="sbp-overlay-card__scrim">
+						<h1 class="sbp-overlay-card__title sbp-overlay-card__title--big">
+							<?php echo esc_html( get_the_title( $main->ID ) ); ?>
+						</h1>
+						<span class="sbp-overlay-card__kicker">
+							<?php echo esc_html( $main_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $main->ID ) ); ?>
+						</span>
 					</div>
-				</article>
-			<?php endforeach; ?>
+				</a>
+			<?php endif; ?>
+
+			<div class="sbp-showcase-subgrid">
+				<?php foreach ( array_slice( $posts, 1, 3 ) as $i => $sub ) : ?>
+					<?php
+					$sub_sport = sbp_get_post_sport( (int) $sub->ID );
+					$sub_img   = $resolve_hero_img( $sub, $i + 1 );
+					?>
+					<a class="sbp-overlay-card sbp-overlay-card--sub sbp-media--<?php echo esc_attr( sanitize_html_class( $sub_sport['slug'] ) ); ?>" href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>">
+						<?php if ( '' !== $sub_img ) : ?>
+							<img src="<?php echo esc_url( $sub_img ); ?>" alt="<?php echo esc_attr( get_the_title( $sub->ID ) ); ?>" loading="lazy" />
+						<?php else : ?>
+							<div class="sbp-media__artwork" aria-hidden="true">
+								<span class="sbp-media__icon"><?php echo esc_html( $sub_sport['icon'] ); ?></span>
+							</div>
+						<?php endif; ?>
+						<div class="sbp-overlay-card__scrim">
+							<h2 class="sbp-overlay-card__title">
+								<?php echo esc_html( get_the_title( $sub->ID ) ); ?>
+							</h2>
+							<span class="sbp-overlay-card__kicker">
+								<?php echo esc_html( $sub_sport['name'] ); ?>
+							</span>
+						</div>
+					</a>
+				<?php endforeach; ?>
+			</div>
 		</div>
 
 		<aside class="sbp-sidebar-widgets">

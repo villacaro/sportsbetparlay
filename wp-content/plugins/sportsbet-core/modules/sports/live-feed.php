@@ -444,4 +444,43 @@ final class SBP_Live_Feed {
 
 		return array_merge( $all['mlb'], $all['laliga'], $all['champions'], $all['premier'] );
 	}
+
+	/**
+	 * Obtiene fotografías editoriales deportivas recientes desde feeds públicos de ESPN (caché 30 min)
+	 * para enriquecer el bloque Hero de portada cuando una entrada no tiene imagen destacada propia.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	public static function get_editorial_photos(): array {
+		$cache_key = 'sbp_editorial_photos_v1';
+		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) && ! empty( $cached ) ) {
+			return $cached;
+		}
+
+		$feeds = array(
+			'futbol'    => 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news?limit=6',
+			'beisbol'   => 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/news?limit=4',
+			'tenis'     => 'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/news?limit=4',
+			'formula-1' => 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/news?limit=4',
+		);
+
+		$photos = array();
+		foreach ( $feeds as $sport => $url ) {
+			$photos[ $sport ] = array();
+			$resp             = wp_remote_get( $url, array( 'timeout' => 3 ) );
+			if ( ! is_wp_error( $resp ) && 200 === wp_remote_retrieve_response_code( $resp ) ) {
+				$json = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
+				foreach ( (array) ( $json['articles'] ?? array() ) as $art ) {
+					$img = (string) ( $art['images'][0]['url'] ?? '' );
+					if ( '' !== $img ) {
+						$photos[ $sport ][] = esc_url_raw( $img );
+					}
+				}
+			}
+		}
+
+		set_transient( $cache_key, $photos, 1800 );
+		return $photos;
+	}
 }
