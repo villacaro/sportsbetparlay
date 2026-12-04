@@ -12,6 +12,88 @@
 
   const cfg = window.SBP_CONFIG || { restUrl: '/wp-json/sbp/v1/', nonce: '', isLoggedIn: false };
 
+  // 0. Cabezote superior de marcadores estilo ESPN (selector de ligas + flechas).
+  const sbBar = document.querySelector('[data-sbp-scoreboard-bar]');
+  if (sbBar) {
+    const toggleBtn = sbBar.querySelector('[data-sb-toggle]');
+    const menu = sbBar.querySelector('[data-sb-menu]');
+    const labelEl = sbBar.querySelector('[data-sb-current-label]');
+    const badgeEl = sbBar.querySelector('[data-sb-league-badge]');
+    const track = sbBar.querySelector('[data-sb-track]');
+
+    if (toggleBtn && menu) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = menu.hidden;
+        menu.hidden = !willOpen;
+        toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!sbBar.contains(e.target)) {
+          menu.hidden = true;
+          toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    sbBar.querySelectorAll('[data-sb-scroll]').forEach((arrow) => {
+      arrow.addEventListener('click', () => {
+        if (!track) return;
+        const delta = parseInt(arrow.getAttribute('data-sb-scroll') || '300', 10);
+        track.scrollBy({ left: delta, behavior: 'smooth' });
+      });
+    });
+
+    sbBar.querySelectorAll('[data-sb-league]').forEach((item) => {
+      item.addEventListener('click', async () => {
+        const slug = item.getAttribute('data-sb-league') || 'top';
+        const lbl = item.getAttribute('data-sb-label') || 'Lo Mejor';
+        const short = item.getAttribute('data-sb-short') || 'TOP';
+
+        sbBar.querySelectorAll('[data-sb-league]').forEach((b) => b.classList.toggle('is-active', b === item));
+        if (labelEl) labelEl.textContent = lbl;
+        if (badgeEl) badgeEl.textContent = short;
+        if (menu) menu.hidden = true;
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        if (track) track.innerHTML = '<div style="padding:18px;font-size:0.8rem;color:#5C667A;">Cargando marcadores...</div>';
+
+        try {
+          const res = await fetch(`${cfg.restUrl}scoreboard?league=${encodeURIComponent(slug)}`);
+          const data = await res.json();
+          if (!res.ok || !Array.isArray(data.games)) throw new Error('Error');
+          if (track) {
+            track.scrollLeft = 0;
+            track.innerHTML = data.games.map((g) => `
+              <a class="sbp-espn-game ${g.is_live ? 'is-live' : ''}" href="/en-vivo/">
+                <div class="sbp-espn-game__status ${g.is_live ? 'is-live' : ''}">
+                  <span>${g.status || ''}</span>
+                  <span class="sbp-espn-game__tag">${g.league || ''}</span>
+                </div>
+                <div class="sbp-espn-row ${g.away_win ? 'is-winner' : ''}">
+                  <span class="sbp-espn-team">
+                    ${g.away_logo ? `<img src="${g.away_logo}" alt="" width="15" height="15" loading="lazy" />` : '<span class="sbp-espn-dot"></span>'}
+                    ${g.away_abbr || ''}
+                  </span>
+                  <span class="sbp-espn-score">${g.away_score || ''}${g.away_win ? '<i class="sbp-win-tri">◂</i>' : ''}</span>
+                </div>
+                <div class="sbp-espn-row ${g.home_win ? 'is-winner' : ''}">
+                  <span class="sbp-espn-team">
+                    ${g.home_logo ? `<img src="${g.home_logo}" alt="" width="15" height="15" loading="lazy" />` : '<span class="sbp-espn-dot"></span>'}
+                    ${g.home_abbr || ''}
+                  </span>
+                  <span class="sbp-espn-score">${g.home_score || ''}${g.home_win ? '<i class="sbp-win-tri">◂</i>' : ''}</span>
+                </div>
+              </a>
+            `).join('');
+          }
+        } catch (err) {
+          if (track) track.innerHTML = '<div style="padding:18px;font-size:0.8rem;color:#E53935;">No se pudieron cargar marcadores.</div>';
+        }
+      });
+    });
+  }
+
   // 1. Menú móvil.
   const menuBtn = document.querySelector('[data-sbp-menu-toggle]');
   const mobileNav = document.querySelector('[data-sbp-mobile-nav]');

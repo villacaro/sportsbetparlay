@@ -102,6 +102,16 @@ final class SBP_REST_API {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/scoreboard',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_top_scoreboard' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -236,6 +246,14 @@ final class SBP_REST_API {
 
 		$broadcast = SBP_Commentators::generate_broadcast( $sport, $phase, $prompt );
 		$response  = new WP_REST_Response( $broadcast, 200 );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
+	}
+
+	public static function get_top_scoreboard( WP_REST_Request $request ): WP_REST_Response {
+		$league   = sanitize_key( (string) ( $request->get_param( 'league' ) ?: 'top' ) );
+		$data     = SBP_Live_Feed::get_top_scoreboard( $league );
+		$response = new WP_REST_Response( $data, 200 );
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
 		return $response;
 	}

@@ -24,6 +24,8 @@ $wallet     = ( is_user_logged_in() && class_exists( 'SBP_Wallet' ) ) ? SBP_Wall
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
+<?php get_template_part( 'template-parts/live-ticker' ); ?>
+
 <div class="sbp-topbar">
 	<div class="sbp-container sbp-topbar__inner">
 		<nav class="sbp-topbar__sports" aria-label="Deportes rápidos">
@@ -91,5 +93,3 @@ $wallet     = ( is_user_logged_in() && class_exists( 'SBP_Wallet' ) ) ? SBP_Wall
 		<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">💳 Mi Cuenta y Billetera</a>
 	</nav>
 </header>
-
-<?php get_template_part( 'template-parts/live-ticker' ); ?>
