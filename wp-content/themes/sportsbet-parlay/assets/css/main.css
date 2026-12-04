@@ -839,6 +839,128 @@ img {
   color: #FFD1EA;
 }
 
+/* ---------- Paired 2-Column Category Showcases ("de a dos cards iguales") ---------- */
+.sbp-paired-showcases {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+}
+
+@media (min-width: 960px) {
+  .sbp-paired-showcases {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sbp-paired-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sbp-paired-col__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.sbp-overlay-card--pair-big {
+  aspect-ratio: 16 / 9;
+}
+
+.sbp-overlay-card__title--pair-big {
+  font-size: clamp(1.05rem, 1.5vw, 1.32rem);
+  line-height: 1.2;
+  -webkit-line-clamp: 2;
+}
+
+.sbp-paired-subgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.sbp-overlay-card--pair-sub {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+}
+
+.sbp-overlay-card__title--mini {
+  font-size: 0.76rem;
+  line-height: 1.2;
+  margin-bottom: 4px;
+  -webkit-line-clamp: 3;
+}
+
+/* ---------- Global 5-Pillar Sports Directory ---------- */
+.sbp-directory-card {
+  padding: 22px;
+}
+
+.sbp-directory-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .sbp-directory-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1040px) {
+  .sbp-directory-grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+.sbp-directory-group {
+  background: var(--sbp-bg);
+  border: 1px solid var(--sbp-border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.sbp-directory-group h3 {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--sbp-magenta);
+  letter-spacing: 0.03em;
+}
+
+.sbp-directory-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sbp-directory-group li a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.sbp-directory-group li a:hover {
+  background: #FFFFFF;
+}
+
+.sbp-directory-group li strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--sbp-ink);
+}
+
+.sbp-directory-group li span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--sbp-muted);
+}
+
 /* ---------- Hero Editorial Block (3 columns on desktop) ---------- */
 .sbp-hero-grid {
   display: grid;

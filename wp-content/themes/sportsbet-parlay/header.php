@@ -31,8 +31,12 @@ $wallet     = ( is_user_logged_in() && class_exists( 'SBP_Wallet' ) ) ? SBP_Wall
 		<nav class="sbp-topbar__sports" aria-label="Deportes rápidos">
 			<a href="<?php echo esc_url( home_url( '/noticias/futbol/' ) ); ?>">⚽ Fútbol</a>
 			<a href="<?php echo esc_url( home_url( '/noticias/beisbol/' ) ); ?>">⚾ Béisbol</a>
+			<a href="<?php echo esc_url( home_url( '/noticias/baloncesto/' ) ); ?>">🏀 Baloncesto</a>
 			<a href="<?php echo esc_url( home_url( '/noticias/tenis/' ) ); ?>">🎾 Tenis</a>
 			<a href="<?php echo esc_url( home_url( '/noticias/formula-1/' ) ); ?>">🏎️ Fórmula 1</a>
+			<a href="<?php echo esc_url( home_url( '/noticias/boxeo/' ) ); ?>">🥊 Combate</a>
+			<a href="<?php echo esc_url( home_url( '/noticias/hipica/' ) ); ?>">🏇 Hípica</a>
+			<a href="<?php echo esc_url( home_url( '/noticias/esports/' ) ); ?>">🎮 eSports</a>
 			<a href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">
 				<span class="sbp-live-dot" aria-hidden="true"></span>
 				En Vivo (<?php echo esc_html( (string) $live_count ); ?>)

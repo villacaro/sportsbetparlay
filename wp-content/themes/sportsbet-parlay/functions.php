@@ -77,10 +77,22 @@ add_action( 'wp_enqueue_scripts', 'sbp_theme_enqueue_assets' );
  */
 function sbp_get_post_sport( int $post_id ): array {
 	$icons = array(
-		'futbol'    => '⚽',
-		'beisbol'   => '⚾',
-		'tenis'     => '🎾',
-		'formula-1' => '🏎️',
+		'futbol'           => '⚽',
+		'baloncesto'       => '🏀',
+		'beisbol'          => '⚾',
+		'futbol-americano' => '🏈',
+		'voleibol'         => '🏐',
+		'tenis'            => '🎾',
+		'golf'             => '⛳',
+		'atletismo'        => '🏃',
+		'formula-1'        => '🏎️',
+		'motogp'           => '🏍️',
+		'nascar-indycar'   => '🏁',
+		'boxeo'            => '🥊',
+		'mma-ufc'          => '🥋',
+		'ciclismo'         => '🚴',
+		'hipica'           => '🏇',
+		'esports'          => '🎮',
 	);
 
 	$terms = wp_get_object_terms( $post_id, 'deporte' );
@@ -111,26 +123,50 @@ function sbp_get_post_sport( int $post_id ): array {
 }
 
 /**
+ * Devuelve la imagen editorial de respaldo según el deporte del artículo.
+ */
+function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): string {
+	if ( has_post_thumbnail( $post_id ) ) {
+		return (string) get_the_post_thumbnail_url( $post_id, 'large' );
+	}
+	if ( '' === $sport_slug ) {
+		$sport_slug = sbp_get_post_sport( $post_id )['slug'];
+	}
+	$base  = get_template_directory_uri() . '/assets/images/';
+	$title = strtolower( (string) get_the_title( $post_id ) );
+
+	if ( str_contains( $title, 'champions' ) ) {
+		return $base . 'banner-champions.jpg';
+	}
+	$map = array(
+		'futbol'           => ( 0 === $post_id % 2 ) ? 'hero-futbol-main.jpg' : 'hero-futbol-sub.jpg',
+		'beisbol'          => 'hero-beisbol-sub.jpg',
+		'tenis'            => 'hero-tenis-sub.jpg',
+		'golf'             => 'hero-tenis-sub.jpg',
+		'atletismo'        => 'hero-futbol-sub.jpg',
+		'formula-1'        => 'hero-f1-sub.jpg',
+		'motogp'           => 'hero-f1-sub.jpg',
+		'nascar-indycar'   => 'hero-f1-sub.jpg',
+		'baloncesto'       => 'hero-baloncesto-sub.jpg',
+		'futbol-americano' => 'hero-baloncesto-sub.jpg',
+		'voleibol'         => 'hero-baloncesto-sub.jpg',
+		'boxeo'            => 'hero-combate-sub.jpg',
+		'mma-ufc'          => 'hero-combate-sub.jpg',
+		'hipica'           => 'hero-hipica-sub.jpg',
+		'ciclismo'         => 'hero-hipica-sub.jpg',
+		'esports'          => 'hero-f1-sub.jpg',
+	);
+
+	return $base . ( $map[ $sport_slug ] ?? 'hero-futbol-main.jpg' );
+}
+
+/**
  * Renderiza imagen destacada o portada editorial estilizada por deporte.
  */
 function sbp_render_article_media( int $post_id, string $size = 'large', bool $is_hero = false ): void {
-	$sport = sbp_get_post_sport( $post_id );
-	$title = strtolower( (string) get_the_title( $post_id ) );
-	$class = 'sbp-media sbp-media--' . sanitize_html_class( $sport['slug'] ) . ( $is_hero ? ' sbp-media--hero' : '' );
-
-	$fallback_img = '';
-	if ( ! has_post_thumbnail( $post_id ) ) {
-		$base = get_template_directory_uri() . '/assets/images/';
-		if ( str_contains( $title, 'champions' ) ) {
-			$fallback_img = $base . 'banner-champions.jpg';
-		} elseif ( 'futbol' === $sport['slug'] ) {
-			$fallback_img = ( 0 === $post_id % 2 ) ? $base . 'hero-futbol-main.jpg' : $base . 'hero-futbol-sub.jpg';
-		} elseif ( 'beisbol' === $sport['slug'] ) {
-			$fallback_img = $base . 'hero-beisbol-sub.jpg';
-		} elseif ( 'formula-1' === $sport['slug'] ) {
-			$fallback_img = $base . 'hero-f1-sub.jpg';
-		}
-	}
+	$sport        = sbp_get_post_sport( $post_id );
+	$class        = 'sbp-media sbp-media--' . sanitize_html_class( $sport['slug'] ) . ( $is_hero ? ' sbp-media--hero' : '' );
+	$fallback_img = sbp_get_editorial_image_url( $post_id, $sport['slug'] );
 	?>
 	<div class="<?php echo esc_attr( $class ); ?>">
 		<?php if ( has_post_thumbnail( $post_id ) ) : ?>

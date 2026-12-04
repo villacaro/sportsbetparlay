@@ -17,6 +17,121 @@ final class SBP_Sports_CPT {
 		add_action( 'save_post_sbp_match', array( __CLASS__, 'save_match_meta' ) );
 		add_action( 'save_post_post', array( __CLASS__, 'save_post_featured_meta' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'filter_sport_archive_to_news' ) );
+		if ( ! get_option( 'sbp_global_sports_seeded_v1' ) ) {
+			self::sync_global_sports_catalog();
+		}
+	}
+
+	/**
+	 * Catálogo global de las 5 grandes categorías y 16 disciplinas deportivas principales.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function get_sports_catalog(): array {
+		return array(
+			'conjunto'     => array(
+				'group_label' => '1. Deportes de Conjunto',
+				'sports'      => array(
+					'futbol'           => array( 'name' => 'Fútbol', 'icon' => '⚽', 'note' => 'FIFA, Champions, LaLiga, Premier, Liga FUTVE' ),
+					'baloncesto'       => array( 'name' => 'Baloncesto', 'icon' => '🏀', 'note' => 'NBA y Euroliga' ),
+					'beisbol'          => array( 'name' => 'Béisbol', 'icon' => '⚾', 'note' => 'MLB y LVBP' ),
+					'futbol-americano' => array( 'name' => 'Fútbol Americano', 'icon' => '🏈', 'note' => 'NFL y Super Bowl' ),
+					'voleibol'         => array( 'name' => 'Voleibol', 'icon' => '🏐', 'note' => 'Selecciones y Ligas Pro' ),
+				),
+			),
+			'individuales' => array(
+				'group_label' => '2. Deportes Individuales de Élite',
+				'sports'      => array(
+					'tenis'     => array( 'name' => 'Tenis', 'icon' => '🎾', 'note' => 'Grand Slam, ATP y WTA' ),
+					'golf'      => array( 'name' => 'Golf', 'icon' => '⛳', 'note' => 'Majors y PGA Tour' ),
+					'atletismo' => array( 'name' => 'Atletismo', 'icon' => '🏃', 'note' => 'Juegos Olímpicos y Diamond League' ),
+				),
+			),
+			'motor'        => array(
+				'group_label' => '3. Deportes de Motor',
+				'sports'      => array(
+					'formula-1'      => array( 'name' => 'Fórmula 1', 'icon' => '🏎️', 'note' => 'Campeonato Mundial FIA F1' ),
+					'motogp'         => array( 'name' => 'MotoGP', 'icon' => '🏍️', 'note' => 'Mundial de Motociclismo' ),
+					'nascar-indycar' => array( 'name' => 'NASCAR e IndyCar', 'icon' => '🏁', 'note' => 'Velocidad en Norteamérica' ),
+				),
+			),
+			'combate'      => array(
+				'group_label' => '4. Deportes de Combate',
+				'sports'      => array(
+					'boxeo'   => array( 'name' => 'Boxeo', 'icon' => '🥊', 'note' => 'Peleas por Títulos Mundiales' ),
+					'mma-ufc' => array( 'name' => 'MMA / UFC', 'icon' => '🥋', 'note' => 'Artes Marciales Mixtas' ),
+				),
+			),
+			'otros'        => array(
+				'group_label' => '5. Otros Deportes de Gran Seguimiento',
+				'sports'      => array(
+					'ciclismo' => array( 'name' => 'Ciclismo', 'icon' => '🚴', 'note' => 'Tour, Giro y Vuelta a España' ),
+					'hipica'   => array( 'name' => 'Hípica', 'icon' => '🏇', 'note' => 'Kentucky Derby y Clásico del Caribe' ),
+					'esports'  => array( 'name' => 'eSports', 'icon' => '🎮', 'note' => 'LoL, Counter-Strike y EA Sports FC' ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Siembra todas las categorías deportivas globales y noticias iniciales para los bloques pareados.
+	 */
+	public static function sync_global_sports_catalog(): void {
+		$catalog = self::get_sports_catalog();
+		foreach ( $catalog as $group ) {
+			foreach ( $group['sports'] as $slug => $meta ) {
+				if ( ! term_exists( $slug, 'deporte' ) ) {
+					wp_insert_term( $meta['name'], 'deporte', array( 'slug' => $slug ) );
+				}
+				if ( ! term_exists( $slug, 'category' ) ) {
+					wp_insert_term( $meta['name'], 'category', array( 'slug' => $slug ) );
+				}
+			}
+		}
+
+		$extra_articles = array(
+			// Baloncesto y NFL
+			array( 'sport' => 'baloncesto', 'title' => 'NBA Playoffs: Celtics y Lakers encienden la carrera por el anillo con triples decisivos', 'excerpt' => 'Las superestrellas toman el control en el último cuarto con promedios históricos de eficiencia ofensiva.' ),
+			array( 'sport' => 'baloncesto', 'title' => 'Euroliga: Real Madrid y Panathinaikos lideran una fase regular de altísimo voltaje', 'excerpt' => 'La defensa perimetral y el rebote ofensivo marcan diferencias en la lucha por el Final Four.' ),
+			array( 'sport' => 'futbol-americano', 'title' => 'NFL rumbo al Super Bowl: los mariscales de campo estrella dominan las jugadas aéreas', 'excerpt' => 'Las ofensivas verticales y las defensas agresivas definen los puestos de comodín en ambas conferencias.' ),
+			array( 'sport' => 'voleibol', 'title' => 'Voleibol internacional: potencias sudamericanas y europeas definen la liga de naciones', 'excerpt' => 'Bloqueos determinantes y saques de potencia marcan el ritmo de la temporada de selecciones.' ),
+			// Combate (Boxeo & MMA/UFC)
+			array( 'sport' => 'boxeo', 'title' => 'Boxeo de campeonato: unificación de cinturones en peso wélter promete guerra de 12 asaltos', 'excerpt' => 'Ambos campeones invictos cumplieron en el pesaje y prometen nocaut en una cartelera estelar en Las Vegas.' ),
+			array( 'sport' => 'mma-ufc', 'title' => 'UFC pelea estelar: choque de estilos entre golpeador élite y especialista en sumisiones', 'excerpt' => 'El octágono recibe una defensa titular donde el control en la jaula y el alcance serán factores decisivos.' ),
+			array( 'sport' => 'boxeo', 'title' => 'Ranking libra por libra: los pegadores latinoamericanos escalan posiciones tras nocauts clave', 'excerpt' => 'El boxeo hispano atraviesa un gran momento con campeones vigentes en múltiples divisiones.' ),
+			array( 'sport' => 'mma-ufc', 'title' => 'Calendario UFC: las cinco peleas confirmadas que sacudirán las divisiones de peso ligero y pluma', 'excerpt' => 'Nuevos contendientes buscan asegurar su boleto directo a una oportunidad por el cinturón.' ),
+			// Otros (Hípica, Ciclismo, eSports)
+			array( 'sport' => 'hipica', 'title' => 'Hípica Internacional: favoritos listos para la recta final del Clásico del Caribe y Derby', 'excerpt' => 'Los purasangres con mejor remate en los últimos 400 metros encabezan las preferencias de los especialistas.' ),
+			array( 'sport' => 'ciclismo', 'title' => 'Grandes Vueltas: escaladores definen estrategias clave para las etapas reina de alta montaña', 'excerpt' => 'El pelotón se prepara para rampas de más del 12% donde se decidirán las clasificaciones generales.' ),
+			array( 'sport' => 'esports', 'title' => 'eSports Mundial: finales de League of Legends, Counter-Strike 2 y EA Sports FC rompen récords', 'excerpt' => 'Millones de espectadores en vivo siguen las series al mejor de cinco con bolsas millonarias en juego.' ),
+			array( 'sport' => 'golf', 'title' => 'PGA Tour y Majors: duelo cerrado en los últimos hoyos rumbo a la chaqueta verde', 'excerpt' => 'La precisión en el juego corto y lectura de greens deciden el liderato del torneo.' ),
+		);
+
+		foreach ( $extra_articles as $idx => $art ) {
+			$exists = get_page_by_title( $art['title'], OBJECT, 'post' );
+			if ( $exists ) {
+				continue;
+			}
+			$pid = wp_insert_post(
+				array(
+					'post_title'   => $art['title'],
+					'post_excerpt' => $art['excerpt'],
+					'post_content' => '<p>' . esc_html( $art['excerpt'] ) . '</p><p>Sigue toda la cobertura actualizada, estadísticas en vivo y análisis de especialistas aquí en <strong>Sportsbet Parlay</strong>.</p>',
+					'post_status'  => 'publish',
+					'post_type'    => 'post',
+					'post_date'    => gmdate( 'Y-m-d H:i:s', time() - ( ( $idx + 5 ) * 1800 ) ),
+				)
+			);
+			if ( ! is_wp_error( $pid ) && $pid ) {
+				wp_set_object_terms( $pid, array( $art['sport'] ), 'deporte' );
+				$cat = get_category_by_slug( $art['sport'] );
+				if ( $cat ) {
+					wp_set_post_categories( $pid, array( (int) $cat->term_id ) );
+				}
+			}
+		}
+
+		update_option( 'sbp_global_sports_seeded_v1', 1 );
 	}
 
 	/**
