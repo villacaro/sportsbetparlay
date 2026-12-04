@@ -11,6 +11,7 @@ get_header();
 <main class="sbp-main">
 	<div class="sbp-container">
 		<?php echo do_shortcode( '[sbp_live_scoreboard]' ); ?>
+		<?php get_template_part( 'template-parts/league-results' ); ?>
 	</div>
 </main>
 <?php

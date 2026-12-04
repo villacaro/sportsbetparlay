@@ -20,6 +20,9 @@ $sport_sections = array(
 		// 1. Bloque Hero Editorial + Sidebar (Tabla de posiciones + Próximo sorteo).
 		get_template_part( 'template-parts/hero-news' );
 
+		// 1B. Tablero de Resultados Oficiales por Liga (Champions, Premier, LaLiga EA Sports actualizados a la fecha).
+		get_template_part( 'template-parts/league-results' );
+
 		// 2. Módulo Destacado de Loterías (Fase 1).
 		get_template_part( 'template-parts/lottery-quickplay' );
 

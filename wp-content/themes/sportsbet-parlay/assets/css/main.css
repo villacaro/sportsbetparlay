@@ -735,6 +735,150 @@ img {
   color: #FFB4D9;
 }
 
+/* ---------- League Results Strips (Champions / Premier / LaLiga EA Sports) ---------- */
+.sbp-league-boards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.sbp-league-block {
+  background: var(--sbp-white);
+  border: 1px solid var(--sbp-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--sbp-shadow);
+}
+
+.sbp-league-strip {
+  position: relative;
+  min-height: 82px;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+}
+
+.sbp-league-strip--laliga {
+  background: linear-gradient(120deg, #0D5C3B 0%, #118A56 48%, #FF4B44 100%);
+}
+
+.sbp-league-strip__overlay {
+  min-height: 82px;
+  padding: 14px 20px;
+  background: linear-gradient(90deg, rgba(12, 16, 28, 0.78) 0%, rgba(12, 16, 28, 0.35) 60%, rgba(12, 16, 28, 0.65) 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sbp-league-strip__kicker {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.sbp-league-strip h3 {
+  margin: 0;
+  font-family: var(--sbp-font-display);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.sbp-league-strip__date {
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(18, 21, 30, 0.78);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.sbp-league-strip__date--corner {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.sbp-laliga-mark {
+  font-family: var(--sbp-font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+}
+
+.sbp-laliga-mark small {
+  font-size: 0.72rem;
+  opacity: 0.9;
+}
+
+.sbp-league-fixtures {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .sbp-league-fixtures { grid-template-columns: repeat(2, 1fr); }
+}
+
+.sbp-fixture-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--sbp-border);
+  border-right: 1px solid var(--sbp-border);
+}
+
+.sbp-fixture-row.is-live {
+  background: rgba(229, 57, 53, 0.04);
+}
+
+.sbp-fixture-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.sbp-fixture-team--away {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.sbp-fixture-center {
+  text-align: center;
+  min-width: 84px;
+}
+
+.sbp-fixture-score {
+  display: block;
+  font-family: var(--sbp-font-display);
+  font-size: 1.15rem;
+  background: var(--sbp-dark);
+  color: #2BE085;
+  padding: 3px 10px;
+  border-radius: 7px;
+}
+
+.sbp-fixture-status {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--sbp-muted);
+}
+
+.sbp-fixture-status.is-live {
+  color: var(--sbp-red);
+}
+
 /* ---------- News Grid per Sport ---------- */
 .sbp-news-grid {
   display: grid;
