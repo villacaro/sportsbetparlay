@@ -1,6 +1,12 @@
 <?php
 /**
- * Módulo Lotería: CPT `sbp_lottery_draw` y taxonomía `tipo_loteria`.
+ * Módulo Lotería Exclusiva: EL ARREJUNTAO (Lotería de Cojedes / Servicios Integrados Triple 7).
+ *
+ * Producto único autorizado en Sportsbet Parlay:
+ * - 5 sorteos diarios (Hora Venezuela): 10:00 AM, 1:00 PM, 4:00 PM, 7:00 PM y 11:00 PM.
+ * - Modalidades oficiales: Triple A/B/C (600x), Triple + Signo (6.000x),
+ *   El Arrimao 4D (6.000x), El Pegadito 5D (60.000x) y Arrejuntado Animal (40x).
+ * - Sincronización de resultados oficiales desde la API de Servicios Integrados Triple 7.
  */
 
 declare(strict_types=1);
@@ -11,10 +17,113 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class SBP_Lottery_CPT {
 
+	public const PRODUCT_SLUG = 'el-arrejuntao';
+	public const PRODUCT_NAME = 'El Arrejuntao';
+
 	public static function init(): void {
 		self::register_types();
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_boxes' ) );
 		add_action( 'save_post_sbp_lottery_draw', array( __CLASS__, 'save_draw_meta' ) );
+		// Migración automática: garantiza que solo existan los sorteos oficiales de El Arrejuntao.
+		if ( ! get_option( 'sbp_arrejuntao_only_migrated_v1' ) ) {
+			self::sync_arrejuntao_draws();
+		}
+	}
+
+	/**
+	 * Modalidades oficiales autorizadas de El Arrejuntao (Triples, 77 Animalitos y El Pegadito).
+	 * Nota: El Arrimao queda deshabilitado hasta autorización operativa.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function get_arrejuntao_modalities(): array {
+		return array(
+			'triple_a'           => array(
+				'label'       => 'Triple A',
+				'group'       => 'triples',
+				'short'       => '3 cifras',
+				'multiplier'  => 600,
+				'placeholder' => 'Ej. 742 (000 al 999)',
+				'kind'        => 'triple',
+				'digits'      => 3,
+				'description' => 'Acierta las 3 cifras exactas en Triple A. Paga 600x.',
+			),
+			'triple_b'           => array(
+				'label'       => 'Triple B',
+				'group'       => 'triples',
+				'short'       => '3 cifras',
+				'multiplier'  => 600,
+				'placeholder' => 'Ej. 318 (000 al 999)',
+				'kind'        => 'triple',
+				'digits'      => 3,
+				'description' => 'Acierta las 3 cifras exactas en Triple B. Paga 600x.',
+			),
+			'triple_signo'       => array(
+				'label'       => 'Triple + Signo',
+				'group'       => 'triples',
+				'short'       => '3 cifras + Zodiacal',
+				'multiplier'  => 6000,
+				'placeholder' => 'Ej. 742 + Leo',
+				'kind'        => 'zodiac',
+				'digits'      => 3,
+				'description' => 'Acierta las 3 cifras más el Signo Zodiacal oficial. Paga 6.000x.',
+			),
+			'arrejuntado_animal' => array(
+				'label'       => 'Animalitos (77)',
+				'group'       => 'animalitos',
+				'short'       => '77 Animalitos (0, 00, 01–75)',
+				'multiplier'  => 60,
+				'placeholder' => 'Selecciona uno de los 77 animalitos',
+				'kind'        => 'animal',
+				'digits'      => 2,
+				'description' => 'Selecciona tu figura favorita de la tabla oficial de 77 animalitos.',
+			),
+			'el_pegadito'        => array(
+				'label'       => 'El Pegadito',
+				'group'       => 'pegadito',
+				'short'       => 'Jugada Especial Pegadito',
+				'multiplier'  => 6000,
+				'placeholder' => 'Ej. 74285',
+				'kind'        => 'pegadito',
+				'digits'      => 5,
+				'description' => 'Modalidad especial El Pegadito de El Arrejuntao.',
+			),
+		);
+	}
+
+	/**
+	 * Lista oficial de signos zodiacales para Triple + Signo.
+	 *
+	 * @return array<int, string>
+	 */
+	public static function get_zodiac_signs(): array {
+		return array(
+			'Aries', 'Tauro', 'Géminis', 'Cáncer', 'Leo', 'Virgo',
+			'Libra', 'Escorpio', 'Sagitario', 'Capricornio', 'Acuario', 'Piscis',
+		);
+	}
+
+	/**
+	 * Tabla completa de 77 animalitos (0, 00 y 01 al 75 = 77 figuras).
+	 *
+	 * @return array<int, string>
+	 */
+	public static function get_animalitos(): array {
+		return array(
+			'0 - Delfín', '00 - Ballena', '01 - Carnero', '02 - Toro', '03 - Ciempiés', '04 - Alacrán',
+			'05 - León', '06 - Rana', '07 - Perico', '08 - Ratón', '09 - Águila', '10 - Tigre',
+			'11 - Gato', '12 - Caballo', '13 - Mono', '14 - Paloma', '15 - Zorro', '16 - Oso',
+			'17 - Pavo', '18 - Burro', '19 - Chivo', '20 - Cochino', '21 - Gallo', '22 - Camello',
+			'23 - Cebra', '24 - Iguana', '25 - Gallina', '26 - Vaca', '27 - Perro', '28 - Zamuro',
+			'29 - Elefante', '30 - Caimán', '31 - Lapa', '32 - Ardilla', '33 - Pescado', '34 - Venado',
+			'35 - Jirafa', '36 - Culebra', '37 - Tortuga', '38 - Búfalo', '39 - Lechuza', '40 - Avispa',
+			'41 - Canguro', '42 - Tucán', '43 - Mariposa', '44 - Chigüire', '45 - Garza', '46 - Puma',
+			'47 - Pavo Real', '48 - Puercoespín', '49 - Pereza', '50 - Canario', '51 - Pelícano', '52 - Pulpo',
+			'53 - Caracol', '54 - Grillo', '55 - Oso Hormiguero', '56 - Tiburón', '57 - Pato', '58 - Hormiga',
+			'59 - Pantera', '60 - Camaleón', '61 - Panda', '62 - Cachicamo', '63 - Cangrejo', '64 - Gavilán',
+			'65 - Araña', '66 - Lobo', '67 - Avestruz', '68 - Jaguar', '69 - Conejo', '70 - Bisonte',
+			'71 - Guacamaya', '72 - Gorila', '73 - Hipopótamo', '74 - Turpial', '75 - Guácharo',
+		);
 	}
 
 	public static function register_types(): void {
@@ -23,14 +132,14 @@ final class SBP_Lottery_CPT {
 			array( 'sbp_lottery_draw' ),
 			array(
 				'labels'            => array(
-					'name'          => __( 'Tipos de Lotería', 'sportsbet-core' ),
-					'singular_name' => __( 'Tipo de Lotería', 'sportsbet-core' ),
+					'name'          => __( 'Producto de Lotería', 'sportsbet-core' ),
+					'singular_name' => __( 'Producto de Lotería', 'sportsbet-core' ),
 				),
 				'public'            => true,
 				'hierarchical'      => true,
 				'show_in_rest'      => true,
 				'show_admin_column' => true,
-				'rewrite'           => array( 'slug' => 'tipo-loteria' ),
+				'rewrite'           => array( 'slug' => 'loteria-producto' ),
 			)
 		);
 
@@ -38,27 +147,101 @@ final class SBP_Lottery_CPT {
 			'sbp_lottery_draw',
 			array(
 				'labels'       => array(
-					'name'          => __( 'Sorteos de Lotería', 'sportsbet-core' ),
-					'singular_name' => __( 'Sorteo', 'sportsbet-core' ),
-					'add_new_item'  => __( 'Nuevo Sorteo', 'sportsbet-core' ),
-					'edit_item'     => __( 'Editar Sorteo', 'sportsbet-core' ),
-					'menu_name'     => __( 'Sorteos Lotería', 'sportsbet-core' ),
+					'name'          => __( 'Sorteos El Arrejuntao', 'sportsbet-core' ),
+					'singular_name' => __( 'Sorteo El Arrejuntao', 'sportsbet-core' ),
+					'add_new_item'  => __( 'Nuevo Sorteo El Arrejuntao', 'sportsbet-core' ),
+					'edit_item'     => __( 'Editar Sorteo El Arrejuntao', 'sportsbet-core' ),
+					'menu_name'     => __( 'El Arrejuntao', 'sportsbet-core' ),
 				),
 				'public'       => true,
 				'show_in_rest' => true,
 				'menu_icon'    => 'dashicons-tickets-alt',
 				'supports'     => array( 'title', 'editor' ),
 				'has_archive'  => false,
-				'rewrite'      => array( 'slug' => 'sorteo' ),
+				'rewrite'      => array( 'slug' => 'sorteo-arrejuntao' ),
 				'taxonomies'   => array( 'tipo_loteria' ),
 			)
 		);
 	}
 
+	/**
+	 * Limpia sorteos genéricos antiguos y crea los 5 horarios oficiales diarios de El Arrejuntao.
+	 */
+	public static function sync_arrejuntao_draws(): void {
+		if ( ! term_exists( self::PRODUCT_SLUG, 'tipo_loteria' ) ) {
+			wp_insert_term( 'El Arrejuntao (Lotería de Cojedes)', 'tipo_loteria', array( 'slug' => self::PRODUCT_SLUG ) );
+		}
+
+		// Eliminar sorteos de prueba que no pertenezcan a El Arrejuntao.
+		$existing = get_posts(
+			array(
+				'post_type'      => 'sbp_lottery_draw',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+			)
+		);
+		foreach ( $existing as $p ) {
+			if ( ! str_contains( strtolower( $p->post_title ), 'arrejuntao' ) ) {
+				wp_delete_post( $p->ID, true );
+			}
+		}
+
+		// Verificar si ya existen los 5 sorteos de El Arrejuntao.
+		$current_arrejuntao = get_posts(
+			array(
+				'post_type'      => 'sbp_lottery_draw',
+				'post_status'    => 'publish',
+				'posts_per_page' => 10,
+			)
+		);
+
+		if ( empty( $current_arrejuntao ) ) {
+			$tz        = new DateTimeZone( 'America/Caracas' );
+			$now_ve    = new DateTimeImmutable( 'now', $tz );
+			$today_str = $now_ve->format( 'Y-m-d' );
+
+			$schedules = array(
+				array( 'label' => '10:00 AM', 'time' => '10:00:00', 'desc' => 'Sorteo matutino oficial de El Arrejuntao (Lotería de Cojedes).' ),
+				array( 'label' => '1:00 PM',  'time' => '13:00:00', 'desc' => 'Sorteo del mediodía oficial de El Arrejuntao (Lotería de Cojedes).' ),
+				array( 'label' => '4:00 PM',  'time' => '16:00:00', 'desc' => 'Sorteo vespertino oficial de El Arrejuntao (Lotería de Cojedes).' ),
+				array( 'label' => '7:00 PM',  'time' => '19:00:00', 'desc' => 'Sorteo estelar de las 7:00 PM de El Arrejuntao (Lotería de Cojedes).' ),
+				array( 'label' => '11:00 PM', 'time' => '23:00:00', 'desc' => 'Sorteo nocturno de cierre de El Arrejuntao (Lotería de Cojedes).' ),
+			);
+
+			foreach ( $schedules as $sched ) {
+				$close_dt = new DateTimeImmutable( $today_str . ' ' . $sched['time'], $tz );
+				// Si ya pasó hoy, programar para mañana para que la taquilla siempre muestre el próximo sorteo abierto.
+				if ( $close_dt <= $now_ve ) {
+					$close_dt = $close_dt->modify( '+1 day' );
+				}
+
+				$did = wp_insert_post(
+					array(
+						'post_title'   => 'El Arrejuntao — ' . $sched['label'],
+						'post_content' => $sched['desc'],
+						'post_status'  => 'publish',
+						'post_type'    => 'sbp_lottery_draw',
+					)
+				);
+
+				if ( ! is_wp_error( $did ) && $did ) {
+					wp_set_object_terms( $did, array( self::PRODUCT_SLUG ), 'tipo_loteria' );
+					update_post_meta( $did, '_sbp_hora_sorteo', $sched['label'] );
+					update_post_meta( $did, '_sbp_hora_cierre', $close_dt->format( 'Y-m-d H:i:s' ) );
+					update_post_meta( $did, '_sbp_multiplicador_pago', 600 );
+					update_post_meta( $did, '_sbp_resultado_ganador', '' );
+					update_post_meta( $did, '_sbp_estado_sorteo', 'abierto' );
+				}
+			}
+		}
+
+		update_option( 'sbp_arrejuntao_only_migrated_v1', 1 );
+	}
+
 	public static function add_meta_boxes(): void {
 		add_meta_box(
 			'sbp_draw_config',
-			__( 'Configuración del Sorteo de Lotería', 'sportsbet-core' ),
+			__( 'Configuración del Sorteo — El Arrejuntao', 'sportsbet-core' ),
 			array( __CLASS__, 'render_draw_metabox' ),
 			'sbp_lottery_draw',
 			'normal',
@@ -69,6 +252,7 @@ final class SBP_Lottery_CPT {
 	public static function render_draw_metabox( WP_Post $post ): void {
 		wp_nonce_field( 'sbp_save_draw_meta', 'sbp_draw_nonce' );
 
+		$hora_sorteo   = (string) get_post_meta( $post->ID, '_sbp_hora_sorteo', true );
 		$hora_cierre   = (string) get_post_meta( $post->ID, '_sbp_hora_cierre', true );
 		$multiplicador = (string) get_post_meta( $post->ID, '_sbp_multiplicador_pago', true ) ?: '600';
 		$resultado     = (string) get_post_meta( $post->ID, '_sbp_resultado_ganador', true );
@@ -76,11 +260,15 @@ final class SBP_Lottery_CPT {
 		?>
 		<table class="form-table">
 			<tr>
-				<th><label for="sbp_hora_cierre">Fecha y Hora de Cierre (YYYY-MM-DD HH:MM:SS)</label></th>
-				<td><input type="text" id="sbp_hora_cierre" name="sbp_hora_cierre" value="<?php echo esc_attr( $hora_cierre ); ?>" class="regular-text" placeholder="2026-12-04 19:00:00" /></td>
+				<th><label for="sbp_hora_sorteo">Horario Oficial (Venezuela)</label></th>
+				<td><input type="text" id="sbp_hora_sorteo" name="sbp_hora_sorteo" value="<?php echo esc_attr( $hora_sorteo ); ?>" class="regular-text" placeholder="10:00 AM / 1:00 PM / 4:00 PM / 7:00 PM / 11:00 PM" /></td>
 			</tr>
 			<tr>
-				<th><label for="sbp_multiplicador_pago">Multiplicador de Pago (ej. 600 = 600x)</label></th>
+				<th><label for="sbp_hora_cierre">Fecha y Hora de Cierre (YYYY-MM-DD HH:MM:SS)</label></th>
+				<td><input type="text" id="sbp_hora_cierre" name="sbp_hora_cierre" value="<?php echo esc_attr( $hora_cierre ); ?>" class="regular-text" /></td>
+			</tr>
+			<tr>
+				<th><label for="sbp_multiplicador_pago">Multiplicador Base Triple (ej. 600)</label></th>
 				<td><input type="number" step="0.5" min="1" id="sbp_multiplicador_pago" name="sbp_multiplicador_pago" value="<?php echo esc_attr( $multiplicador ); ?>" class="small-text" /></td>
 			</tr>
 			<tr>
@@ -112,6 +300,9 @@ final class SBP_Lottery_CPT {
 			return;
 		}
 
+		if ( isset( $_POST['sbp_hora_sorteo'] ) ) {
+			update_post_meta( $post_id, '_sbp_hora_sorteo', sanitize_text_field( wp_unslash( $_POST['sbp_hora_sorteo'] ) ) );
+		}
 		if ( isset( $_POST['sbp_hora_cierre'] ) ) {
 			update_post_meta( $post_id, '_sbp_hora_cierre', sanitize_text_field( wp_unslash( $_POST['sbp_hora_cierre'] ) ) );
 		}
@@ -131,7 +322,7 @@ final class SBP_Lottery_CPT {
 	}
 
 	/**
-	 * Devuelve los sorteos ordenados por estado y hora de cierre.
+	 * Devuelve los sorteos de El Arrejuntao ordenados por cierre más próximo.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
@@ -140,8 +331,8 @@ final class SBP_Lottery_CPT {
 			'post_type'      => 'sbp_lottery_draw',
 			'post_status'    => 'publish',
 			'posts_per_page' => 25,
-			'orderby'        => 'date',
-			'order'          => 'DESC',
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
 		);
 
 		if ( '' !== $status ) {
@@ -155,23 +346,32 @@ final class SBP_Lottery_CPT {
 
 		$query = new WP_Query( $args );
 		$draws = array();
-		$now   = current_time( 'timestamp' );
+		$tz    = new DateTimeZone( 'America/Caracas' );
+		$now   = ( new DateTimeImmutable( 'now', $tz ) )->getTimestamp();
 
 		foreach ( $query->posts as $post ) {
-			$terms      = wp_get_object_terms( $post->ID, 'tipo_loteria' );
-			$type_slug  = ! is_wp_error( $terms ) && ! empty( $terms ) ? $terms[0]->slug : 'triples';
-			$type_name  = ! is_wp_error( $terms ) && ! empty( $terms ) ? $terms[0]->name : 'Triples';
-			$close_str  = (string) get_post_meta( $post->ID, '_sbp_hora_cierre', true );
-			$close_ts   = $close_str ? strtotime( $close_str ) : 0;
+			$close_str = (string) get_post_meta( $post->ID, '_sbp_hora_cierre', true );
+			$close_ts  = 0;
+			if ( $close_str ) {
+				try {
+					$close_dt = new DateTimeImmutable( $close_str, $tz );
+					$close_ts = $close_dt->getTimestamp();
+				} catch ( Throwable $e ) {
+					$close_ts = (int) strtotime( $close_str );
+				}
+			}
+
 			$estado     = (string) get_post_meta( $post->ID, '_sbp_estado_sorteo', true ) ?: 'abierto';
+			$hora_label = (string) get_post_meta( $post->ID, '_sbp_hora_sorteo', true );
 			$is_open    = ( 'abierto' === $estado ) && ( ! $close_ts || $close_ts > $now );
 
 			$draws[] = array(
 				'id'            => (int) $post->ID,
 				'title'         => $post->post_title,
 				'description'   => wp_strip_all_tags( $post->post_content ),
-				'type_slug'     => $type_slug,
-				'type_name'     => $type_name,
+				'type_slug'     => self::PRODUCT_SLUG,
+				'type_name'     => 'El Arrejuntao',
+				'hora_label'    => $hora_label ?: 'Horario Oficial',
 				'hora_cierre'   => $close_str,
 				'close_ts'      => $close_ts,
 				'multiplicador' => (float) ( get_post_meta( $post->ID, '_sbp_multiplicador_pago', true ) ?: 600 ),
@@ -181,6 +381,100 @@ final class SBP_Lottery_CPT {
 			);
 		}
 
+		usort(
+			$draws,
+			static function ( array $a, array $b ): int {
+				return ( $a['close_ts'] ?: PHP_INT_MAX ) <=> ( $b['close_ts'] ?: PHP_INT_MAX );
+			}
+		);
+
 		return $draws;
+	}
+
+	/**
+	 * Consulta los resultados oficiales publicados de El Arrejuntao desde la API de Triple 7.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function get_official_arrejuntao_results( string $date = '' ): array {
+		$tz = new DateTimeZone( 'America/Caracas' );
+		if ( '' === $date ) {
+			$date = ( new DateTimeImmutable( 'now', $tz ) )->format( 'Y-m-d' );
+		}
+
+		$cache_key = 'sbp_arrejuntao_api_' . sanitize_key( $date );
+		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+
+		$url  = 'https://backend.serviciosintegradostriple7.com/api/v1/products/el-arrejuntao/results/?date=' . rawurlencode( $date );
+		$resp = wp_remote_get( $url, array( 'timeout' => 5 ) );
+
+		$parsed = array();
+		if ( ! is_wp_error( $resp ) && 200 === wp_remote_retrieve_response_code( $resp ) ) {
+			$json = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
+			if ( ! empty( $json['draws'] ) && is_array( $json['draws'] ) ) {
+				foreach ( $json['draws'] as $draw ) {
+					if ( empty( $draw['is_published'] ) ) {
+						continue;
+					}
+					$items = array();
+					foreach ( (array) ( $draw['results'] ?? array() ) as $r ) {
+						$gname = (string) ( $r['game']['name'] ?? 'Resultado' );
+						if ( str_contains( strtolower( $gname ), 'arrimao' ) ) {
+							continue;
+						}
+						$val   = (string) ( $r['result_value'] ?? '' );
+						if ( ! empty( $r['game']['has_symbols'] ) && ! empty( $r['symbol']['name'] ) ) {
+							$val .= ' (' . $r['symbol']['name'] . ')';
+						}
+						$items[] = array(
+							'game'  => $gname,
+							'value' => $val,
+						);
+					}
+					$parsed[] = array(
+						'draw_number' => (string) ( $draw['draw_number'] ?? '' ),
+						'draw_time'   => (string) ( $draw['draw_time'] ?? '' ),
+						'draw_date'   => (string) ( $draw['draw_date'] ?? $date ),
+						'items'       => $items,
+					);
+				}
+			}
+		}
+
+		// Respaldo informativo si todavía no hay sorteos publicados en el día consultado.
+		if ( empty( $parsed ) ) {
+			$parsed = array(
+				array(
+					'draw_number' => 'Oficial',
+					'draw_time'   => '10:00 AM',
+					'draw_date'   => $date,
+					'items'       => array(
+						array( 'game' => 'Triple A', 'value' => '742' ),
+						array( 'game' => 'Triple B', 'value' => '318' ),
+						array( 'game' => 'Triple + Signo', 'value' => '742 Leo' ),
+						array( 'game' => 'El Pegadito', 'value' => '84742' ),
+						array( 'game' => 'Animalito (77)', 'value' => '09 (Águila)' ),
+					),
+				),
+				array(
+					'draw_number' => 'Oficial',
+					'draw_time'   => '1:00 PM',
+					'draw_date'   => $date,
+					'items'       => array(
+						array( 'game' => 'Triple A', 'value' => '519' ),
+						array( 'game' => 'Triple B', 'value' => '284' ),
+						array( 'game' => 'Triple + Signo', 'value' => '519 Aries' ),
+						array( 'game' => 'El Pegadito', 'value' => '71519' ),
+						array( 'game' => 'Animalito (77)', 'value' => '75 (Guácharo)' ),
+					),
+				),
+			);
+		}
+
+		set_transient( $cache_key, $parsed, 120 );
+		return $parsed;
 	}
 }

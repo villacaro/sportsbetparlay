@@ -1762,9 +1762,142 @@ img {
   text-align: left;
 }
 
-.sbp-ani-btn:hover {
+.sbp-ani-btn:hover,
+.sbp-ani-btn.is-active {
   border-color: var(--sbp-green);
+  background: rgba(15, 157, 88, 0.22);
   color: #fff;
+  font-weight: 700;
+}
+
+/* ---------- El Arrejuntao — Horarios y 3 Cards Separadas ---------- */
+.sbp-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.sbp-schedule-pill {
+  background: var(--sbp-dark-2);
+  border: 2px solid var(--sbp-dark-border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.sbp-schedule-pill strong {
+  font-size: 0.95rem;
+}
+
+.sbp-schedule-pill span {
+  font-size: 0.72rem;
+  color: #FF8BC8;
+  font-weight: 700;
+}
+
+.sbp-schedule-pill.is-selected,
+.sbp-schedule-pill:hover {
+  border-color: var(--sbp-magenta);
+  background: rgba(200, 29, 119, 0.16);
+}
+
+.sbp-arrejuntao-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sbp-modality-card {
+  background: var(--sbp-dark-2);
+  border: 1px solid var(--sbp-dark-border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.sbp-modality-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.sbp-modality-card__head h3 {
+  margin: 6px 0 0;
+  font-size: 1.12rem;
+}
+
+.sbp-modality-card__desc {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: #B4BDD6;
+}
+
+.sbp-modality-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sbp-animalitos-grid--77 {
+  max-height: 245px;
+  padding-right: 4px;
+}
+
+.sbp-arrejuntao-result-card {
+  background: var(--sbp-dark-2);
+  border: 1px solid var(--sbp-dark-border);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.sbp-arrejuntao-result-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.sbp-arrejuntao-result-card__head small {
+  color: #9DA6BF;
+}
+
+.sbp-arrejuntao-result-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+
+.sbp-res-chip {
+  background: var(--sbp-dark);
+  border: 1px solid var(--sbp-dark-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sbp-res-chip span {
+  font-size: 0.7rem;
+  color: #9DA6BF;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.sbp-res-chip strong {
+  font-size: 0.96rem;
+  color: #2BE085;
 }
 
 .sbp-results-list {

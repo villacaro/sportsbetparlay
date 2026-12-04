@@ -492,73 +492,8 @@ final class SBP_Activator {
 			}
 		}
 
-		// 3. Sorteos de Lotería (CPT sbp_lottery_draw).
-		$now_ts = current_time( 'timestamp' );
-		$draws  = array(
-			array(
-				'title'        => 'Triple Parlay Estelar — 7:00 PM',
-				'tipo'         => 'triples',
-				'hora_cierre'  => wp_date( 'Y-m-d H:i:s', $now_ts + 2 * HOUR_IN_SECONDS ),
-				'multiplicador'=> 600,
-				'resultado'    => '',
-				'estado'       => 'abierto',
-				'descripcion'  => 'Elige un número de 3 dígitos (000 al 999). Paga 600x al acierto exacto.',
-			),
-			array(
-				'title'        => 'Animalitos Express — 8:00 PM',
-				'tipo'         => 'animalitos',
-				'hora_cierre'  => wp_date( 'Y-m-d H:i:s', $now_ts + 3 * HOUR_IN_SECONDS ),
-				'multiplicador'=> 30,
-				'resultado'    => '',
-				'estado'       => 'abierto',
-				'descripcion'  => 'Selecciona tu animalito de la suerte (00 Ballena al 36 Culebra). Paga 30x.',
-			),
-			array(
-				'title'        => 'Lotería Internacional Mega Pick 3 — Nocturno',
-				'tipo'         => 'internacional',
-				'hora_cierre'  => wp_date( 'Y-m-d H:i:s', $now_ts + 5 * HOUR_IN_SECONDS ),
-				'multiplicador'=> 500,
-				'resultado'    => '',
-				'estado'       => 'abierto',
-				'descripcion'  => 'Sorteo internacional verificado con pagos instantáneos a tu billetera única.',
-			),
-			array(
-				'title'        => 'Triple Parlay Mediodía — 1:00 PM',
-				'tipo'         => 'triples',
-				'hora_cierre'  => wp_date( 'Y-m-d H:i:s', $now_ts - 4 * HOUR_IN_SECONDS ),
-				'multiplicador'=> 600,
-				'resultado'    => '742',
-				'estado'       => 'liquidado',
-				'descripcion'  => 'Sorteo oficial del mediodía ya liquidado.',
-			),
-			array(
-				'title'        => 'Animalitos Tarde — 4:00 PM',
-				'tipo'         => 'animalitos',
-				'hora_cierre'  => wp_date( 'Y-m-d H:i:s', $now_ts - 1 * HOUR_IN_SECONDS ),
-				'multiplicador'=> 30,
-				'resultado'    => '09 - Águila',
-				'estado'       => 'liquidado',
-				'descripcion'  => 'Resultado oficial verificado.',
-			),
-		);
-
-		foreach ( $draws as $d ) {
-			$did = wp_insert_post(
-				array(
-					'post_title'   => $d['title'],
-					'post_content' => $d['descripcion'],
-					'post_status'  => 'publish',
-					'post_type'    => 'sbp_lottery_draw',
-				)
-			);
-			if ( ! is_wp_error( $did ) && $did ) {
-				wp_set_object_terms( $did, array( $d['tipo'] ), 'tipo_loteria' );
-				update_post_meta( $did, '_sbp_hora_cierre', $d['hora_cierre'] );
-				update_post_meta( $did, '_sbp_multiplicador_pago', $d['multiplicador'] );
-				update_post_meta( $did, '_sbp_resultado_ganador', $d['resultado'] );
-				update_post_meta( $did, '_sbp_estado_sorteo', $d['estado'] );
-			}
-		}
+		// 3. Sorteos oficiales de El Arrejuntao (producto único autorizado — Lotería de Cojedes).
+		SBP_Lottery_CPT::sync_arrejuntao_draws();
 
 		update_option( 'sbp_demo_seeded', 1 );
 	}

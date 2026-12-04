@@ -156,14 +156,10 @@
   updateCountdowns();
   setInterval(updateCountdowns, 1000);
 
-  // 5. Taquilla interactiva de Loterías (`/loterias/`).
+  // 5. Taquilla Oficial de EL ARREJUNTAO (`/loterias/` — 3 Cards: Triples, 77 Animalitos y El Pegadito).
   const taquilla = document.querySelector('[data-sbp-taquilla]');
   if (taquilla) {
     const drawButtons = taquilla.querySelectorAll('[data-draw-select]');
-    const selectionInput = taquilla.querySelector('#sbp-selection-input');
-    const stakeInput = taquilla.querySelector('#sbp-stake-input');
-    const addBtn = taquilla.querySelector('[data-add-to-cart]');
-    const animalPicker = taquilla.querySelector('[data-animalitos-picker]');
     const cartItemsEl = taquilla.querySelector('[data-cart-items]');
     const cartCountEl = taquilla.querySelector('[data-cart-count]');
     const cartTotalEl = taquilla.querySelector('[data-cart-total]');
@@ -179,65 +175,32 @@
       drawButtons.forEach((b) => b.classList.toggle('is-selected', b === btn));
       selectedDraw = {
         id: parseInt(btn.getAttribute('data-draw-id') || '0', 10),
-        title: btn.getAttribute('data-draw-title') || '',
-        type: btn.getAttribute('data-draw-type') || 'triples',
-        mult: parseFloat(btn.getAttribute('data-draw-mult') || '600'),
+        title: btn.getAttribute('data-draw-title') || 'El Arrejuntao',
       };
-      if (animalPicker) {
-        animalPicker.hidden = selectedDraw.type !== 'animalitos';
-      }
-      if (selectionInput) {
-        selectionInput.placeholder = selectedDraw.type === 'animalitos'
-          ? 'Selecciona un animalito abajo (ej. 09 - Águila)'
-          : 'Ingresa 3 dígitos (ej. 742)';
-      }
     }
 
     drawButtons.forEach((btn) => btn.addEventListener('click', () => selectDraw(btn)));
     if (drawButtons.length > 0) selectDraw(drawButtons[0]);
 
-    taquilla.querySelectorAll('[data-quick-stake]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        if (stakeInput) stakeInput.value = chip.getAttribute('data-quick-stake') || '5';
-      });
-    });
-
-    const randomBtn = taquilla.querySelector('[data-random-triple]');
-    if (randomBtn && selectionInput) {
-      randomBtn.addEventListener('click', () => {
-        if (selectedDraw && selectedDraw.type === 'animalitos') {
-          const allAni = taquilla.querySelectorAll('[data-pick-animal]');
-          if (allAni.length > 0) {
-            const rnd = allAni[Math.floor(Math.random() * allAni.length)];
-            selectionInput.value = rnd.getAttribute('data-pick-animal') || '';
-          }
-        } else {
-          const num = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
-          selectionInput.value = num;
-        }
-      });
+    function showFeedback(html) {
+      if (feedbackEl) feedbackEl.innerHTML = html;
     }
-
-    taquilla.querySelectorAll('[data-pick-animal]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (selectionInput) selectionInput.value = btn.getAttribute('data-pick-animal') || '';
-      });
-    });
 
     function renderCart() {
       if (!cartItemsEl) return;
       if (cart.length === 0) {
-        cartItemsEl.innerHTML = '<p class="sbp-muted">Añade uno o más números para armar tu comprobante.</p>';
+        cartItemsEl.innerHTML = '<p class="sbp-muted">Agrega jugadas de Triples, Animalitos (77) o El Pegadito para armar tu comprobante oficial.</p>';
       } else {
         cartItemsEl.innerHTML = cart.map((item, idx) => `
           <div class="sbp-cart-row">
             <div>
               <strong>${item.selection}</strong>
-              <div style="font-size:0.75rem;color:#9DA6BF;">${item.drawTitle}</div>
+              <div style="font-size:0.74rem;color:#FF92CC;font-weight:700;">${item.modalityLabel}</div>
+              <div style="font-size:0.72rem;color:#9DA6BF;">${item.drawTitle}</div>
             </div>
             <div style="text-align:right;">
               <div><strong>$${item.stake.toFixed(2)}</strong></div>
-              <div style="font-size:0.75rem;color:#2BE085;">Gana $${item.payout.toFixed(2)}</div>
+              <div style="font-size:0.74rem;color:#2BE085;">Gana $${item.payout.toFixed(2)}</div>
             </div>
             <button type="button" class="sbp-cart-row__remove" data-remove-idx="${idx}" aria-label="Quitar">✕</button>
           </div>
@@ -262,33 +225,171 @@
       if (submitBtn) submitBtn.disabled = cart.length === 0;
     }
 
-    if (addBtn) {
-      addBtn.addEventListener('click', () => {
+    // Helper montos rápidos y números aleatorios.
+    taquilla.querySelectorAll('[data-set-input]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = taquilla.querySelector(btn.getAttribute('data-set-input') || '');
+        if (target) target.value = btn.getAttribute('data-val') || '5';
+      });
+    });
+
+    taquilla.querySelectorAll('[data-rnd-digits]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const len = parseInt(btn.getAttribute('data-rnd-digits') || '3', 10);
+        const target = taquilla.querySelector(btn.getAttribute('data-target') || '');
+        if (target) {
+          const max = Math.pow(10, len);
+          target.value = String(Math.floor(Math.random() * max)).padStart(len, '0');
+        }
+      });
+    });
+
+    // CARD 1: Triples (Triple A, Triple B, Triple + Signo).
+    let tripleMode = 'triple_a';
+    let tripleMult = 600;
+    const tripleModeBtns = taquilla.querySelectorAll('[data-triple-mode]');
+    const tripleBadge = taquilla.querySelector('[data-triple-mult-badge]');
+    const zodiacWrap = taquilla.querySelector('[data-zodiac-wrap]');
+    const tripleInput = taquilla.querySelector('#sbp-triple-input');
+    const zodiacSelect = taquilla.querySelector('#sbp-zodiac-select');
+    const tripleStake = taquilla.querySelector('#sbp-triple-stake');
+    const addTripleBtn = taquilla.querySelector('[data-add-triple]');
+
+    tripleModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tripleMode = btn.getAttribute('data-triple-mode') || 'triple_a';
+        tripleMult = parseFloat(btn.getAttribute('data-triple-mult') || '600');
+        tripleModeBtns.forEach((b) => b.classList.toggle('sbp-chip--accent', b === btn));
+        if (tripleBadge) tripleBadge.textContent = `Paga ${tripleMult.toLocaleString('es-VE')}x`;
+        if (zodiacWrap) zodiacWrap.hidden = tripleMode !== 'triple_signo';
+      });
+    });
+
+    if (addTripleBtn) {
+      addTripleBtn.addEventListener('click', () => {
         if (!selectedDraw) return;
-        const selection = (selectionInput?.value || '').trim();
-        const stake = parseFloat(stakeInput?.value || '0');
-        if (!selection) {
-          if (feedbackEl) feedbackEl.innerHTML = '<div class="sbp-alert sbp-alert--error">Ingresa un número o selecciona un animalito.</div>';
+        const digits = (tripleInput?.value || '').replace(/\D/g, '');
+        const stake = parseFloat(tripleStake?.value || '0');
+        if (digits.length !== 3) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">Ingresa exactamente 3 dígitos para tu Triple (000 al 999).</div>');
           return;
         }
         if (isNaN(stake) || stake < 1) {
-          if (feedbackEl) feedbackEl.innerHTML = '<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>';
+          showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
           return;
         }
-        if (feedbackEl) feedbackEl.innerHTML = '';
+        const labelMap = { triple_a: 'Triple A', triple_b: 'Triple B', triple_signo: 'Triple + Signo' };
+        const selection = tripleMode === 'triple_signo'
+          ? `${digits} - ${zodiacSelect?.value || 'Aries'}`
+          : digits;
+        showFeedback('');
         cart.push({
           draw_id: selectedDraw.id,
           drawTitle: selectedDraw.title,
-          bet_type: selectedDraw.type === 'animalitos' ? 'animalito' : 'triple_exacto',
+          bet_type: tripleMode,
+          modalityLabel: labelMap[tripleMode] || 'Triple',
           selection,
           stake,
-          payout: stake * selectedDraw.mult,
+          payout: stake * tripleMult,
         });
-        if (selectionInput) selectionInput.value = '';
+        if (tripleInput) tripleInput.value = '';
         renderCart();
       });
     }
 
+    // CARD 2: 77 Animalitos (con buscador instantáneo).
+    const animalSelected = taquilla.querySelector('#sbp-animal-selected');
+    const animalSearch = taquilla.querySelector('#sbp-animal-search');
+    const animalStake = taquilla.querySelector('#sbp-animal-stake');
+    const animalBtns = Array.from(taquilla.querySelectorAll('[data-pick-animal]'));
+    const rndAnimalBtn = taquilla.querySelector('[data-rnd-animal]');
+    const addAnimalBtn = taquilla.querySelector('[data-add-animal]');
+
+    function pickAnimalButton(btn) {
+      animalBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      if (animalSelected) animalSelected.value = btn.getAttribute('data-pick-animal') || '';
+    }
+
+    animalBtns.forEach((btn) => btn.addEventListener('click', () => pickAnimalButton(btn)));
+
+    if (animalSearch) {
+      animalSearch.addEventListener('input', () => {
+        const q = animalSearch.value.trim().toLowerCase();
+        animalBtns.forEach((btn) => {
+          const txt = (btn.getAttribute('data-pick-animal') || '').toLowerCase();
+          btn.style.display = !q || txt.includes(q) ? '' : 'none';
+        });
+      });
+    }
+
+    if (rndAnimalBtn && animalBtns.length > 0) {
+      rndAnimalBtn.addEventListener('click', () => {
+        const rnd = animalBtns[Math.floor(Math.random() * animalBtns.length)];
+        pickAnimalButton(rnd);
+      });
+    }
+
+    if (addAnimalBtn) {
+      addAnimalBtn.addEventListener('click', () => {
+        if (!selectedDraw) return;
+        const sel = (animalSelected?.value || '').trim();
+        const stake = parseFloat(animalStake?.value || '0');
+        if (!sel) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">Selecciona primero uno de los 77 animalitos.</div>');
+          return;
+        }
+        if (isNaN(stake) || stake < 1) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
+          return;
+        }
+        showFeedback('');
+        cart.push({
+          draw_id: selectedDraw.id,
+          drawTitle: selectedDraw.title,
+          bet_type: 'arrejuntado_animal',
+          modalityLabel: 'Animalitos (77)',
+          selection: sel,
+          stake,
+          payout: stake * 60,
+        });
+        renderCart();
+      });
+    }
+
+    // CARD 3: El Pegadito.
+    const pegaditoInput = taquilla.querySelector('#sbp-pegadito-input');
+    const pegaditoStake = taquilla.querySelector('#sbp-pegadito-stake');
+    const addPegaditoBtn = taquilla.querySelector('[data-add-pegadito]');
+
+    if (addPegaditoBtn) {
+      addPegaditoBtn.addEventListener('click', () => {
+        if (!selectedDraw) return;
+        const num = (pegaditoInput?.value || '').replace(/\D/g, '');
+        const stake = parseFloat(pegaditoStake?.value || '0');
+        if (num.length < 3 || num.length > 6) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">Ingresa un número válido para El Pegadito (3 a 6 dígitos).</div>');
+          return;
+        }
+        if (isNaN(stake) || stake < 1) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
+          return;
+        }
+        showFeedback('');
+        cart.push({
+          draw_id: selectedDraw.id,
+          drawTitle: selectedDraw.title,
+          bet_type: 'el_pegadito',
+          modalityLabel: 'El Pegadito',
+          selection: num,
+          stake,
+          payout: stake * 6000,
+        });
+        if (pegaditoInput) pegaditoInput.value = '';
+        renderCart();
+      });
+    }
+
+    // Confirmar y emitir ticket vía REST API.
     if (submitBtn) {
       submitBtn.addEventListener('click', async () => {
         if (cart.length === 0) return;
@@ -316,18 +417,14 @@
             throw new Error(data.message || 'No se pudo emitir el ticket.');
           }
           const codes = (data.tickets || []).map((t) => t.ticket_code).join(', ');
-          if (feedbackEl) {
-            feedbackEl.innerHTML = `<div class="sbp-alert sbp-alert--success">¡Ticket emitido con éxito! Código(s): <strong>${codes}</strong></div>`;
-          }
+          showFeedback(`<div class="sbp-alert sbp-alert--success">¡Ticket oficial de El Arrejuntao emitido! Código(s): <strong>${codes}</strong></div>`);
           document.querySelectorAll('[data-sbp-wallet-balance]').forEach((el) => {
             el.textContent = `$${Number(data.balance_available || 0).toFixed(2)} USD`;
           });
           cart.length = 0;
           renderCart();
         } catch (err) {
-          if (feedbackEl) {
-            feedbackEl.innerHTML = `<div class="sbp-alert sbp-alert--error">${err.message}</div>`;
-          }
+          showFeedback(`<div class="sbp-alert sbp-alert--error">${err.message}</div>`);
         } finally {
           submitBtn.textContent = 'Confirmar y Emitir Ticket';
           submitBtn.disabled = cart.length === 0;
