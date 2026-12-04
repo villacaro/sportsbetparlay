@@ -44,9 +44,14 @@ $wallet     = ( is_user_logged_in() && class_exists( 'SBP_Wallet' ) ) ? SBP_Wall
 
 <header class="sbp-header">
 	<div class="sbp-container sbp-header__inner">
-		<a class="sbp-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<span class="sbp-brand__mark">SP</span>
-			<span>Sportsbet <strong>Parlay</strong></span>
+		<a class="sbp-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Sportsbet Parlay">
+			<img
+				src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-parlay.svg' ); ?>"
+				alt="Sportsbet Parlay"
+				class="sbp-brand__logo"
+				width="176"
+				height="43"
+			/>
 		</a>
 
 		<nav class="sbp-nav" aria-label="Menú principal">

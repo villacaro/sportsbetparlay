@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" fill="none" role="img" aria-label="Sportsbet Parlay">
+  <defs>
+    <linearGradient id="sbpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B01083"/>
+      <stop offset="100%" stop-color="#D81B7A"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="356" height="80" rx="14" fill="url(#sbpGrad)"/>
+  <g transform="skewX(-12)">
+    <text x="34" y="54" fill="#FFFFFF" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="44" font-weight="800" letter-spacing="-1.5">Sports</text>
+    <text x="190" y="54" fill="#FFFFFF" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="44" font-weight="400" letter-spacing="-1">bet</text>
+    <text x="192" y="74" fill="#FFFFFF" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="18" font-weight="800" letter-spacing="1.6">PARLAY</text>
+  </g>
+</svg>

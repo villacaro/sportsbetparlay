@@ -92,6 +92,16 @@ final class SBP_REST_API {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/commentators/broadcast',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'generate_commentator_broadcast' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -216,5 +226,17 @@ final class SBP_REST_API {
 			),
 			200
 		);
+	}
+
+	public static function generate_commentator_broadcast( WP_REST_Request $request ): WP_REST_Response {
+		$params = $request->get_json_params();
+		$sport  = isset( $params['sport'] ) ? sanitize_key( (string) $params['sport'] ) : 'futbol';
+		$phase  = isset( $params['phase'] ) ? sanitize_key( (string) $params['phase'] ) : 'live';
+		$prompt = isset( $params['prompt'] ) ? sanitize_text_field( (string) $params['prompt'] ) : '';
+
+		$broadcast = SBP_Commentators::generate_broadcast( $sport, $phase, $prompt );
+		$response  = new WP_REST_Response( $broadcast, 200 );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
 	}
 }

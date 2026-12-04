@@ -254,7 +254,164 @@
     }
   }
 
-  // 6. Lista de espera para Casino Online (Fase 2).
+  // 6. Cabina en Vivo — 2 Agentes Comentaristas Especialistas por Deporte (Pre / En Vivo / Post + Audio).
+  const studio = document.querySelector('[data-sbp-studio]');
+  if (studio) {
+    let currentSport = 'futbol';
+    let currentPhase = 'live';
+    const titleEl = studio.querySelector('[data-studio-title]');
+    const matchEl = studio.querySelector('[data-studio-match]');
+    const agentsEl = studio.querySelector('[data-studio-agents]');
+    const feedEl = studio.querySelector('[data-studio-feed]');
+    const playBtn = studio.querySelector('[data-studio-play]');
+    const stopBtn = studio.querySelector('[data-studio-stop]');
+    const askForm = studio.querySelector('[data-studio-ask]');
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      studio.querySelectorAll('.sbp-agent-card').forEach((c) => c.classList.remove('is-speaking'));
+      studio.querySelectorAll('.sbp-turn').forEach((t) => t.classList.remove('is-active'));
+      if (stopBtn) stopBtn.hidden = true;
+      if (playBtn) playBtn.disabled = false;
+    }
+
+    function speakDialogue() {
+      if (!('speechSynthesis' in window)) {
+        alert('Tu navegador no soporta síntesis de voz en vivo.');
+        return;
+      }
+      stopSpeech();
+      const turns = Array.from(studio.querySelectorAll('.sbp-turn'));
+      if (turns.length === 0) return;
+
+      const voices = window.speechSynthesis.getVoices().filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+      if (stopBtn) stopBtn.hidden = false;
+      if (playBtn) playBtn.disabled = true;
+
+      let idx = 0;
+      function speakNext() {
+        if (idx >= turns.length) {
+          stopSpeech();
+          return;
+        }
+        const turn = turns[idx];
+        const agentId = turn.getAttribute('data-turn-agent') || '';
+        const voicePref = turn.getAttribute('data-turn-voice') || 'male';
+        const text = turn.getAttribute('data-turn-text') || '';
+
+        studio.querySelectorAll('.sbp-turn').forEach((t) => t.classList.toggle('is-active', t === turn));
+        studio.querySelectorAll('.sbp-agent-card').forEach((c) => {
+          c.classList.toggle('is-speaking', c.getAttribute('data-agent-id') === agentId);
+        });
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'es-ES';
+        utter.rate = voicePref === 'male' ? 1.06 : 1.0;
+        utter.pitch = voicePref === 'male' ? 0.92 : 1.16;
+        if (voices.length > 0) {
+          utter.voice = voicePref === 'female' && voices.length > 1 ? voices[1] : voices[0];
+        }
+        utter.onend = () => {
+          idx += 1;
+          speakNext();
+        };
+        utter.onerror = () => stopSpeech();
+        window.speechSynthesis.speak(utter);
+      }
+
+      speakNext();
+    }
+
+    async function loadBroadcast(promptText) {
+      stopSpeech();
+      if (feedEl) {
+        feedEl.innerHTML = '<p class="sbp-muted" style="color:#C7CEE0;">🎙️ Conectando con los dos comentaristas especialistas en cabina...</p>';
+      }
+      try {
+        const res = await fetch(`${cfg.restUrl}commentators/broadcast`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sport: currentSport, phase: currentPhase, prompt: promptText || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error('Error al conectar con cabina.');
+
+        if (titleEl) titleEl.textContent = data.show_title || '';
+        if (matchEl && data.match) {
+          matchEl.textContent = `${data.match.liga} · ${data.match.title} (${data.match.marcador || 'VS'}) · ${data.phase_label}`;
+        }
+        if (agentsEl && Array.isArray(data.agents)) {
+          agentsEl.innerHTML = data.agents.map((ag) => `
+            <div class="sbp-agent-card" data-agent-id="${ag.id}">
+              <div class="sbp-agent-card__avatar" style="background:${ag.color};">${ag.avatar}</div>
+              <div class="sbp-agent-card__info">
+                <div class="sbp-agent-card__head">
+                  <strong>${ag.name}</strong>
+                  <span class="sbp-onair-tag">● AL AIRE</span>
+                </div>
+                <span class="sbp-agent-card__role">${ag.role}</span>
+                <small>${ag.specialty}</small>
+              </div>
+              <div class="sbp-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            </div>
+          `).join('');
+        }
+        if (feedEl && Array.isArray(data.dialogue)) {
+          feedEl.innerHTML = data.dialogue.map((t) => `
+            <div class="sbp-turn" data-turn-agent="${t.agent_id}" data-turn-voice="${t.voice}" data-turn-text="${t.text.replace(/"/g, '&quot;')}">
+              <div class="sbp-turn__avatar" style="background:${t.color};">${t.avatar}</div>
+              <div class="sbp-turn__bubble">
+                <div class="sbp-turn__meta">
+                  <strong>${t.speaker}</strong>
+                  <span>${t.role}</span>
+                  <span class="sbp-turn__tag">${t.tag}</span>
+                </div>
+                <p>${t.text}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        if (feedEl) {
+          feedEl.innerHTML = '<div class="sbp-alert sbp-alert--error">No se pudo actualizar la transmisión en cabina.</div>';
+        }
+      }
+    }
+
+    studio.querySelectorAll('[data-studio-sport]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentSport = btn.getAttribute('data-studio-sport') || 'futbol';
+        studio.querySelectorAll('[data-studio-sport]').forEach((b) => b.classList.toggle('sbp-chip--accent', b === btn));
+        loadBroadcast('');
+      });
+    });
+
+    studio.querySelectorAll('[data-studio-phase]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentPhase = btn.getAttribute('data-studio-phase') || 'live';
+        studio.querySelectorAll('[data-studio-phase]').forEach((b) => b.classList.toggle('sbp-chip--accent', b === btn));
+        loadBroadcast('');
+      });
+    });
+
+    if (playBtn) playBtn.addEventListener('click', speakDialogue);
+    if (stopBtn) stopBtn.addEventListener('click', stopSpeech);
+
+    if (askForm) {
+      askForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = askForm.querySelector('input');
+        const q = (input?.value || '').trim();
+        if (!q) return;
+        loadBroadcast(q);
+        if (input) input.value = '';
+      });
+    }
+  }
+
+  // 7. Lista de espera para Casino Online (Fase 2).
   document.querySelectorAll('[data-casino-waitlist]').forEach((form) => {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

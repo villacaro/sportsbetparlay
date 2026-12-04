@@ -115,11 +115,23 @@ function sbp_get_post_sport( int $post_id ): array {
  */
 function sbp_render_article_media( int $post_id, string $size = 'large', bool $is_hero = false ): void {
 	$sport = sbp_get_post_sport( $post_id );
+	$title = strtolower( (string) get_the_title( $post_id ) );
 	$class = 'sbp-media sbp-media--' . sanitize_html_class( $sport['slug'] ) . ( $is_hero ? ' sbp-media--hero' : '' );
+
+	$fallback_img = '';
+	if ( ! has_post_thumbnail( $post_id ) ) {
+		if ( str_contains( $title, 'champions' ) || ( $is_hero && 'futbol' === $sport['slug'] ) ) {
+			$fallback_img = get_template_directory_uri() . '/assets/images/banner-champions.jpg';
+		} elseif ( str_contains( $title, 'en vivo' ) || str_contains( $title, 'vinotinto' ) ) {
+			$fallback_img = get_template_directory_uri() . '/assets/images/banner-en-vivo.jpg';
+		}
+	}
 	?>
 	<div class="<?php echo esc_attr( $class ); ?>">
 		<?php if ( has_post_thumbnail( $post_id ) ) : ?>
 			<?php echo get_the_post_thumbnail( $post_id, $size, array( 'loading' => $is_hero ? 'eager' : 'lazy' ) ); ?>
+		<?php elseif ( '' !== $fallback_img ) : ?>
+			<img src="<?php echo esc_url( $fallback_img ); ?>" alt="<?php echo esc_attr( get_the_title( $post_id ) ); ?>" loading="<?php echo $is_hero ? 'eager' : 'lazy'; ?>" />
 		<?php else : ?>
 			<div class="sbp-media__artwork" aria-hidden="true">
 				<span class="sbp-media__icon"><?php echo esc_html( $sport['icon'] ); ?></span>

@@ -13,9 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="sbp-container">
 		<div class="sbp-footer__grid">
 			<div>
-				<a class="sbp-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-					<span class="sbp-brand__mark">SP</span>
-					<span>Sportsbet <strong>Parlay</strong></span>
+				<a class="sbp-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Sportsbet Parlay">
+					<img
+						src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-parlay.svg' ); ?>"
+						alt="Sportsbet Parlay"
+						class="sbp-brand__logo"
+						width="176"
+						height="43"
+					/>
 				</a>
 				<p style="margin-top:12px;font-size:0.88rem;">
 					Tu portal deportivo de noticias en tiempo real (Fútbol, Béisbol, Tenis y Fórmula 1), marcadores en vivo y taquilla oficial de loterías con billetera única.

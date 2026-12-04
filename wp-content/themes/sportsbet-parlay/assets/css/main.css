@@ -261,6 +261,13 @@ img {
   text-transform: uppercase;
 }
 
+.sbp-brand__logo {
+  height: 42px;
+  width: auto;
+  display: block;
+  border-radius: 8px;
+}
+
 .sbp-brand__mark {
   width: 36px;
   height: 36px;
@@ -899,6 +906,258 @@ img {
   font-size: 0.96rem;
   margin-bottom: 10px;
   color: var(--sbp-dark);
+}
+
+/* ---------- Live AI Commentators Studio (Cabina en Vivo) ---------- */
+.sbp-studio {
+  background: linear-gradient(145deg, #10131D 0%, #191D2E 60%, #261329 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 22px 18px;
+  border: 1px solid rgba(200, 29, 119, 0.4);
+  margin-bottom: 30px;
+  box-shadow: 0 18px 40px rgba(18, 21, 30, 0.28);
+}
+
+.sbp-studio__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.sbp-studio__title {
+  margin: 8px 0 4px;
+  font-family: var(--sbp-font-display);
+  font-size: 1.55rem;
+  text-transform: uppercase;
+}
+
+.sbp-studio__sub {
+  margin: 0;
+  color: #B4BDD6;
+  font-size: 0.9rem;
+}
+
+.sbp-studio__audio-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sbp-studio__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--sbp-dark-border);
+  border-bottom: 1px solid var(--sbp-dark-border);
+  margin-bottom: 18px;
+}
+
+.sbp-studio__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sbp-studio__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9DA6BF;
+}
+
+.sbp-studio__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sbp-agents-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 720px) {
+  .sbp-agents-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.sbp-agent-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--sbp-dark-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sbp-agent-card.is-speaking {
+  border-color: #FF4CA6;
+  box-shadow: 0 0 0 2px rgba(200, 29, 119, 0.35);
+}
+
+.sbp-agent-card__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sbp-agent-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sbp-agent-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sbp-agent-card__role {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #FF8BC8;
+}
+
+.sbp-agent-card__info small {
+  display: block;
+  font-size: 0.75rem;
+  color: #A8B1C9;
+}
+
+.sbp-onair-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #FF6B6B;
+  white-space: nowrap;
+}
+
+.sbp-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+}
+
+.sbp-eq span {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: #2BE085;
+  opacity: 0.45;
+}
+
+.sbp-agent-card.is-speaking .sbp-eq span {
+  opacity: 1;
+  animation: sbp-eq-bounce 0.6s infinite alternate;
+}
+
+.sbp-agent-card.is-speaking .sbp-eq span:nth-child(2) { animation-delay: 0.15s; }
+.sbp-agent-card.is-speaking .sbp-eq span:nth-child(3) { animation-delay: 0.3s; }
+.sbp-agent-card.is-speaking .sbp-eq span:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes sbp-eq-bounce {
+  from { height: 5px; }
+  to { height: 22px; }
+}
+
+.sbp-studio__feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sbp-turn {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(18, 21, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sbp-turn.is-active {
+  border-color: var(--sbp-magenta);
+  background: rgba(200, 29, 119, 0.14);
+}
+
+.sbp-turn__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.sbp-turn__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  margin-bottom: 4px;
+}
+
+.sbp-turn__meta span {
+  color: #9DA6BF;
+}
+
+.sbp-turn__tag {
+  background: rgba(15, 157, 88, 0.22);
+  color: #2BE085 !important;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.sbp-turn__bubble p {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: #EDF1FA;
+}
+
+.sbp-studio__ask {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .sbp-studio__ask { flex-direction: row; }
+  .sbp-studio__ask input { flex: 1; }
+}
+
+.sbp-studio__ask input {
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sbp-dark-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 0.92rem;
 }
 
 /* ---------- Lottery Taquilla (/loterias/) ---------- */

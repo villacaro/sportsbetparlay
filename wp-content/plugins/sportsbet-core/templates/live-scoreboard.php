@@ -20,6 +20,96 @@ $sports    = array(
 );
 ?>
 <section class="sbp-live-center" data-sbp-live-center>
+	<?php
+	$live_banner    = get_template_directory_uri() . '/assets/images/banner-en-vivo.jpg';
+	$rosters        = class_exists( 'SBP_Commentators' ) ? SBP_Commentators::get_rosters() : array();
+	$init_broadcast = class_exists( 'SBP_Commentators' ) ? SBP_Commentators::generate_broadcast( 'futbol', 'live' ) : null;
+	?>
+	<div class="sbp-live-hero-banner" style="margin-bottom:22px;border-radius:16px;overflow:hidden;border:1px solid rgba(200,29,119,0.4);max-height:240px;">
+		<img src="<?php echo esc_url( $live_banner ); ?>" alt="Estamos En Vivo - Sportsbet Parlay" style="width:100%;height:240px;object-fit:cover;object-position:center;" />
+	</div>
+
+	<?php if ( $init_broadcast && ! empty( $rosters ) ) : ?>
+		<div class="sbp-studio" data-sbp-studio>
+			<div class="sbp-studio__top">
+				<div>
+					<span class="sbp-badge sbp-badge--live"><span class="sbp-live-dot"></span> CABINA EN VIVO · 2 AGENTES ESPECIALISTAS POR DEPORTE</span>
+					<h2 class="sbp-studio__title" data-studio-title><?php echo esc_html( $init_broadcast['show_title'] ); ?></h2>
+					<p class="sbp-studio__sub" data-studio-match>
+						<?php echo esc_html( $init_broadcast['match']['liga'] . ' · ' . $init_broadcast['match']['title'] . ' (' . $init_broadcast['match']['marcador'] . ')' ); ?>
+					</p>
+				</div>
+				<div class="sbp-studio__audio-controls">
+					<button type="button" class="sbp-btn sbp-btn--primary" data-studio-play>🔊 Escuchar Narración en Vivo</button>
+					<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-studio-stop hidden>⏹ Detener Audio</button>
+				</div>
+			</div>
+
+			<div class="sbp-studio__controls">
+				<div class="sbp-studio__group">
+					<span class="sbp-studio__label">Especialidad:</span>
+					<div class="sbp-studio__pills">
+						<?php foreach ( $rosters as $slug => $r ) : ?>
+							<button type="button" class="sbp-chip <?php echo 'futbol' === $slug ? 'sbp-chip--accent' : ''; ?>" data-studio-sport="<?php echo esc_attr( $slug ); ?>">
+								<?php echo esc_html( $r['icon'] . ' ' . $r['sport_name'] ); ?>
+							</button>
+						<?php endforeach; ?>
+					</div>
+				</div>
+				<div class="sbp-studio__group">
+					<span class="sbp-studio__label">Momento de transmisión:</span>
+					<div class="sbp-studio__pills">
+						<button type="button" class="sbp-chip" data-studio-phase="pre">📋 Pre-Partido</button>
+						<button type="button" class="sbp-chip sbp-chip--accent" data-studio-phase="live">🔴 Narración En Vivo</button>
+						<button type="button" class="sbp-chip" data-studio-phase="post">🎙️ Post-Partido</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="sbp-agents-grid" data-studio-agents>
+				<?php foreach ( $init_broadcast['agents'] as $ag ) : ?>
+					<div class="sbp-agent-card" data-agent-id="<?php echo esc_attr( $ag['id'] ); ?>">
+						<div class="sbp-agent-card__avatar" style="background:<?php echo esc_attr( $ag['color'] ); ?>;">
+							<?php echo esc_html( $ag['avatar'] ); ?>
+						</div>
+						<div class="sbp-agent-card__info">
+							<div class="sbp-agent-card__head">
+								<strong><?php echo esc_html( $ag['name'] ); ?></strong>
+								<span class="sbp-onair-tag">● AL AIRE</span>
+							</div>
+							<span class="sbp-agent-card__role"><?php echo esc_html( $ag['role'] ); ?></span>
+							<small><?php echo esc_html( $ag['specialty'] ); ?></small>
+						</div>
+						<div class="sbp-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
+			<div class="sbp-studio__feed" data-studio-feed>
+				<?php foreach ( $init_broadcast['dialogue'] as $turn ) : ?>
+					<div class="sbp-turn" data-turn-agent="<?php echo esc_attr( $turn['agent_id'] ); ?>" data-turn-voice="<?php echo esc_attr( $turn['voice'] ); ?>" data-turn-text="<?php echo esc_attr( $turn['text'] ); ?>">
+						<div class="sbp-turn__avatar" style="background:<?php echo esc_attr( $turn['color'] ); ?>;">
+							<?php echo esc_html( $turn['avatar'] ); ?>
+						</div>
+						<div class="sbp-turn__bubble">
+							<div class="sbp-turn__meta">
+								<strong><?php echo esc_html( $turn['speaker'] ); ?></strong>
+								<span><?php echo esc_html( $turn['role'] ); ?></span>
+								<span class="sbp-turn__tag"><?php echo esc_html( $turn['tag'] ); ?></span>
+							</div>
+							<p><?php echo esc_html( $turn['text'] ); ?></p>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
+			<form class="sbp-studio__ask" data-studio-ask>
+				<input type="text" placeholder="Envía una pregunta en vivo a los dos comentaristas (ej. ¿Quién domina el segundo tiempo?)" maxlength="160" />
+				<button type="submit" class="sbp-btn sbp-btn--green">Preguntar a la Cabina</button>
+			</form>
+		</div>
+	<?php endif; ?>
+
 	<div class="sbp-section-head">
 		<div>
 			<span class="sbp-badge sbp-badge--live">● EN VIVO</span>
