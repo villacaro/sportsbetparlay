@@ -26,6 +26,7 @@ final class SBP_Social_Autoposter {
 		add_action( 'admin_menu', array( __CLASS__, 'register_admin_page' ), 30 );
 		add_action( 'admin_post_sbp_save_social_settings', array( __CLASS__, 'handle_save_settings' ) );
 		add_action( 'admin_post_sbp_test_social_post', array( __CLASS__, 'handle_test_post' ) );
+		add_action( 'admin_post_sbp_agent_publish_single', array( __CLASS__, 'handle_agent_publish_single' ) );
 		add_action( 'admin_post_sbp_toggle_autopublish', array( __CLASS__, 'handle_toggle_autopublish' ) );
 		add_action( 'admin_post_sbp_x_oauth_start', array( __CLASS__, 'handle_x_oauth_start' ) );
 		add_action( 'admin_post_sbp_x_oauth_callback', array( __CLASS__, 'handle_x_oauth_callback' ) );
@@ -130,6 +131,10 @@ final class SBP_Social_Autoposter {
 			'ig_daily_limit'       => 8,
 			'ig_min_interval_min'  => 120,
 			'ig_last_post_ts'      => 0,
+
+			// Agente Especialista en Redes Sociales (analiza, puntúa 0-100 y autoriza solo noticias destacadas)
+			'agent_enabled'        => true,
+			'agent_min_score'      => 40,
 
 			'allowed_sports'       => array(
 				'futbol',
@@ -366,7 +371,7 @@ final class SBP_Social_Autoposter {
 		$args = array(
 			'post_type'      => 'post',
 			'post_status'    => 'publish',
-			'posts_per_page' => 15,
+			'posts_per_page' => 35,
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 			'meta_query'     => array(
@@ -401,6 +406,16 @@ final class SBP_Social_Autoposter {
 		}
 
 		$posts = get_posts( $args );
+		if ( empty( $posts ) ) {
+			return null;
+		}
+
+		$last_sport = (string) get_option( 'sbp_social_last_sport_' . sanitize_key( $meta_flag ), '' );
+		$cfg        = self::get_settings();
+		$min_score  = ! empty( $cfg['agent_enabled'] ) ? max( 15, min( 85, (int) ( $cfg['agent_min_score'] ?? 40 ) ) ) : 0;
+		$best_post  = null;
+		$best_score = -1;
+
 		foreach ( $posts as $p ) {
 			$img = self::get_post_image_url( (int) $p->ID );
 			if ( '' === $img ) {
@@ -409,10 +424,252 @@ final class SBP_Social_Autoposter {
 			if ( $require_jpg && ! preg_match( '/\.(jpe?g|png)(\?.*)?$/i', $img ) ) {
 				continue;
 			}
-			return $p;
+
+			$review = self::evaluate_post_for_social( $p, $last_sport, $min_score );
+			if ( ! $review['approved'] ) {
+				continue;
+			}
+			if ( $review['score'] > $best_score ) {
+				$best_score = $review['score'];
+				$best_post  = $p;
+			}
 		}
 
-		return null;
+		if ( $best_post instanceof WP_Post ) {
+			$terms = wp_get_object_terms( (int) $best_post->ID, 'deporte' );
+			if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
+				update_option( 'sbp_social_last_sport_' . sanitize_key( $meta_flag ), (string) $terms[0]->slug, false );
+			}
+		}
+
+		return $best_post;
+	}
+
+	/**
+	 * Agente Especialista en Redes Sociales: evalúa una noticia en escala 0-100,
+	 * explica los criterios detectados y emite dictamen AUTORIZADO o DESCARTADO.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function evaluate_post_for_social( WP_Post $post, string $last_sport = '', int $min_score = 40 ): array {
+		$title_raw   = html_entity_decode( wp_strip_all_tags( (string) $post->post_title ), ENT_QUOTES, 'UTF-8' );
+		$excerpt_raw = html_entity_decode( wp_strip_all_tags( (string) ( $post->post_excerpt ?: wp_trim_words( $post->post_content, 25 ) ) ), ENT_QUOTES, 'UTF-8' );
+		$haystack    = mb_strtolower( $title_raw . ' ' . $excerpt_raw, 'UTF-8' );
+		$title_low   = mb_strtolower( $title_raw, 'UTF-8' );
+
+		$score   = 15; // Base editorial válida con imagen HD.
+		$reasons = array();
+		$blocked = false;
+
+		$terms      = wp_get_object_terms( (int) $post->ID, 'deporte' );
+		$sport_slug = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? (string) $terms[0]->slug : 'deportes';
+		$sport_name = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? (string) $terms[0]->name : 'Deportes';
+
+		// 1. Redacción propia del administrador.
+		if ( '' === (string) get_post_meta( (int) $post->ID, '_sbp_source_guid', true ) ) {
+			$score    += 45;
+			$reasons[] = 'Nota editorial propia';
+		}
+
+		// 2. Frescura.
+		$age_hours = max( 0, ( time() - (int) get_post_time( 'U', true, $post ) ) / 3600 );
+		if ( $age_hours <= 6 ) {
+			$score    += 20;
+			$reasons[] = 'Última hora (<6h)';
+		} elseif ( $age_hours <= 18 ) {
+			$score    += 12;
+			$reasons[] = 'Noticia del día';
+		} elseif ( $age_hours <= 36 ) {
+			$score    += 5;
+		}
+
+		// 3. Grandes clubes, estrellas, selecciones y competiciones de élite.
+		$tier1_entities = array(
+			'champions' => 'Champions', 'real madrid' => 'Real Madrid', 'barcelona' => 'Barcelona',
+			'barça' => 'Barça', 'atlético de madrid' => 'Atlético', 'laliga' => 'LaLiga',
+			'premier league' => 'Premier League', 'manchester city' => 'Man City', 'manchester united' => 'Man United',
+			'liverpool' => 'Liverpool', 'arsenal' => 'Arsenal', 'chelsea' => 'Chelsea', 'psg' => 'PSG',
+			'bayern' => 'Bayern', 'juventus' => 'Juventus', 'inter de milán' => 'Inter', 'milan' => 'Milan',
+			'vinotinto' => 'Vinotinto', 'eliminatorias' => 'Eliminatorias', 'mundial' => 'Mundial',
+			'copa américa' => 'Copa América', 'libertadores' => 'Libertadores', 'messi' => 'Messi',
+			'mbappé' => 'Mbappé', 'vinicius' => 'Vinicius', 'yamal' => 'Yamal', 'bellingham' => 'Bellingham',
+			'haaland' => 'Haaland', 'cristiano' => 'Cristiano',
+			'liga mx' => 'Liga MX', 'américa' => 'América', 'chivas' => 'Chivas', 'cruz azul' => 'Cruz Azul',
+			'tigres' => 'Tigres', 'monterrey' => 'Monterrey', 'boca' => 'Boca', 'river' => 'River',
+			'flamengo' => 'Flamengo', 'palmeiras' => 'Palmeiras',
+			'mlb' => 'MLB', 'grandes ligas' => 'Grandes Ligas', 'lvbp' => 'LVBP', 'yankees' => 'Yankees',
+			'dodgers' => 'Dodgers', 'acuña' => 'Acuña', 'altuve' => 'Altuve', 'ohtani' => 'Ohtani',
+			'nba' => 'NBA', 'lakers' => 'Lakers', 'warriors' => 'Warriors', 'celtics' => 'Celtics',
+			'lebron' => 'LeBron', 'curry' => 'Curry', 'playoffs' => 'Playoffs',
+			'fórmula 1' => 'Fórmula 1', 'f1' => 'F1', 'verstappen' => 'Verstappen', 'hamilton' => 'Hamilton',
+			'ferrari' => 'Ferrari', 'leclerc' => 'Leclerc', 'alonso' => 'Alonso', 'sainz' => 'Sainz',
+			'alcaraz' => 'Alcaraz', 'sinner' => 'Sinner', 'djokovic' => 'Djokovic', 'grand slam' => 'Grand Slam',
+			'ufc' => 'UFC', 'canelo' => 'Canelo', 'boxeo' => 'Boxeo', 'nfl' => 'NFL', 'super bowl' => 'Super Bowl',
+		);
+		$matched_entities = array();
+		foreach ( $tier1_entities as $kw => $label ) {
+			if ( false !== mb_strpos( $haystack, $kw, 0, 'UTF-8' ) ) {
+				$matched_entities[] = $label;
+				$score             += 18;
+				if ( count( $matched_entities ) >= 3 ) {
+					break;
+				}
+			}
+		}
+		if ( ! empty( $matched_entities ) ) {
+			$reasons[] = 'Élite: ' . implode( ', ', $matched_entities );
+		}
+
+		// 4. Palabras de alto impacto noticioso en titular.
+		$impact_words = array(
+			'final' => 'Final', 'semifinal' => 'Semifinal', 'clásico' => 'Clásico', 'goleada' => 'Goleada',
+			'fichaje' => 'Fichaje', 'oficial' => 'Oficial', 'campeón' => 'Campeón', 'campeona' => 'Campeona',
+			'título' => 'Título', 'récord' => 'Récord', 'histórico' => 'Histórico', 'derbi' => 'Derbi',
+			'lesión' => 'Lesión', 'última hora' => 'Última hora', 'clasifica' => 'Clasificación',
+			'remonta' => 'Remontada', 'victoria' => 'Victoria', 'triunfo' => 'Triunfo', 'golazo' => 'Golazo',
+			'nocaut' => 'Nocaut', 'pole' => 'Pole', 'podio' => 'Podio',
+		);
+		$matched_impact = array();
+		foreach ( $impact_words as $kw => $label ) {
+			if ( false !== mb_strpos( $title_low, $kw, 0, 'UTF-8' ) ) {
+				$matched_impact[] = $label;
+				$score           += 12;
+				if ( count( $matched_impact ) >= 2 ) {
+					break;
+				}
+			}
+		}
+		if ( ! empty( $matched_impact ) ) {
+			$reasons[] = 'Impacto: ' . implode( ', ', $matched_impact );
+		}
+
+		// 5. Filtro anti-relleno, categorías menores y portugués crudo.
+		$low_priority = array(
+			'hypermotion' => '2da división', 'segunda división' => '2da división', 'tercera división' => 'Categoría menor',
+			'filial' => 'Filial', 'juvenil' => 'Juvenil', 'sub-17' => 'Categoría menor', 'sub-19' => 'Categoría menor',
+			'insólito' => 'Relleno viral', 'curioso' => 'Relleno viral', 'rata' => 'No deportivo',
+			'dónde ver' => 'Guía TV', 'a qué hora juega' => 'Guía TV', 'horario y dónde ver' => 'Guía TV',
+			'minuto a minuto' => 'Directo texto', 'en directo:' => 'Directo texto',
+			'ao vivo' => 'Portugués crudo', 'campeonato inglês' => 'Portugués crudo', 'artilheiro' => 'Portugués crudo',
+			'rodadas' => 'Portugués crudo', 'muda postura' => 'Portugués crudo', 'termina ano' => 'Portugués crudo',
+			'ge.globo' => 'Portugués crudo', 'globoesporte.com' => 'Portugués crudo',
+		);
+		foreach ( $low_priority as $bad => $why ) {
+			if ( false !== mb_strpos( $haystack, $bad, 0, 'UTF-8' ) ) {
+				$score    -= 45;
+				$blocked   = true;
+				$reasons[] = 'Descartada (' . $why . ')';
+				break;
+			}
+		}
+
+		// 6. Variedad deportiva.
+		if ( ! $blocked && '' !== $last_sport && $sport_slug !== $last_sport ) {
+			$score    += 8;
+			$reasons[] = 'Variedad deportiva';
+		}
+
+		$score    = max( 0, min( 100, $score ) );
+		$approved = ( ! $blocked ) && ( $score >= $min_score );
+
+		if ( $approved && $score >= 70 ) {
+			$tier = 'ESTELAR';
+		} elseif ( $approved && $score >= 45 ) {
+			$tier = 'DESTACADA';
+		} elseif ( $approved ) {
+			$tier = 'APROBADA';
+		} else {
+			$tier = 'DESCARTADA';
+		}
+
+		return array(
+			'post_id'    => (int) $post->ID,
+			'title'      => $title_raw,
+			'permalink'  => (string) get_permalink( $post->ID ),
+			'image'      => self::get_post_image_url( (int) $post->ID ),
+			'sport_slug' => $sport_slug,
+			'sport_name' => $sport_name,
+			'score'      => $score,
+			'approved'   => $approved,
+			'verdict'    => $approved ? 'AUTORIZADO' : 'DESCARTADO',
+			'tier'       => $tier,
+			'reasons'    => $reasons,
+			'preview'    => self::format_tweet_text( $post ),
+		);
+	}
+
+	/**
+	 * Devuelve las candidatas analizadas en vivo por el Agente Especialista para mostrarlas en WP-Admin.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function get_agent_review_queue( string $meta_flag = '_sbp_posted_x', int $limit = 8 ): array {
+		$cfg       = self::get_settings();
+		$min_score = ! empty( $cfg['agent_enabled'] ) ? max( 15, min( 85, (int) ( $cfg['agent_min_score'] ?? 40 ) ) ) : 0;
+		$args      = array(
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 30,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'meta_query'     => array(
+				'relation' => 'AND',
+				array(
+					'key'     => $meta_flag,
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'relation' => 'OR',
+					array(
+						'key'     => '_sbp_external_image',
+						'value'   => '',
+						'compare' => '!=',
+					),
+					array(
+						'key'     => '_thumbnail_id',
+						'compare' => 'EXISTS',
+					),
+				),
+			),
+		);
+
+		if ( ! empty( $cfg['allowed_sports'] ) ) {
+			$args['tax_query'] = array(
+				array(
+					'taxonomy' => 'deporte',
+					'field'    => 'slug',
+					'terms'    => array_map( 'sanitize_key', (array) $cfg['allowed_sports'] ),
+				),
+			);
+		}
+
+		$posts      = get_posts( $args );
+		$last_sport = (string) get_option( 'sbp_social_last_sport_' . sanitize_key( $meta_flag ), '' );
+		$queue      = array();
+
+		foreach ( $posts as $p ) {
+			if ( '' === self::get_post_image_url( (int) $p->ID ) ) {
+				continue;
+			}
+			$queue[] = self::evaluate_post_for_social( $p, $last_sport, $min_score );
+		}
+
+		usort(
+			$queue,
+			static function ( array $a, array $b ): int {
+				if ( $a['approved'] !== $b['approved'] ) {
+					return $a['approved'] ? -1 : 1;
+				}
+				return $b['score'] <=> $a['score'];
+			}
+		);
+
+		return array_slice( $queue, 0, $limit );
+	}
+
+	public static function score_post_importance( WP_Post $post, string $last_sport = '' ): int {
+		$eval = self::evaluate_post_for_social( $post, $last_sport, 0 );
+		return (int) $eval['score'];
 	}
 
 	/**
@@ -479,8 +736,9 @@ final class SBP_Social_Autoposter {
 			$cfg['x_last_post_ts'] = time();
 			update_option( self::OPTION_KEY, $cfg, false );
 
-			$acct = ! empty( $cfg['x_connected_username'] ) ? ' (@' . $cfg['x_connected_username'] . ')' : '';
-			self::append_log( 'x', (int) $post->ID, $post->post_title, 'published', $tweet_url, 'HTTP ' . $code . ' · Publicado en X' . $acct );
+			$acct   = ! empty( $cfg['x_connected_username'] ) ? ' (@' . $cfg['x_connected_username'] . ')' : '';
+			$review = self::evaluate_post_for_social( $post, '', (int) ( $cfg['agent_min_score'] ?? 40 ) );
+			self::append_log( 'x', (int) $post->ID, $post->post_title, 'published', $tweet_url, 'Agente ' . $review['score'] . '/100 [' . $review['tier'] . '] · Publicado en X' . $acct );
 			return array(
 				'ok'        => true,
 				'tweet_id'  => $tweet_id,
@@ -750,6 +1008,9 @@ final class SBP_Social_Autoposter {
 			'ig_min_interval_min'  => max( 15, min( 720, absint( $_POST['ig_min_interval_min'] ?? 120 ) ) ),
 			'ig_last_post_ts'      => (int) $cur['ig_last_post_ts'],
 
+			'agent_enabled'        => ! empty( $_POST['agent_enabled'] ),
+			'agent_min_score'      => max( 15, min( 85, absint( $_POST['agent_min_score'] ?? 40 ) ) ),
+
 			'allowed_sports'       => $cur['allowed_sports'],
 		);
 
@@ -829,6 +1090,29 @@ final class SBP_Social_Autoposter {
 			self::run_scheduled_cycle( false, true );
 		} else {
 			self::run_scheduled_cycle( true, false );
+		}
+
+		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => $net ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	public static function handle_agent_publish_single(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Sin permisos.' );
+		}
+		check_admin_referer( 'sbp_agent_publish_single_nonce' );
+
+		$post_id = absint( $_POST['post_id'] ?? 0 );
+		$net     = sanitize_key( (string) ( $_POST['network'] ?? 'x' ) );
+		$post    = $post_id > 0 ? get_post( $post_id ) : null;
+		$cfg     = self::get_settings();
+
+		if ( $post instanceof WP_Post ) {
+			if ( 'instagram' === $net ) {
+				self::publish_to_instagram( $post, $cfg );
+			} else {
+				self::publish_to_x( $post, $cfg );
+			}
 		}
 
 		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => $net ), admin_url( 'admin.php' ) ) );
@@ -1006,8 +1290,80 @@ final class SBP_Social_Autoposter {
 					</tr>
 				</table>
 
+				<hr />
+
+				<h2>3. Agente Especialista en Redes Sociales (Análisis y Autorización)</h2>
+				<p>Antes de publicar cada noticia, el Agente evalúa relevancia deportiva, impacto del titular, calidad de foto HD, variedad deportiva y bloquea notas de relleno o segunda división.</p>
+				<table class="form-table">
+					<tr>
+						<th>Activar Filtro del Agente</th>
+						<td><label><input type="checkbox" name="agent_enabled" value="1" <?php checked( ! empty( $cfg['agent_enabled'] ) ); ?> /> Requerir análisis y autorización automática del Agente antes de publicar</label></td>
+					</tr>
+					<tr>
+						<th>Nivel de Exigencia</th>
+						<td>
+							<select name="agent_min_score">
+								<option value="25" <?php selected( (int) $cfg['agent_min_score'], 25 ); ?>>Activo (≥ 25 pts — todas las deportivas limpias)</option>
+								<option value="40" <?php selected( (int) $cfg['agent_min_score'], 40 ); ?>>Solo Destacadas (≥ 40 pts — recomendado para 15/día)</option>
+								<option value="55" <?php selected( (int) $cfg['agent_min_score'], 55 ); ?>>Alta Exigencia (≥ 55 pts — solo grandes titulares)</option>
+								<option value="70" <?php selected( (int) $cfg['agent_min_score'], 70 ); ?>>Solo Estelares (≥ 70 pts — bombas y finales)</option>
+							</select>
+						</td>
+					</tr>
+				</table>
+
 				<?php submit_button( 'Guardar Configuración' ); ?>
 			</form>
+
+			<?php $agent_queue = self::get_agent_review_queue( '_sbp_posted_x', 8 ); ?>
+			<div style="max-width:1050px;background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:18px 20px;margin:18px 0;">
+				<h2 style="margin-top:0;">Agente Especialista en Redes Sociales — Análisis y Autorización en Vivo</h2>
+				<p style="margin-top:4px;color:#50575e;">Próximas noticias evaluadas por el Agente para <strong>@SportsbetOficia</strong> (se publica automáticamente la de mayor puntaje autorizada cada <?php echo esc_html( (string) $cfg['x_min_interval_min'] ); ?> min, máx. <?php echo esc_html( (string) $cfg['x_daily_limit'] ); ?>/día):</p>
+				<table class="widefat striped">
+					<thead>
+						<tr>
+							<th style="width:76px;">Puntaje</th>
+							<th style="width:110px;">Dictamen</th>
+							<th>Noticia y Análisis del Agente</th>
+							<th style="width:145px;">Acción</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if ( empty( $agent_queue ) ) : ?>
+							<tr><td colspan="4">No hay noticias pendientes en cola.</td></tr>
+						<?php else : ?>
+							<?php foreach ( $agent_queue as $item ) : ?>
+								<tr>
+									<td><strong style="font-size:15px;color:<?php echo $item['approved'] ? '#0F9D58' : '#94A3B8'; ?>;"><?php echo esc_html( (string) $item['score'] ); ?>/100</strong></td>
+									<td>
+										<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;color:#fff;background:<?php echo $item['approved'] ? ( 'ESTELAR' === $item['tier'] ? '#059669' : '#0EA5E9' ) : '#64748B'; ?>;">
+											<?php echo esc_html( $item['approved'] ? $item['tier'] : 'DESCARTADA' ); ?>
+										</span>
+									</td>
+									<td>
+										<strong><a href="<?php echo esc_url( (string) $item['permalink'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( (string) $item['title'] ); ?></a></strong>
+										<div style="font-size:12px;color:#475569;margin-top:4px;">
+											<strong><?php echo esc_html( (string) $item['sport_name'] ); ?></strong>
+											<?php if ( ! empty( $item['reasons'] ) ) : ?>
+												· <?php echo esc_html( implode( ' · ', (array) $item['reasons'] ) ); ?>
+											<?php endif; ?>
+										</div>
+									</td>
+									<td>
+										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+											<input type="hidden" name="action" value="sbp_agent_publish_single" />
+											<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) $item['post_id'] ); ?>" />
+											<input type="hidden" name="network" value="x" />
+											<?php wp_nonce_field( 'sbp_agent_publish_single_nonce' ); ?>
+											<button type="submit" class="button button-small <?php echo $item['approved'] ? 'button-primary' : 'button-secondary'; ?>">Publicar en X</button>
+										</form>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</tbody>
+				</table>
+			</div>
 
 			<div style="display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;">
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
