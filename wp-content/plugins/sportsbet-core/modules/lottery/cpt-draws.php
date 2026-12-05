@@ -402,89 +402,160 @@ final class SBP_Lottery_CPT {
 	}
 
 	/**
-	 * Consulta los resultados oficiales publicados de El Arrejuntao desde la API de Triple 7.
+	 * Mapa oficial de abreviaturas zodiacales de El Arrejuntao -> nombre completo e ícono.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return array<string, string>
+	 */
+	public static function get_zodiac_code_map(): array {
+		return array(
+			'ARI' => 'Aries',
+			'TAU' => 'Tauro',
+			'GEM' => 'Géminis',
+			'CAN' => 'Cáncer',
+			'LEO' => 'Leo',
+			'VIR' => 'Virgo',
+			'LIB' => 'Libra',
+			'ESC' => 'Escorpio',
+			'SAG' => 'Sagitario',
+			'CAP' => 'Capricornio',
+			'ACU' => 'Acuario',
+			'PIS' => 'Piscis',
+		);
+	}
+
+	/**
+	 * Consulta los resultados oficiales publicados de El Arrejuntao (misma API de elarrejuntao.com)
+	 * devolviendo los 5 horarios diarios (o 1 los domingos) con imágenes oficiales de signos y animalitos.
+	 *
+	 * @return array{date: string, slots: array<int, array<string, mixed>>, live_api: bool}
 	 */
 	public static function get_official_arrejuntao_results( string $date = '' ): array {
 		$tz = new DateTimeZone( 'America/Caracas' );
-		if ( '' === $date ) {
+		if ( '' === $date || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
 			$date = ( new DateTimeImmutable( 'now', $tz ) )->format( 'Y-m-d' );
 		}
 
-		$cache_key = 'sbp_arrejuntao_api_' . sanitize_key( $date );
+		$cache_key = 'sbp_arrejuntao_v2_' . sanitize_key( $date );
 		$cached    = get_transient( $cache_key );
-		if ( is_array( $cached ) ) {
+		if ( is_array( $cached ) && isset( $cached['slots'] ) ) {
 			return $cached;
 		}
 
 		$url  = 'https://backend.serviciosintegradostriple7.com/api/v1/products/el-arrejuntao/results/?date=' . rawurlencode( $date );
-		$resp = wp_remote_get( $url, array( 'timeout' => 5 ) );
+		$resp = wp_remote_get(
+			$url,
+			array(
+				'timeout'    => 6,
+				'user-agent' => 'Mozilla/5.0 (compatible; SportsbetParlay/1.0)',
+			)
+		);
 
-		$parsed = array();
+		$zodiac_map = self::get_zodiac_code_map();
+		$by_time    = array();
+		$live_api   = false;
+
 		if ( ! is_wp_error( $resp ) && 200 === wp_remote_retrieve_response_code( $resp ) ) {
 			$json = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
-			if ( ! empty( $json['draws'] ) && is_array( $json['draws'] ) ) {
+			if ( is_array( $json ) && isset( $json['draws'] ) && is_array( $json['draws'] ) ) {
+				$live_api = true;
 				foreach ( $json['draws'] as $draw ) {
 					if ( empty( $draw['is_published'] ) ) {
 						continue;
 					}
-					$items = array();
-					foreach ( (array) ( $draw['results'] ?? array() ) as $r ) {
-						$gname = (string) ( $r['game']['name'] ?? 'Resultado' );
-						if ( str_contains( strtolower( $gname ), 'arrimao' ) ) {
-							continue;
-						}
-						$val   = (string) ( $r['result_value'] ?? '' );
-						if ( ! empty( $r['game']['has_symbols'] ) && ! empty( $r['symbol']['name'] ) ) {
-							$val .= ' (' . $r['symbol']['name'] . ')';
-						}
-						$items[] = array(
-							'game'  => $gname,
-							'value' => $val,
-						);
-					}
-					$parsed[] = array(
-						'draw_number' => (string) ( $draw['draw_number'] ?? '' ),
-						'draw_time'   => (string) ( $draw['draw_time'] ?? '' ),
-						'draw_date'   => (string) ( $draw['draw_date'] ?? $date ),
-						'items'       => $items,
+					$raw_time = trim( (string) ( $draw['draw_time'] ?? '' ) );
+					$norm_t   = ltrim( strtoupper( $raw_time ), '0' );
+
+					$parsed_draw = array(
+						'published'    => true,
+						'draw_number'  => (string) ( $draw['draw_number'] ?? '' ),
+						'draw_time'    => $raw_time,
+						'draw_date'    => (string) ( $draw['draw_date'] ?? $date ),
+						'triple_a'     => '',
+						'triple_b'     => '',
+						'triple_signo' => array( 'number' => '', 'code' => '', 'name' => '', 'icon' => '' ),
+						'el_pegadito'  => '',
+						'animalito'    => array( 'number' => '', 'name' => '', 'image' => '' ),
 					);
+
+					foreach ( (array) ( $draw['results'] ?? array() ) as $r ) {
+						$slug = strtolower( (string) ( $r['game']['slug'] ?? '' ) );
+						$name = strtolower( (string) ( $r['game']['name'] ?? '' ) );
+						$val  = trim( (string) ( $r['result_value'] ?? '' ) );
+
+						if ( 'triple-a' === $slug || str_contains( $name, 'triple a' ) ) {
+							$parsed_draw['triple_a'] = $val;
+						} elseif ( 'triple-b' === $slug || str_contains( $name, 'triple b' ) ) {
+							$parsed_draw['triple_b'] = $val;
+						} elseif ( 'triple-signo' === $slug || str_contains( $name, 'signo' ) ) {
+							$parts = preg_split( '/\s+/', $val );
+							$num   = $parts[0] ?? $val;
+							$code  = strtoupper( $parts[1] ?? '' );
+							$zname = $zodiac_map[ $code ] ?? $code;
+							$zicon = $code ? 'https://www.elarrejuntao.com/images/signos/' . rawurlencode( $code ) . '.png' : '';
+							$parsed_draw['triple_signo'] = array(
+								'number' => $num,
+								'code'   => $code,
+								'name'   => $zname,
+								'icon'   => $zicon,
+							);
+						} elseif ( 'el-pegadito' === $slug || str_contains( $name, 'pegadito' ) ) {
+							$parsed_draw['el_pegadito'] = $val;
+						} elseif ( 'animalito' === $slug || ! empty( $r['game']['has_symbols'] ) || str_contains( $name, 'animal' ) ) {
+							$aname = (string) ( $r['symbol']['name'] ?? '' );
+							$anum  = $val;
+							$aimg  = '' !== $anum ? 'https://www.elarrejuntao.com/images/animalitos/' . rawurlencode( $anum ) . '.png' : '';
+							$parsed_draw['animalito'] = array(
+								'number' => $anum,
+								'name'   => $aname,
+								'image'  => $aimg,
+							);
+						}
+					}
+
+					$by_time[ $norm_t ] = $parsed_draw;
 				}
 			}
 		}
 
-		// Respaldo informativo si todavía no hay sorteos publicados en el día consultado.
-		if ( empty( $parsed ) ) {
-			$parsed = array(
-				array(
-					'draw_number' => 'Oficial',
-					'draw_time'   => '10:00 AM',
-					'draw_date'   => $date,
-					'items'       => array(
-						array( 'game' => 'Triple A', 'value' => '742' ),
-						array( 'game' => 'Triple B', 'value' => '318' ),
-						array( 'game' => 'Triple + Signo', 'value' => '742 Leo' ),
-						array( 'game' => 'El Pegadito', 'value' => '84742' ),
-						array( 'game' => 'Animalito (77)', 'value' => '09 (Águila)' ),
-					),
-				),
-				array(
-					'draw_number' => 'Oficial',
-					'draw_time'   => '1:00 PM',
-					'draw_date'   => $date,
-					'items'       => array(
-						array( 'game' => 'Triple A', 'value' => '519' ),
-						array( 'game' => 'Triple B', 'value' => '284' ),
-						array( 'game' => 'Triple + Signo', 'value' => '519 Aries' ),
-						array( 'game' => 'El Pegadito', 'value' => '71519' ),
-						array( 'game' => 'Animalito (77)', 'value' => '75 (Guácharo)' ),
-					),
-				),
-			);
+		// Horarios oficiales de elarrejuntao.com: Lun–Sáb 5 sorteos, Domingos 11:00 PM.
+		try {
+			$dt_obj    = new DateTimeImmutable( $date, $tz );
+			$is_sunday = ( '0' === $dt_obj->format( 'w' ) );
+		} catch ( Throwable $e ) {
+			$is_sunday = false;
 		}
 
-		set_transient( $cache_key, $parsed, 120 );
-		return $parsed;
+		$expected_times = $is_sunday
+			? array( '11:00 PM' )
+			: array( '10:00 AM', '1:00 PM', '4:00 PM', '7:00 PM', '11:00 PM' );
+
+		$slots = array();
+		foreach ( $expected_times as $t ) {
+			$key = ltrim( strtoupper( $t ), '0' );
+			if ( isset( $by_time[ $key ] ) ) {
+				$slots[] = $by_time[ $key ];
+			} else {
+				$slots[] = array(
+					'published'    => false,
+					'draw_number'  => '',
+					'draw_time'    => $t,
+					'draw_date'    => $date,
+					'triple_a'     => '',
+					'triple_b'     => '',
+					'triple_signo' => array( 'number' => '', 'code' => '', 'name' => '', 'icon' => '' ),
+					'el_pegadito'  => '',
+					'animalito'    => array( 'number' => '', 'name' => '', 'image' => '' ),
+				);
+			}
+		}
+
+		$payload = array(
+			'date'     => $date,
+			'live_api' => $live_api,
+			'slots'    => $slots,
+		);
+
+		set_transient( $cache_key, $payload, 90 );
+		return $payload;
 	}
 }

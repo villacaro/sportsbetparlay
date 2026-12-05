@@ -124,6 +124,16 @@ final class SBP_REST_API {
 				},
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/arrejuntao/results',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_arrejuntao_results' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -273,5 +283,13 @@ final class SBP_REST_API {
 	public static function trigger_news_sync(): WP_REST_Response {
 		$stats = SBP_News_Sync::run_sync( 4 );
 		return new WP_REST_Response( $stats, 200 );
+	}
+
+	public static function get_arrejuntao_results( WP_REST_Request $request ): WP_REST_Response {
+		$date     = sanitize_text_field( (string) ( $request->get_param( 'date' ) ?: '' ) );
+		$data     = SBP_Lottery_CPT::get_official_arrejuntao_results( $date );
+		$response = new WP_REST_Response( $data, 200 );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
 	}
 }

@@ -9,8 +9,16 @@ if ( ! defined( 'ABSPATH' ) || ! class_exists( 'SBP_Lottery_CPT' ) ) {
 	return;
 }
 
-$open_draws = SBP_Lottery_CPT::get_draws( 'abierto' );
-$next_draw  = $open_draws[0] ?? null;
+$open_draws       = SBP_Lottery_CPT::get_draws( 'abierto' );
+$next_draw        = $open_draws[0] ?? null;
+$official_results = SBP_Lottery_CPT::get_official_arrejuntao_results();
+$latest_published = null;
+foreach ( array_reverse( $official_results['slots'] ) as $s ) {
+	if ( ! empty( $s['published'] ) ) {
+		$latest_published = $s;
+		break;
+	}
+}
 ?>
 <section class="sbp-section">
 	<div class="sbp-lottery-banner">
@@ -63,5 +71,26 @@ $next_draw  = $open_draws[0] ?? null;
 				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">Jugar Pegadito</a>
 			</div>
 		</div>
+
+		<?php if ( $latest_published ) : ?>
+			<div class="sbp-home-ar-latest">
+				<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+					<span class="sbp-badge sbp-badge--green">ÚLTIMO RESULTADO OFICIAL</span>
+					<strong>El Arrejuntao · <?php echo esc_html( $latest_published['draw_time'] ); ?> (#<?php echo esc_html( $latest_published['draw_number'] ); ?>)</strong>
+				</div>
+				<div class="sbp-home-ar-pills">
+					<span>Triple A: <strong><?php echo esc_html( $latest_published['triple_a'] ); ?></strong></span>
+					<span>Triple B: <strong><?php echo esc_html( $latest_published['triple_b'] ); ?></strong></span>
+					<span>Signo: <strong><?php echo esc_html( trim( $latest_published['triple_signo']['number'] . ' ' . $latest_published['triple_signo']['name'] ) ); ?></strong></span>
+					<span>Pegadito: <strong style="color:#FFD54F;"><?php echo esc_html( $latest_published['el_pegadito'] ); ?></strong></span>
+					<span style="display:inline-flex;align-items:center;gap:6px;">
+						<?php if ( ! empty( $latest_published['animalito']['image'] ) ) : ?>
+							<img src="<?php echo esc_url( $latest_published['animalito']['image'] ); ?>" alt="" width="24" height="24" loading="lazy" />
+						<?php endif; ?>
+						Animalito: <strong style="color:#2BE085;"><?php echo esc_html( $latest_published['animalito']['number'] . ' ' . $latest_published['animalito']['name'] ); ?></strong>
+					</span>
+				</div>
+			</div>
+		<?php endif; ?>
 	</div>
 </section>

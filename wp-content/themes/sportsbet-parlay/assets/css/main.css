@@ -2130,6 +2130,213 @@ img {
   color: #2BE085;
 }
 
+/* ---------- Official El Arrejuntao Live Results Board (elarrejuntao.com) ---------- */
+.sbp-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sbp-results-datebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sbp-results-datebar input[type="date"] {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--sbp-dark-border);
+  background: var(--sbp-dark-2);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.sbp-arrejuntao-board {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .sbp-arrejuntao-board { grid-template-columns: repeat(2, 1fr); }
+}
+
+.sbp-ar-card {
+  background: var(--sbp-dark-2);
+  border: 1px solid var(--sbp-dark-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.sbp-ar-card--pending {
+  opacity: 0.78;
+  border-style: dashed;
+}
+
+.sbp-ar-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(200, 29, 119, 0.16);
+  border-bottom: 1px solid var(--sbp-dark-border);
+  font-size: 0.88rem;
+}
+
+.sbp-ar-card__num {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #FF8BC8;
+  background: rgba(18, 21, 30, 0.65);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.sbp-ar-pending-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #FFD54F;
+  background: rgba(255, 193, 7, 0.15);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.sbp-ar-card__body {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.sbp-ar-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.sbp-ar-stat {
+  background: var(--sbp-dark);
+  border: 1px solid var(--sbp-dark-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.sbp-ar-stat--wide {
+  grid-column: 1 / -1;
+}
+
+.sbp-ar-stat span {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9DA6BF;
+}
+
+.sbp-ar-stat strong {
+  font-family: var(--sbp-font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.sbp-ar-zodiac {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.sbp-ar-zodiac img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.sbp-ar-zodiac small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #FF8BC8;
+}
+
+.sbp-ar-animal {
+  background: linear-gradient(160deg, rgba(15, 157, 88, 0.22), rgba(18, 21, 30, 0.92));
+  border: 1px solid rgba(15, 157, 88, 0.45);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.sbp-ar-animal__kicker {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #79F2B3;
+}
+
+.sbp-ar-animal img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+.sbp-ar-animal strong {
+  font-family: var(--sbp-font-display);
+  font-size: 1.4rem;
+  color: #2BE085;
+  line-height: 1;
+}
+
+.sbp-ar-animal small {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.sbp-ar-pending-body {
+  padding: 22px 14px;
+  text-align: center;
+  color: #9DA6BF;
+  font-size: 0.86rem;
+}
+
+.sbp-home-ar-latest {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sbp-home-ar-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.sbp-home-ar-pills > span {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
 .sbp-results-list {
   display: flex;
   flex-direction: column;

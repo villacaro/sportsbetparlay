@@ -219,28 +219,74 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 				</div>
 			</div>
 
-			<!-- Resultados Oficiales en Vivo de El Arrejuntao -->
-			<div class="sbp-results-box">
-				<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-					<h2 class="sbp-dark-heading" style="margin:0;">Últimos Resultados Oficiales — El Arrejuntao</h2>
-					<span class="sbp-tag">Lotería de Cojedes · Servicios Integrados Triple 7</span>
+			<!-- Resultados Oficiales en Tiempo Real de El Arrejuntao (elarrejuntao.com / API Triple 7) -->
+			<div class="sbp-results-box" data-arrejuntao-results-box>
+				<div class="sbp-results-head">
+					<div>
+						<span class="sbp-badge sbp-badge--green">● EN DIRECTO · ELARREJUNTAO.COM</span>
+						<h2 class="sbp-dark-heading" style="margin:6px 0 0;">Resultados Oficiales — El Arrejuntao</h2>
+					</div>
+					<div class="sbp-results-datebar">
+						<label for="sbp-arrejuntao-date" style="font-size:0.78rem;color:#B4BDD6;font-weight:700;">Fecha:</label>
+						<input type="date" id="sbp-arrejuntao-date" data-arrejuntao-date value="<?php echo esc_attr( $official_results['date'] ); ?>" />
+					</div>
 				</div>
-				<div class="sbp-results-list">
-					<?php foreach ( $official_results as $res ) : ?>
-						<div class="sbp-arrejuntao-result-card">
-							<div class="sbp-arrejuntao-result-card__head">
-								<strong>🍀 El Arrejuntao · <?php echo esc_html( $res['draw_time'] ); ?></strong>
-								<small>Sorteo N° <?php echo esc_html( $res['draw_number'] ); ?> · <?php echo esc_html( $res['draw_date'] ); ?></small>
-							</div>
-							<div class="sbp-arrejuntao-result-pills">
-								<?php foreach ( $res['items'] as $it ) : ?>
-									<div class="sbp-res-chip">
-										<span><?php echo esc_html( $it['game'] ); ?></span>
-										<strong><?php echo esc_html( $it['value'] ); ?></strong>
+
+				<div class="sbp-arrejuntao-board" data-arrejuntao-board>
+					<?php foreach ( $official_results['slots'] as $slot ) : ?>
+						<?php if ( ! empty( $slot['published'] ) ) : ?>
+							<article class="sbp-ar-card">
+								<div class="sbp-ar-card__top">
+									<strong>🕒 <?php echo esc_html( $slot['draw_time'] ); ?></strong>
+									<span class="sbp-ar-card__num">Sorteo #<?php echo esc_html( $slot['draw_number'] ); ?></span>
+								</div>
+								<div class="sbp-ar-card__body">
+									<div class="sbp-ar-numbers">
+										<div class="sbp-ar-stat">
+											<span>Triple A</span>
+											<strong><?php echo esc_html( $slot['triple_a'] ?: '---' ); ?></strong>
+										</div>
+										<div class="sbp-ar-stat">
+											<span>Triple B</span>
+											<strong><?php echo esc_html( $slot['triple_b'] ?: '---' ); ?></strong>
+										</div>
+										<div class="sbp-ar-stat sbp-ar-stat--wide">
+											<span>Triple + Signo</span>
+											<div class="sbp-ar-zodiac">
+												<strong><?php echo esc_html( $slot['triple_signo']['number'] ?: '---' ); ?></strong>
+												<?php if ( ! empty( $slot['triple_signo']['icon'] ) ) : ?>
+													<img src="<?php echo esc_url( $slot['triple_signo']['icon'] ); ?>" alt="<?php echo esc_attr( $slot['triple_signo']['name'] ); ?>" width="22" height="22" loading="lazy" />
+												<?php endif; ?>
+												<small><?php echo esc_html( $slot['triple_signo']['name'] ); ?></small>
+											</div>
+										</div>
+										<div class="sbp-ar-stat sbp-ar-stat--wide">
+											<span>El Pegadito</span>
+											<strong style="color:#FFD54F;"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
+										</div>
 									</div>
-								<?php endforeach; ?>
-							</div>
-						</div>
+
+									<div class="sbp-ar-animal">
+										<span class="sbp-ar-animal__kicker">Animalito</span>
+										<?php if ( ! empty( $slot['animalito']['image'] ) ) : ?>
+											<img src="<?php echo esc_url( $slot['animalito']['image'] ); ?>" alt="<?php echo esc_attr( $slot['animalito']['name'] ); ?>" width="72" height="72" loading="lazy" />
+										<?php endif; ?>
+										<strong><?php echo esc_html( $slot['animalito']['number'] ); ?></strong>
+										<small><?php echo esc_html( $slot['animalito']['name'] ); ?></small>
+									</div>
+								</div>
+							</article>
+						<?php else : ?>
+							<article class="sbp-ar-card sbp-ar-card--pending">
+								<div class="sbp-ar-card__top">
+									<strong>🕒 <?php echo esc_html( $slot['draw_time'] ); ?></strong>
+									<span class="sbp-ar-pending-pill">En espera</span>
+								</div>
+								<div class="sbp-ar-pending-body">
+									<p>Sorteo oficial pendiente de publicación en <strong>elarrejuntao.com</strong>.</p>
+								</div>
+							</article>
+						<?php endif; ?>
 					<?php endforeach; ?>
 				</div>
 			</div>

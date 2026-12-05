@@ -457,6 +457,73 @@
         }
       });
     }
+
+    // Selector de fecha en vivo para Resultados Oficiales de El Arrejuntao (elarrejuntao.com).
+    const arDateInput = taquilla.querySelector('[data-arrejuntao-date]');
+    const arBoard = taquilla.querySelector('[data-arrejuntao-board]');
+    if (arDateInput && arBoard) {
+      arDateInput.addEventListener('change', async () => {
+        const dateVal = arDateInput.value;
+        if (!dateVal) return;
+        arBoard.innerHTML = '<p class="sbp-muted" style="color:#C7CEE0;">Consultando resultados oficiales de El Arrejuntao...</p>';
+        try {
+          const res = await fetch(`${cfg.restUrl}arrejuntao/results?date=${encodeURIComponent(dateVal)}`);
+          const data = await res.json();
+          if (!res.ok || !Array.isArray(data.slots)) throw new Error('Error');
+          arBoard.innerHTML = data.slots.map((slot) => {
+            if (!slot.published) {
+              return `
+                <article class="sbp-ar-card sbp-ar-card--pending">
+                  <div class="sbp-ar-card__top">
+                    <strong>🕒 ${slot.draw_time || ''}</strong>
+                    <span class="sbp-ar-pending-pill">En espera</span>
+                  </div>
+                  <div class="sbp-ar-pending-body">
+                    <p>Sorteo oficial pendiente de publicación en <strong>elarrejuntao.com</strong>.</p>
+                  </div>
+                </article>
+              `;
+            }
+            const z = slot.triple_signo || {};
+            const a = slot.animalito || {};
+            return `
+              <article class="sbp-ar-card">
+                <div class="sbp-ar-card__top">
+                  <strong>🕒 ${slot.draw_time || ''}</strong>
+                  <span class="sbp-ar-card__num">Sorteo #${slot.draw_number || ''}</span>
+                </div>
+                <div class="sbp-ar-card__body">
+                  <div class="sbp-ar-numbers">
+                    <div class="sbp-ar-stat"><span>Triple A</span><strong>${slot.triple_a || '---'}</strong></div>
+                    <div class="sbp-ar-stat"><span>Triple B</span><strong>${slot.triple_b || '---'}</strong></div>
+                    <div class="sbp-ar-stat sbp-ar-stat--wide">
+                      <span>Triple + Signo</span>
+                      <div class="sbp-ar-zodiac">
+                        <strong>${z.number || '---'}</strong>
+                        ${z.icon ? `<img src="${z.icon}" alt="${z.name || ''}" width="22" height="22" loading="lazy" />` : ''}
+                        <small>${z.name || ''}</small>
+                      </div>
+                    </div>
+                    <div class="sbp-ar-stat sbp-ar-stat--wide">
+                      <span>El Pegadito</span>
+                      <strong style="color:#FFD54F;">${slot.el_pegadito || '-----'}</strong>
+                    </div>
+                  </div>
+                  <div class="sbp-ar-animal">
+                    <span class="sbp-ar-animal__kicker">Animalito</span>
+                    ${a.image ? `<img src="${a.image}" alt="${a.name || ''}" width="72" height="72" loading="lazy" />` : ''}
+                    <strong>${a.number || ''}</strong>
+                    <small>${a.name || ''}</small>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        } catch (err) {
+          arBoard.innerHTML = '<div class="sbp-alert sbp-alert--error">No se pudieron cargar los resultados para esa fecha.</div>';
+        }
+      });
+    }
   }
 
   // 6. Cabina en Vivo — 2 Agentes Comentaristas Especialistas por Deporte (Pre / En Vivo / Post + Audio).
