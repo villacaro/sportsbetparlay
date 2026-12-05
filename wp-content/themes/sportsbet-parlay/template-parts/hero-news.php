@@ -15,12 +15,12 @@ if ( ! isset( $GLOBALS['sbp_shown_post_ids'] ) || ! is_array( $GLOBALS['sbp_show
 	$GLOBALS['sbp_shown_post_ids'] = array();
 }
 
-// Priorizar noticias de Fútbol con fotografía real para la portada principal.
+// Priorizar noticias de Fútbol con fotografía real para la portada principal (1 destacada + 6 debajo).
 $hero_query = new WP_Query(
 	array(
 		'post_type'      => 'post',
 		'post_status'    => 'publish',
-		'posts_per_page' => 4,
+		'posts_per_page' => 7,
 		'tax_query'      => array(
 			array(
 				'taxonomy' => 'deporte',
@@ -40,12 +40,12 @@ $hero_query = new WP_Query(
 	)
 );
 
-if ( $hero_query->post_count < 4 ) {
+if ( $hero_query->post_count < 7 ) {
 	$hero_query = new WP_Query(
 		array(
 			'post_type'      => 'post',
 			'post_status'    => 'publish',
-			'posts_per_page' => 4,
+			'posts_per_page' => 7,
 			'tax_query'      => array(
 				array(
 					'taxonomy' => 'deporte',
@@ -87,7 +87,7 @@ foreach ( $posts as $hp ) {
 			<?php endif; ?>
 
 			<div class="sbp-showcase-subgrid">
-				<?php foreach ( array_slice( $posts, 1, 3 ) as $sub ) : ?>
+				<?php foreach ( array_slice( $posts, 1, 6 ) as $sub ) : ?>
 					<?php
 					$sub_sport = sbp_get_post_sport( (int) $sub->ID );
 					$sub_img   = sbp_get_editorial_image_url( (int) $sub->ID, $sub_sport['slug'] );
@@ -140,7 +140,7 @@ foreach ( $posts as $hp ) {
 					$ai_rest[] = $cand;
 				}
 			}
-			$ai_final = array_slice( array_merge( $ai_picked, $ai_rest ), 0, 3 );
+			$ai_final = array_slice( array_merge( $ai_picked, $ai_rest ), 0, 5 );
 			if ( ! empty( $ai_final ) ) :
 				foreach ( $ai_final as $af ) {
 					$GLOBALS['sbp_shown_post_ids'][] = (int) $af->ID;
