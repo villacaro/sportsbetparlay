@@ -1634,28 +1634,6 @@ final class SBP_Social_Autoposter {
 		exit;
 	}
 
-	public static function handle_ar_publish_draw(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( 'Sin permisos.' );
-		}
-		check_admin_referer( 'sbp_ar_publish_draw_nonce' );
-
-		$draw_number = sanitize_text_field( wp_unslash( (string) ( $_POST['draw_number'] ?? '' ) ) );
-		$cfg         = self::get_settings();
-		if ( class_exists( 'SBP_Lottery_CPT' ) && '' !== $draw_number ) {
-			$data = SBP_Lottery_CPT::get_official_arrejuntao_results();
-			foreach ( (array) ( $data['slots'] ?? array() ) as $slot ) {
-				if ( ! empty( $slot['published'] ) && (string) ( $slot['draw_number'] ?? '' ) === $draw_number ) {
-					self::publish_arrejuntao_draw( $slot, $cfg );
-					break;
-				}
-			}
-		}
-
-		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => 'arrejuntao' ), admin_url( 'admin.php' ) ) );
-		exit;
-	}
-
 	public static function handle_agent_publish_single(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Sin permisos.' );
