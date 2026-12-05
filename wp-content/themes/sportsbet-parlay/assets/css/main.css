@@ -23,7 +23,7 @@
   --sbp-radius-sm: 9px;
   --sbp-shadow: 0 8px 24px rgba(18, 21, 30, 0.07);
   --sbp-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --sbp-font-display: 'Oswald', 'Inter', sans-serif;
+  --sbp-font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 *, *::before, *::after {
@@ -41,6 +41,14 @@ body {
   color: var(--sbp-ink);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--sbp-font-sans);
 }
 
 a {
@@ -4204,4 +4212,35 @@ body.sbp-no-scroll {
 /* Taquilla en modo solo lectura (resultados oficiales mientras apuestas están bloqueadas al público) */
 .sbp-taquilla__grid--readonly {
   grid-template-columns: 1fr !important;
+}
+
+
+/* ==========================================================================
+   V4 UPGRADE: Tipografía Unificada 100% Inter (Estilo Editorial Limpio)
+   ========================================================================== */
+h1, h2, h3, h4, h5, h6,
+.sbp-section-title,
+.sbp-studio__title,
+.sbp-live-hero-modern__left h1,
+.sbp-live-hero-modern__left h2,
+.sbp-casino-teaser h2,
+.sbp-taquilla__header h1,
+.sbp-account__hero h1,
+.sbp-lottery-banner h2 {
+  font-family: var(--sbp-font-sans) !important;
+  letter-spacing: -0.02em;
+  text-transform: none !important;
+  font-weight: 800;
+}
+
+.sbp-section-title {
+  font-size: clamp(1.22rem, 1.8vw, 1.48rem);
+  line-height: 1.25;
+}
+
+.sbp-drawer__brand,
+.sbp-brand {
+  font-family: var(--sbp-font-sans);
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }

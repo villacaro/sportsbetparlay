@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SBP_THEME_VERSION', '1.5.0' );
+define( 'SBP_THEME_VERSION', '1.6.0' );
 
 /**
  * Desactiva los scripts/SVG Twemoji de WordPress para mantener tipografía editorial limpia.
@@ -50,7 +50,7 @@ add_action( 'after_setup_theme', 'sbp_theme_setup' );
 function sbp_theme_enqueue_assets(): void {
 	wp_enqueue_style(
 		'sbp-google-fonts',
-		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap',
+		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
 		array(),
 		null
 	);
