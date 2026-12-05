@@ -4452,3 +4452,32 @@ h1, h2, h3, h4, h5, h6,
 .sbp-promo-mock-rows strong {
   color: #7DD3FC;
 }
+
+
+/* Sticky sidebar on discipline pages + Sport kicker pill in Latest Sports Highlights widget */
+@media (min-width: 980px) {
+  .sbp-discipline-layout .sbp-sidebar-widgets,
+  .sbp-tech-sidebar-layout .sbp-sidebar-widgets {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+.sbp-latest-widget__kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--sbp-magenta);
+  margin-bottom: 3px;
+}
+
+.sbp-latest-item__sport {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--sbp-magenta);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
+}

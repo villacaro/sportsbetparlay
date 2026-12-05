@@ -56,6 +56,9 @@ final class SBP_News_Sync {
 		$mrss_sources = array(
 			array( 'sport' => 'futbol',           'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/futbol/primera-division.xml',                             'featured' => true ),
 			array( 'sport' => 'futbol',           'source' => 'Diario AS',       'url' => 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/',                 'featured' => true ),
+			array( 'sport' => 'futbol',           'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/futbol',                                                     'featured' => false ),
+			array( 'sport' => 'futbol',           'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/futbol/champions-league.xml',                             'featured' => false ),
+			array( 'sport' => 'futbol',           'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/futbol/premier-league.xml',                               'featured' => false ),
 			array( 'sport' => 'beisbol',          'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/beisbol',                                                    'featured' => false ),
 			array( 'sport' => 'tenis',            'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/tenis.xml',                                                 'featured' => false ),
 			array( 'sport' => 'formula-1',        'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/motor/formula1.xml',                                        'featured' => false ),

@@ -1,8 +1,8 @@
 <?php
 /**
- * Template Part: Widgets Laterales Estilo Revista Deportiva.
- * 1) Widget "Últimas Noticias" (4 notas con miniatura izquierda + título y fecha + lectura, sin repetir notas ya mostradas).
- * 2) Banner Promocional Vertical moderno de Sportsbet Parlay.
+ * Template Part: Widgets Laterales de Noticias Más Resaltantes de Deportes + Banner Promocional.
+ * - Muestra exclusivamente las noticias deportivas más resaltantes (excluye Tecnología),
+ *   con etiqueta de deporte, miniatura única y sin repetir artículos ya mostrados.
  */
 
 declare(strict_types=1);
@@ -19,12 +19,21 @@ if ( is_singular( 'post' ) ) {
 	$exclude_ids[] = (int) get_the_ID();
 }
 
+$sport_terms = array( 'futbol', 'beisbol', 'baloncesto', 'tenis', 'formula-1', 'boxeo', 'mma-ufc', 'futbol-americano', 'ciclismo', 'hipica' );
+
 $latest_q = new WP_Query(
 	array(
 		'post_type'      => 'post',
 		'post_status'    => 'publish',
-		'posts_per_page' => 4,
+		'posts_per_page' => 6,
 		'post__not_in'   => array_values( array_unique( $exclude_ids ) ),
+		'tax_query'      => array(
+			array(
+				'taxonomy' => 'deporte',
+				'field'    => 'slug',
+				'terms'    => $sport_terms,
+			),
+		),
 		'meta_query'     => array(
 			array(
 				'key'     => '_sbp_external_image',
@@ -37,19 +46,6 @@ $latest_q = new WP_Query(
 	)
 );
 
-if ( $latest_q->post_count < 4 ) {
-	$latest_q = new WP_Query(
-		array(
-			'post_type'      => 'post',
-			'post_status'    => 'publish',
-			'posts_per_page' => 4,
-			'post__not_in'   => array_values( array_unique( $exclude_ids ) ),
-			'orderby'        => 'date',
-			'order'          => 'DESC',
-		)
-	);
-}
-
 $latest_posts = $latest_q->posts;
 foreach ( $latest_posts as $lp ) {
 	$GLOBALS['sbp_shown_post_ids'][] = (int) $lp->ID;
@@ -61,7 +57,8 @@ $logo_url = get_template_directory_uri() . '/assets/images/logo-sportsbet-offici
 	<?php if ( ! empty( $latest_posts ) ) : ?>
 		<div class="sbp-latest-widget">
 			<div class="sbp-latest-widget__head">
-				<h3>Últimas Noticias</h3>
+				<span class="sbp-latest-widget__kicker">DEPORTES · DESTACADAS</span>
+				<h3>Lo Más Resaltante de Deportes</h3>
 			</div>
 			<div class="sbp-latest-widget__list">
 				<?php foreach ( $latest_posts as $lp ) :
@@ -74,6 +71,7 @@ $logo_url = get_template_directory_uri() . '/assets/images/logo-sportsbet-offici
 							<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( get_the_title( $pid ) ); ?>" loading="lazy" />
 						</a>
 						<div class="sbp-latest-item__body">
+							<span class="sbp-latest-item__sport"><?php echo esc_html( $sport['name'] ); ?></span>
 							<h4>
 								<a href="<?php echo esc_url( get_permalink( $pid ) ); ?>">
 									<?php echo esc_html( get_the_title( $pid ) ); ?>

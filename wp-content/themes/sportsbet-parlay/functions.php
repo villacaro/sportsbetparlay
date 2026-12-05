@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SBP_THEME_VERSION', '1.7.0' );
+define( 'SBP_THEME_VERSION', '1.8.0' );
 
 /**
  * Desactiva los scripts/SVG Twemoji de WordPress para mantener tipografía editorial limpia.
@@ -177,9 +177,17 @@ function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): s
 	}
 	$base = get_template_directory_uri() . '/assets/images/';
 
-	// Fallback estricto por deporte (nunca mezcla imágenes de otro deporte).
+	// Coincidencia editorial específica para artículos de La Vinotinto / Selección de Venezuela.
+	$title_lc = strtolower( (string) get_the_title( $post_id ) );
+	if ( false !== strpos( $title_lc, 'vinotinto' ) || ( 'futbol' === $sport_slug && false !== strpos( $title_lc, 'venezuela' ) ) ) {
+		$vino = $base . 'hero-vinotinto.jpg';
+		$used_on_page[ $vino ] = true;
+		return $vino;
+	}
+
+	// Fallback estricto por deporte (nunca mezcla imágenes de otro deporte ni banners de torneos).
 	$strict_map = array(
-		'futbol'           => array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'banner-champions.jpg' ),
+		'futbol'           => array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'hero-vinotinto.jpg' ),
 		'beisbol'          => array( 'hero-beisbol-sub.jpg' ),
 		'tenis'            => array( 'hero-tenis-sub.jpg' ),
 		'golf'             => array( 'hero-tenis-sub.jpg' ),

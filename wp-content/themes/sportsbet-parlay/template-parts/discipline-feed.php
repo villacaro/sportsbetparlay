@@ -67,6 +67,13 @@ foreach ( $raw_posts as $p ) {
 $ordered_posts   = array_merge( $with_photo, $without_photo );
 $used_image_urls = array();
 
+if ( ! isset( $GLOBALS['sbp_shown_post_ids'] ) || ! is_array( $GLOBALS['sbp_shown_post_ids'] ) ) {
+	$GLOBALS['sbp_shown_post_ids'] = array();
+}
+foreach ( $ordered_posts as $op ) {
+	$GLOBALS['sbp_shown_post_ids'][] = (int) $op->ID;
+}
+
 /**
  * Devuelve una URL de imagen estrictamente única para esta página de archivo (o '' si no queda ninguna foto sin repetir).
  */
@@ -88,9 +95,18 @@ $pick_unique_image = static function ( int $post_id, string $sport_slug ) use ( 
 	}
 
 	// 3. Fallback local de la disciplina — permitido como máximo UNA vez por imagen para jamás repetir fotos.
-	$base       = get_template_directory_uri() . '/assets/images/';
+	$base     = get_template_directory_uri() . '/assets/images/';
+	$title_lc = strtolower( (string) get_the_title( $post_id ) );
+	if ( false !== strpos( $title_lc, 'vinotinto' ) || ( 'futbol' === $sport_slug && false !== strpos( $title_lc, 'venezuela' ) ) ) {
+		$vino = $base . 'hero-vinotinto.jpg';
+		if ( ! isset( $used_image_urls[ $vino ] ) ) {
+			$used_image_urls[ $vino ] = true;
+			return $vino;
+		}
+	}
+
 	$strict_map = array(
-		'futbol'           => array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'banner-champions.jpg' ),
+		'futbol'           => array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'hero-vinotinto.jpg' ),
 		'beisbol'          => array( 'hero-beisbol-sub.jpg' ),
 		'tenis'            => array( 'hero-tenis-sub.jpg' ),
 		'golf'             => array( 'hero-tenis-sub.jpg' ),
