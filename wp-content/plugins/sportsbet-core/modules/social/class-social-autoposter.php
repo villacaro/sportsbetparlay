@@ -29,6 +29,7 @@ final class SBP_Social_Autoposter {
 		add_action( 'admin_post_sbp_toggle_autopublish', array( __CLASS__, 'handle_toggle_autopublish' ) );
 		add_action( 'admin_post_sbp_x_oauth_start', array( __CLASS__, 'handle_x_oauth_start' ) );
 		add_action( 'admin_post_sbp_x_oauth_callback', array( __CLASS__, 'handle_x_oauth_callback' ) );
+		add_action( 'transition_post_status', array( __CLASS__, 'on_manual_post_publish' ), 20, 3 );
 
 		// Inyectar la foto HD externa (_sbp_external_image) en OpenGraph y Twitter Card de Rank Math.
 		add_filter( 'rank_math/opengraph/facebook/image', array( __CLASS__, 'filter_social_image' ) );
@@ -55,12 +56,46 @@ final class SBP_Social_Autoposter {
 
 	public static function filter_social_image( $image ) {
 		if ( is_singular( 'post' ) ) {
-			$ext = (string) get_post_meta( (int) get_the_ID(), '_sbp_external_image', true );
-			if ( '' !== $ext && preg_match( '#^https?://#i', $ext ) ) {
+			$ext = self::get_post_image_url( (int) get_the_ID() );
+			if ( '' !== $ext ) {
 				return esc_url_raw( $ext );
 			}
 		}
 		return $image;
+	}
+
+	public static function get_post_image_url( int $post_id ): string {
+		$ext = trim( (string) get_post_meta( $post_id, '_sbp_external_image', true ) );
+		if ( '' !== $ext && preg_match( '#^https?://#i', $ext ) ) {
+			return $ext;
+		}
+		$thumb = get_the_post_thumbnail_url( $post_id, 'large' );
+		if ( is_string( $thumb ) && '' !== $thumb && preg_match( '#^https?://#i', $thumb ) ) {
+			return $thumb;
+		}
+		return '';
+	}
+
+	/**
+	 * Si el administrador publica una noticia manualmente en WordPress y Auto-Publicar está ACTIVO,
+	 * la envía automáticamente a X (tarjeta clickeable hacia la web) e Instagram.
+	 */
+	public static function on_manual_post_publish( string $new_status, string $old_status, WP_Post $post ): void {
+		if ( 'publish' !== $new_status || 'publish' === $old_status || 'post' !== $post->post_type ) {
+			return;
+		}
+		// Las noticias importadas por RSS siguen el ritmo controlado del cron para no saturar las redes.
+		if ( '' !== (string) get_post_meta( (int) $post->ID, '_sbp_source_guid', true ) ) {
+			return;
+		}
+
+		$cfg = self::get_settings();
+		if ( ! empty( $cfg['x_enabled'] ) && '' === (string) get_post_meta( (int) $post->ID, '_sbp_posted_x', true ) ) {
+			self::publish_to_x( $post, $cfg );
+		}
+		if ( ! empty( $cfg['ig_enabled'] ) && '' === (string) get_post_meta( (int) $post->ID, '_sbp_posted_ig', true ) && '' !== self::get_post_image_url( (int) $post->ID ) ) {
+			self::publish_to_instagram( $post, $cfg );
+		}
 	}
 
 	public static function get_oauth2_redirect_uri(): string {
@@ -341,9 +376,16 @@ final class SBP_Social_Autoposter {
 					'compare' => 'NOT EXISTS',
 				),
 				array(
-					'key'     => '_sbp_external_image',
-					'value'   => '',
-					'compare' => '!=',
+					'relation' => 'OR',
+					array(
+						'key'     => '_sbp_external_image',
+						'value'   => '',
+						'compare' => '!=',
+					),
+					array(
+						'key'     => '_thumbnail_id',
+						'compare' => 'EXISTS',
+					),
 				),
 			),
 		);
@@ -360,8 +402,8 @@ final class SBP_Social_Autoposter {
 
 		$posts = get_posts( $args );
 		foreach ( $posts as $p ) {
-			$img = (string) get_post_meta( $p->ID, '_sbp_external_image', true );
-			if ( '' === $img || ! preg_match( '#^https?://#i', $img ) ) {
+			$img = self::get_post_image_url( (int) $p->ID );
+			if ( '' === $img ) {
 				continue;
 			}
 			if ( $require_jpg && ! preg_match( '/\.(jpe?g|png)(\?.*)?$/i', $img ) ) {
@@ -472,9 +514,9 @@ final class SBP_Social_Autoposter {
 			return array( 'ok' => false, 'error' => $err );
 		}
 
-		$image_url = (string) get_post_meta( (int) $post->ID, '_sbp_external_image', true );
+		$image_url = self::get_post_image_url( (int) $post->ID );
 		if ( '' === $image_url ) {
-			$err = 'La noticia seleccionada no tiene fotografía externa compatible con Instagram.';
+			$err = 'La noticia seleccionada no tiene fotografía compatible con Instagram.';
 			self::append_log( 'instagram', (int) $post->ID, $post->post_title, 'error', '', $err );
 			return array( 'ok' => false, 'error' => $err );
 		}
@@ -547,24 +589,29 @@ final class SBP_Social_Autoposter {
 		$title = html_entity_decode( wp_strip_all_tags( $post->post_title ), ENT_QUOTES, 'UTF-8' );
 		$url   = (string) get_permalink( $post->ID );
 		$tags  = self::get_sport_hashtags( (int) $post->ID );
+		$cta   = 'Lee la noticia completa en nuestra web:';
 
-		$max_title = 210 - strlen( $tags );
+		$max_title = 175 - strlen( $tags );
 		if ( mb_strlen( $title ) > $max_title ) {
 			$title = mb_substr( $title, 0, max( 60, $max_title - 1 ) ) . '…';
 		}
 
-		return trim( $title . "\n\n" . $tags . "\n" . $url );
+		// Al dejar la URL directa al final (sin subir foto aparte), X genera automáticamente
+		// la tarjeta grande (summary_large_image) que abre la noticia directo en sportsbetparlay.com.
+		return trim( $title . "\n\n" . $cta . "\n" . $tags . "\n" . $url );
 	}
 
 	private static function format_instagram_caption( WP_Post $post ): string {
 		$title   = html_entity_decode( wp_strip_all_tags( $post->post_title ), ENT_QUOTES, 'UTF-8' );
-		$excerpt = html_entity_decode( wp_strip_all_tags( $post->post_excerpt ?: wp_trim_words( $post->post_content, 30 ) ), ENT_QUOTES, 'UTF-8' );
+		$excerpt = html_entity_decode( wp_strip_all_tags( $post->post_excerpt ?: wp_trim_words( $post->post_content, 24 ) ), ENT_QUOTES, 'UTF-8' );
+		$url     = (string) get_permalink( $post->ID );
 		$tags    = self::get_sport_hashtags( (int) $post->ID );
 
 		return trim(
 			$title . "\n\n" .
 			$excerpt . "\n\n" .
-			"Lee la cobertura completa y pronósticos en vivo en sportsbetparlay.com\n\n" .
+			"Lee la noticia completa directamente en nuestra web:\n" .
+			$url . "\n\n" .
 			$tags
 		);
 	}
