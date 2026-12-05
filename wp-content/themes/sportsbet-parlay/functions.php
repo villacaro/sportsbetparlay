@@ -226,7 +226,7 @@ function sbp_render_share_bar( int $post_id, bool $compact = false ): void {
 	$enc_url   = rawurlencode( $url );
 	$enc_title = rawurlencode( $title . ' — Sportsbet Parlay' );
 	$wa_url    = 'https://wa.me/?text=' . rawurlencode( $title . ' ' . $url );
-	$x_url     = 'https://twitter.com/intent/tweet?text=' . $enc_title . '&url=' . $enc_url;
+	$x_url     = 'https://twitter.com/intent/tweet?text=' . $enc_title . '&url=' . $enc_url . '&via=SportsbetOficia';
 	$fb_url    = 'https://www.facebook.com/sharer/sharer.php?u=' . $enc_url;
 	$tg_url    = 'https://t.me/share/url?url=' . $enc_url . '&text=' . $enc_title;
 	$cls       = $compact ? 'sbp-share sbp-share--compact' : 'sbp-share';

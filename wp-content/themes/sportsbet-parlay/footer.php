@@ -54,6 +54,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<ul>
 					<li><a href="<?php echo esc_url( home_url( '/juego-responsable/' ) ); ?>">Juego Responsable (+18)</a></li>
 					<li><span>Pago Móvil · Banco de Venezuela · Bancamiga</span></li>
+					<li><a href="https://x.com/SportsbetOficia" target="_blank" rel="noopener noreferrer">X Oficial: @SportsbetOficia</a></li>
 					<li><span>soporte@sportsbetparlay.com</span></li>
 				</ul>
 			</div>

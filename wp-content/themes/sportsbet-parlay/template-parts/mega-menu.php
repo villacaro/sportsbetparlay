@@ -281,6 +281,13 @@ $simple_panels = array(
 				<a href="<?php echo esc_url( $base_news . 'tecnologia/' ); ?>">Tecnología &amp; IA</a>
 			</div>
 		</div>
+
+		<div class="sbp-drawer__section">
+			<div class="sbp-drawer__label">Síguenos en</div>
+			<div class="sbp-themes-list">
+				<a href="https://x.com/SportsbetOficia" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:700;">X · @SportsbetOficia</a>
+			</div>
+		</div>
 	</div>
 
 	<!-- PANEL DERECHO (Subcategorías Dinámicas + Acordeones por Liga) -->
