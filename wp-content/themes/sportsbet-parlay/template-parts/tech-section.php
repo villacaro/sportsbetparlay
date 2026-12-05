@@ -64,8 +64,7 @@ foreach ( $q->posts as $tp ) {
 							<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
 						</h3>
 						<div class="sbp-tech-item__meta">
-							<span>Tecnología • <?php echo esc_html( get_the_date( 'd M' ) ); ?> • 4 min lectura</span>
-							<?php sbp_render_share_bar( (int) get_the_ID(), true ); ?>
+							<span>Tecnología · <?php echo esc_html( get_the_date( 'd M' ) ); ?> · 4 min lectura</span>
 						</div>
 					</div>
 				</article>

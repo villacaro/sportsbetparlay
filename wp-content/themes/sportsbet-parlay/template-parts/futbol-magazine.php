@@ -53,7 +53,7 @@ $bottom_strip = array_slice( $items, 3, 3 );
 	<div class="sbp-section-head">
 		<div>
 			<span class="sbp-badge sbp-badge--magenta">ESPECIAL FÚTBOL · COBERTURA EN VIVO</span>
-			<h2 class="sbp-section-title" style="margin-top:6px;">⚽ Fútbol Mundial — LaLiga, Champions, Premier y FUTVE</h2>
+			<h2 class="sbp-section-title" style="margin-top:6px;">Fútbol Mundial — LaLiga, Champions, Premier y FUTVE</h2>
 		</div>
 		<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( home_url( '/noticias/futbol/' ) ); ?>">
 			Ver todo Fútbol →
@@ -66,22 +66,17 @@ $bottom_strip = array_slice( $items, 3, 3 );
 			<div class="sbp-fmag-left">
 				<?php foreach ( $left_stack as $st ) : ?>
 					<?php $img = sbp_get_editorial_image_url( (int) $st->ID, 'futbol' ); ?>
-					<div class="sbp-overlay-wrap">
-						<a class="sbp-overlay-card sbp-fmag-overlay" href="<?php echo esc_url( get_permalink( $st->ID ) ); ?>">
-							<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( get_the_title( $st->ID ) ); ?>" loading="lazy" />
-							<div class="sbp-overlay-card__scrim">
-								<h3 class="sbp-overlay-card__title sbp-fmag-overlay__title">
-									<?php echo esc_html( get_the_title( $st->ID ) ); ?>
-								</h3>
-								<span class="sbp-overlay-card__kicker">
-									Fútbol • <?php echo esc_html( get_the_date( 'd M Y', $st->ID ) ); ?> • 3 min lectura
-								</span>
-							</div>
-						</a>
-						<div class="sbp-overlay-share">
-							<?php sbp_render_share_bar( (int) $st->ID, true ); ?>
+					<a class="sbp-overlay-card sbp-fmag-overlay" href="<?php echo esc_url( get_permalink( $st->ID ) ); ?>">
+						<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( get_the_title( $st->ID ) ); ?>" loading="lazy" />
+						<div class="sbp-overlay-card__scrim">
+							<h3 class="sbp-overlay-card__title sbp-fmag-overlay__title">
+								<?php echo esc_html( get_the_title( $st->ID ) ); ?>
+							</h3>
+							<span class="sbp-overlay-card__kicker">
+								Fútbol · <?php echo esc_html( get_the_date( 'd M Y', $st->ID ) ); ?> · 3 min lectura
+							</span>
 						</div>
-					</div>
+					</a>
 				<?php endforeach; ?>
 			</div>
 
@@ -93,7 +88,7 @@ $bottom_strip = array_slice( $items, 3, 3 );
 				</a>
 				<div class="sbp-fmag-feature__body">
 					<div class="sbp-fmag-author">
-						<span class="sbp-fmag-author__dot">⚽</span>
+						<span class="sbp-fmag-author__dot">SP</span>
 						<span>Redacción Fútbol · Sportsbet Parlay</span>
 					</div>
 					<h3 class="sbp-fmag-feature__title">
@@ -102,8 +97,7 @@ $bottom_strip = array_slice( $items, 3, 3 );
 						</a>
 					</h3>
 					<div class="sbp-fmag-feature__foot">
-						<span class="sbp-muted">Fútbol • <?php echo esc_html( get_the_date( 'd M Y', $lead->ID ) ); ?> • 4 min lectura</span>
-						<?php sbp_render_share_bar( (int) $lead->ID, true ); ?>
+						<span class="sbp-muted">Fútbol · <?php echo esc_html( get_the_date( 'd M Y', $lead->ID ) ); ?> · 4 min lectura</span>
 					</div>
 				</div>
 			</article>
@@ -125,8 +119,7 @@ $bottom_strip = array_slice( $items, 3, 3 );
 								</a>
 							</h4>
 							<div class="sbp-fmag-mini__meta">
-								<span>Fútbol • <?php echo esc_html( get_the_date( 'd M', $bt->ID ) ); ?></span>
-								<?php sbp_render_share_bar( (int) $bt->ID, true ); ?>
+								<span>Fútbol · <?php echo esc_html( get_the_date( 'd M', $bt->ID ) ); ?></span>
 							</div>
 						</div>
 					</article>

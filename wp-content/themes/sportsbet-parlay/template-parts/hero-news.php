@@ -73,22 +73,17 @@ foreach ( $posts as $hp ) {
 				$main_sport = sbp_get_post_sport( (int) $main->ID );
 				$main_img   = sbp_get_editorial_image_url( (int) $main->ID, $main_sport['slug'] );
 				?>
-				<div class="sbp-overlay-wrap">
-					<a class="sbp-overlay-card sbp-overlay-card--big" href="<?php echo esc_url( get_permalink( $main->ID ) ); ?>">
-						<img src="<?php echo esc_url( $main_img ); ?>" alt="<?php echo esc_attr( get_the_title( $main->ID ) ); ?>" loading="eager" />
-						<div class="sbp-overlay-card__scrim">
-							<h1 class="sbp-overlay-card__title sbp-overlay-card__title--big">
-								<?php echo esc_html( get_the_title( $main->ID ) ); ?>
-							</h1>
-							<span class="sbp-overlay-card__kicker">
-								<?php echo esc_html( $main_sport['icon'] . ' ' . $main_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $main->ID ) ); ?>
-							</span>
-						</div>
-					</a>
-					<div class="sbp-overlay-share">
-						<?php sbp_render_share_bar( (int) $main->ID, true ); ?>
+				<a class="sbp-overlay-card sbp-overlay-card--big" href="<?php echo esc_url( get_permalink( $main->ID ) ); ?>">
+					<img src="<?php echo esc_url( $main_img ); ?>" alt="<?php echo esc_attr( get_the_title( $main->ID ) ); ?>" loading="eager" />
+					<div class="sbp-overlay-card__scrim">
+						<h1 class="sbp-overlay-card__title sbp-overlay-card__title--big">
+							<?php echo esc_html( get_the_title( $main->ID ) ); ?>
+						</h1>
+						<span class="sbp-overlay-card__kicker">
+							<?php echo esc_html( $main_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $main->ID ) ); ?>
+						</span>
 					</div>
-				</div>
+				</a>
 			<?php endif; ?>
 
 			<div class="sbp-showcase-subgrid">
@@ -97,22 +92,17 @@ foreach ( $posts as $hp ) {
 					$sub_sport = sbp_get_post_sport( (int) $sub->ID );
 					$sub_img   = sbp_get_editorial_image_url( (int) $sub->ID, $sub_sport['slug'] );
 					?>
-					<div class="sbp-overlay-wrap">
-						<a class="sbp-overlay-card sbp-overlay-card--sub" href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>">
-							<img src="<?php echo esc_url( $sub_img ); ?>" alt="<?php echo esc_attr( get_the_title( $sub->ID ) ); ?>" loading="lazy" />
-							<div class="sbp-overlay-card__scrim">
-								<h2 class="sbp-overlay-card__title">
-									<?php echo esc_html( get_the_title( $sub->ID ) ); ?>
-								</h2>
-								<span class="sbp-overlay-card__kicker">
-									<?php echo esc_html( $sub_sport['name'] ); ?>
-								</span>
-							</div>
-						</a>
-						<div class="sbp-overlay-share">
-							<?php sbp_render_share_bar( (int) $sub->ID, true ); ?>
+					<a class="sbp-overlay-card sbp-overlay-card--sub" href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>">
+						<img src="<?php echo esc_url( $sub_img ); ?>" alt="<?php echo esc_attr( get_the_title( $sub->ID ) ); ?>" loading="lazy" />
+						<div class="sbp-overlay-card__scrim">
+							<h2 class="sbp-overlay-card__title">
+								<?php echo esc_html( get_the_title( $sub->ID ) ); ?>
+							</h2>
+							<span class="sbp-overlay-card__kicker">
+								<?php echo esc_html( $sub_sport['name'] ); ?>
+							</span>
 						</div>
-					</div>
+					</a>
 				<?php endforeach; ?>
 			</div>
 		</div>

@@ -2364,34 +2364,34 @@ img {
 }
 
 .sbp-share__btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #DDE2EC;
   display: inline-grid;
   place-items: center;
-  color: #fff;
+  color: #475569;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-  background: rgba(18, 21, 30, 0.78);
-  backdrop-filter: blur(6px);
+  transition: transform 0.15s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  background: #F8FAFC;
 }
 
 .sbp-share--compact .sbp-share__btn {
-  width: 27px;
-  height: 27px;
+  width: 26px;
+  height: 26px;
 }
 
 .sbp-share__btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
+  color: #FFFFFF;
 }
 
-.sbp-share__btn--wa { background: #25D366; border-color: transparent; }
-.sbp-share__btn--x  { background: #111520; border-color: rgba(255, 255, 255, 0.25); }
-.sbp-share__btn--fb { background: #1877F2; border-color: transparent; }
-.sbp-share__btn--tg { background: #229ED9; border-color: transparent; }
-.sbp-share__btn--copy { background: var(--sbp-magenta); border-color: transparent; }
-.sbp-share__btn--copy.is-copied { background: var(--sbp-green); }
+.sbp-share__btn--wa:hover { background: #16A34A; border-color: #16A34A; }
+.sbp-share__btn--x:hover  { background: #111827; border-color: #111827; }
+.sbp-share__btn--fb:hover { background: #1877F2; border-color: #1877F2; }
+.sbp-share__btn--tg:hover { background: #0284C7; border-color: #0284C7; }
+.sbp-share__btn--copy:hover { background: var(--sbp-magenta); border-color: var(--sbp-magenta); }
+.sbp-share__btn--copy.is-copied { background: var(--sbp-green); border-color: var(--sbp-green); color: #FFFFFF; }
 
 /* ---------- Modern Broadcast-Grade Live Hero Banner (/en-vivo/) ---------- */
 .sbp-live-hero-modern {
@@ -3102,8 +3102,8 @@ body.sbp-no-scroll {
 .sbp-header-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.78rem;
   font-weight: 700;
@@ -3112,6 +3112,7 @@ body.sbp-no-scroll {
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sbp-header-pill:hover,
@@ -3441,6 +3442,24 @@ body.sbp-no-scroll {
 
 .sbp-edition-btn:hover {
   background: #F3F4F6;
+}
+
+.sbp-edition-btn > span:first-child {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+  background: #ECEFF5;
+  color: #334155;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sbp-edition-btn.is-active > span:first-child {
+  background: var(--sbp-magenta);
+  color: #FFFFFF;
 }
 
 .sbp-edition-btn.is-active {

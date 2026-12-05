@@ -17,14 +17,14 @@ $base_cas   = home_url( '/casino/' );
 $base_home  = home_url( '/' );
 
 $editions = array(
-	array( 'flag' => '🇻🇪', 'label' => 'Venezuela', 'active' => true ),
-	array( 'flag' => '🇪🇸', 'label' => 'España', 'active' => false ),
-	array( 'flag' => '🇨🇴', 'label' => 'Colombia', 'active' => false ),
-	array( 'flag' => '🇲🇽', 'label' => 'México', 'active' => false ),
-	array( 'flag' => '🇨🇱', 'label' => 'Chile', 'active' => false ),
-	array( 'flag' => '🇺🇸', 'label' => 'USA', 'active' => false ),
-	array( 'flag' => '🌎', 'label' => 'USA Latino', 'active' => false ),
-	array( 'flag' => '🌐', 'label' => 'América', 'active' => false ),
+	array( 'flag' => 'VE', 'label' => 'Venezuela', 'active' => true ),
+	array( 'flag' => 'ES', 'label' => 'España', 'active' => false ),
+	array( 'flag' => 'CO', 'label' => 'Colombia', 'active' => false ),
+	array( 'flag' => 'MX', 'label' => 'México', 'active' => false ),
+	array( 'flag' => 'CL', 'label' => 'Chile', 'active' => false ),
+	array( 'flag' => 'US', 'label' => 'USA', 'active' => false ),
+	array( 'flag' => 'LA', 'label' => 'USA Latino', 'active' => false ),
+	array( 'flag' => 'AM', 'label' => 'América', 'active' => false ),
 );
 
 $drawer_categories = array(
@@ -259,10 +259,10 @@ $simple_panels = array(
 		</nav>
 
 		<div class="sbp-drawer__extras">
-			<a href="<?php echo esc_url( $base_live ); ?>">🎙️ Cabina En Vivo (Comentaristas)</a>
-			<a href="<?php echo esc_url( $base_news ); ?>">📰 Actualidad Deportiva</a>
-			<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">💳 Mi Cuenta y Billetera</a>
-			<a href="<?php echo esc_url( home_url( '/juego-responsable/' ) ); ?>">🛡️ Juego Responsable +18</a>
+			<a href="<?php echo esc_url( $base_live ); ?>">Cabina En Vivo (Comentaristas)</a>
+			<a href="<?php echo esc_url( $base_news ); ?>">Actualidad Deportiva</a>
+			<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Mi Cuenta y Billetera</a>
+			<a href="<?php echo esc_url( home_url( '/juego-responsable/' ) ); ?>">Juego Responsable +18</a>
 		</div>
 
 		<div class="sbp-drawer__section sbp-drawer__themes">

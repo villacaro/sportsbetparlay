@@ -175,6 +175,29 @@ final class SBP_News_Sync {
 	}
 
 	/**
+	 * Valida que una URL RSS sea una fotografía real (rechaza videos .mp4/.m3u8/.webm).
+	 */
+	private static function is_valid_image_url( string $url, string $mime = '', string $medium = '' ): bool {
+		if ( '' === $url || ! preg_match( '#^https?://#i', $url ) ) {
+			return false;
+		}
+		if ( '' !== $medium && 'video' === strtolower( $medium ) ) {
+			return false;
+		}
+		if ( '' !== $mime && 0 === stripos( $mime, 'video/' ) ) {
+			return false;
+		}
+		$path = strtolower( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		if ( preg_match( '/\.(mp4|m3u8|webm|mov|avi|mkv|mp3|ogg|wav)$/i', $path ) ) {
+			return false;
+		}
+		if ( false !== strpos( $path, '/video' ) || false !== strpos( strtolower( $url ), 'vdmedia.as.com' ) ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
 	 * Extrae la imagen real de mayor calidad desde <media:content>, <media:thumbnail>, <enclosure> o HTML <img>.
 	 */
 	private static function extract_rss_image( SimpleXMLElement $item, string $raw_desc ): string {
@@ -182,29 +205,46 @@ final class SBP_News_Sync {
 		if ( $media ) {
 			if ( isset( $media->content ) ) {
 				foreach ( $media->content as $mc ) {
-					$attrs = $mc->attributes();
-					if ( isset( $attrs['url'] ) && '' !== (string) $attrs['url'] ) {
-						return esc_url_raw( (string) $attrs['url'] );
+					$attrs  = $mc->attributes();
+					$url    = isset( $attrs['url'] ) ? (string) $attrs['url'] : '';
+					$mime   = isset( $attrs['type'] ) ? (string) $attrs['type'] : '';
+					$medium = isset( $attrs['medium'] ) ? (string) $attrs['medium'] : '';
+					if ( self::is_valid_image_url( $url, $mime, $medium ) ) {
+						return esc_url_raw( $url );
+					}
+					// Algunos feeds (Diario AS) anidan <media:thumbnail> dentro del <media:content type="video/mp4">.
+					$nested = $mc->children( 'media', true );
+					if ( $nested && isset( $nested->thumbnail ) ) {
+						$t_attrs = $nested->thumbnail->attributes();
+						$t_url   = isset( $t_attrs['url'] ) ? (string) $t_attrs['url'] : '';
+						if ( self::is_valid_image_url( $t_url ) ) {
+							return esc_url_raw( $t_url );
+						}
 					}
 				}
 			}
 			if ( isset( $media->thumbnail ) ) {
 				$attrs = $media->thumbnail->attributes();
-				if ( isset( $attrs['url'] ) && '' !== (string) $attrs['url'] ) {
-					return esc_url_raw( (string) $attrs['url'] );
+				$url   = isset( $attrs['url'] ) ? (string) $attrs['url'] : '';
+				if ( self::is_valid_image_url( $url ) ) {
+					return esc_url_raw( $url );
 				}
 			}
 		}
 
 		if ( isset( $item->enclosure ) ) {
 			$attrs = $item->enclosure->attributes();
-			if ( isset( $attrs['url'] ) && '' !== (string) $attrs['url'] ) {
-				return esc_url_raw( (string) $attrs['url'] );
+			$url   = isset( $attrs['url'] ) ? (string) $attrs['url'] : '';
+			$mime  = isset( $attrs['type'] ) ? (string) $attrs['type'] : '';
+			if ( self::is_valid_image_url( $url, $mime ) ) {
+				return esc_url_raw( $url );
 			}
 		}
 
 		if ( preg_match( '/<img[^>]+src=["\'](https?:\/\/[^"\']+)["\']/i', $raw_desc, $m ) ) {
-			return esc_url_raw( $m[1] );
+			if ( self::is_valid_image_url( $m[1] ) ) {
+				return esc_url_raw( $m[1] );
+			}
 		}
 
 		return '';

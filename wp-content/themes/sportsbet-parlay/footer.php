@@ -53,7 +53,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<ul>
 					<li><a href="<?php echo esc_url( home_url( '/juego-responsable/' ) ); ?>">Juego Responsable (+18)</a></li>
 					<li><span>Pago Móvil · Zelle · USDT · Bancos</span></li>
-					<li><span>soporte@sportbetparley.com</span></li>
+					<li><span>soporte@sportsbetparlay.com</span></li>
 				</ul>
 			</div>
 		</div>
@@ -67,7 +67,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="sbp-footer__bottom">
-			<span>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Sportsbet Parlay (sportbetparley.com). Todos los derechos reservados.</span>
+			<span>&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Sportsbet Parlay (sportsbetparlay.com). Todos los derechos reservados.</span>
 			<span>Arquitectura modular WordPress · Fase 1 Activa / Fase 2 Preparada</span>
 		</div>
 	</div>

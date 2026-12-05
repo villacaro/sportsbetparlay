@@ -21,13 +21,13 @@ $paired_blocks = array(
 	// Par 1: Béisbol | Tenis & Golf
 	array(
 		array(
-			'title' => '⚾ Béisbol',
+			'title' => 'Béisbol',
 			'sub'   => 'MLB · LVBP',
 			'terms' => array( 'beisbol' ),
 			'link'  => home_url( '/noticias/beisbol/' ),
 		),
 		array(
-			'title' => '🎾 Tenis & Individuales',
+			'title' => 'Tenis & Individuales',
 			'sub'   => 'Grand Slam · ATP · WTA · Golf',
 			'terms' => array( 'tenis', 'golf', 'atletismo' ),
 			'link'  => home_url( '/noticias/tenis/' ),
@@ -36,13 +36,13 @@ $paired_blocks = array(
 	// Par 2: Fórmula 1 y Motor | Baloncesto & NFL
 	array(
 		array(
-			'title' => '🏎️ Fórmula 1 y Motor',
+			'title' => 'Fórmula 1 y Motor',
 			'sub'   => 'F1 · MotoGP · NASCAR · IndyCar',
 			'terms' => array( 'formula-1', 'motogp', 'nascar-indycar' ),
 			'link'  => home_url( '/noticias/formula-1/' ),
 		),
 		array(
-			'title' => '🏀 Baloncesto & NFL',
+			'title' => 'Baloncesto & NFL',
 			'sub'   => 'NBA · Euroliga · NFL · Voleibol',
 			'terms' => array( 'baloncesto', 'futbol-americano', 'voleibol' ),
 			'link'  => home_url( '/noticias/baloncesto/' ),
@@ -51,13 +51,13 @@ $paired_blocks = array(
 	// Par 3: Deportes de Combate | Hípica, Ciclismo & eSports
 	array(
 		array(
-			'title' => '🥊 Deportes de Combate',
+			'title' => 'Deportes de Combate',
 			'sub'   => 'Boxeo Mundial · MMA / UFC',
 			'terms' => array( 'boxeo', 'mma-ufc' ),
 			'link'  => home_url( '/noticias/boxeo/' ),
 		),
 		array(
-			'title' => '🏇 Ciclismo, Hípica & eSports',
+			'title' => 'Ciclismo, Hípica & eSports',
 			'sub'   => 'Grandes Vueltas · Clásico del Caribe · eSports',
 			'terms' => array( 'ciclismo', 'hipica', 'esports' ),
 			'link'  => home_url( '/noticias/ciclismo/' ),
@@ -142,22 +142,17 @@ foreach ( $paired_blocks as $pair ) :
 						<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( $block['link'] ); ?>">Ver más →</a>
 					</div>
 
-					<div class="sbp-overlay-wrap">
-						<a class="sbp-overlay-card sbp-overlay-card--pair-big" href="<?php echo esc_url( get_permalink( $lead->ID ) ); ?>">
-							<img src="<?php echo esc_url( $lead_img ); ?>" alt="<?php echo esc_attr( get_the_title( $lead->ID ) ); ?>" loading="lazy" />
-							<div class="sbp-overlay-card__scrim">
-								<h3 class="sbp-overlay-card__title sbp-overlay-card__title--pair-big">
-									<?php echo esc_html( get_the_title( $lead->ID ) ); ?>
-								</h3>
-								<span class="sbp-overlay-card__kicker">
-									<?php echo esc_html( $lead_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $lead->ID ) ); ?>
-								</span>
-							</div>
-						</a>
-						<div class="sbp-overlay-share">
-							<?php sbp_render_share_bar( (int) $lead->ID, true ); ?>
+					<a class="sbp-overlay-card sbp-overlay-card--pair-big" href="<?php echo esc_url( get_permalink( $lead->ID ) ); ?>">
+						<img src="<?php echo esc_url( $lead_img ); ?>" alt="<?php echo esc_attr( get_the_title( $lead->ID ) ); ?>" loading="lazy" />
+						<div class="sbp-overlay-card__scrim">
+							<h3 class="sbp-overlay-card__title sbp-overlay-card__title--pair-big">
+								<?php echo esc_html( get_the_title( $lead->ID ) ); ?>
+							</h3>
+							<span class="sbp-overlay-card__kicker">
+								<?php echo esc_html( $lead_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $lead->ID ) ); ?>
+							</span>
 						</div>
-					</div>
+					</a>
 
 					<div class="sbp-paired-subgrid">
 						<?php foreach ( array_slice( $items, 1, 3 ) as $sub ) : ?>
@@ -207,7 +202,7 @@ if ( class_exists( 'SBP_Sports_CPT' ) ) :
 							<?php foreach ( $group['sports'] as $slug => $meta ) : ?>
 								<li>
 									<a href="<?php echo esc_url( home_url( '/noticias/' . $slug . '/' ) ); ?>">
-										<strong><?php echo esc_html( $meta['icon'] . ' ' . $meta['name'] ); ?></strong>
+										<strong><?php echo esc_html( $meta['name'] ); ?></strong>
 										<span><?php echo esc_html( $meta['note'] ); ?></span>
 									</a>
 								</li>

@@ -153,7 +153,7 @@ $mega_menus = array(
 			array( 'Todas las Noticias', $base_news ),
 			array( 'Resultados En Vivo', $base_live ),
 			array( 'Cabina Comentaristas', $base_live ),
-			array( '💻 Tecnología', $base_news . 'tecnologia/' ),
+			array( 'Tecnología', $base_news . 'tecnologia/' ),
 			array( 'Juego Responsable +18', home_url( '/juego-responsable/' ) ),
 		),
 		'leagues' => array(
@@ -263,7 +263,7 @@ $mega_menus = array(
 				En Vivo <small>(<?php echo esc_html( (string) $live_count ); ?>)</small>
 			</a>
 			<a class="sbp-header-pill sbp-header-pill--loto <?php echo is_page( 'loterias' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
-				🎟️ Loterías
+				Loterías
 			</a>
 			<a class="sbp-header-pill sbp-header-pill--casino <?php echo is_page( 'casino' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/casino/' ) ); ?>">
 				Casino

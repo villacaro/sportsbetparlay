@@ -9,7 +9,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SBP_THEME_VERSION', '1.2.0' );
+define( 'SBP_THEME_VERSION', '1.3.0' );
+
+/**
+ * Desactiva los scripts/SVG Twemoji de WordPress para mantener tipografía editorial limpia.
+ */
+function sbp_disable_wp_emojis(): void {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'admin_print_styles', 'print_emoji_styles' );
+	remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+	remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+	remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+}
+add_action( 'init', 'sbp_disable_wp_emojis' );
 
 /**
  * Configuración base del tema.
@@ -124,6 +138,23 @@ function sbp_get_post_sport( int $post_id ): array {
 }
 
 /**
+ * Valida que una URL externa corresponda a una imagen real (excluye videos .mp4/.m3u8/.webm).
+ */
+function sbp_is_valid_image_url( string $url ): bool {
+	if ( '' === $url || ! preg_match( '#^https?://#i', $url ) ) {
+		return false;
+	}
+	$path = strtolower( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	if ( preg_match( '/\.(mp4|m3u8|webm|mov|avi|mkv|mp3|ogg|wav)$/i', $path ) ) {
+		return false;
+	}
+	if ( false !== strpos( $path, '/video' ) || false !== strpos( strtolower( $url ), 'vdmedia.as.com' ) ) {
+		return false;
+	}
+	return true;
+}
+
+/**
  * Devuelve la imagen editorial evitando repetir la misma foto en tarjetas vecinas de la misma página.
  */
 function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): string {
@@ -131,11 +162,13 @@ function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): s
 
 	if ( has_post_thumbnail( $post_id ) ) {
 		$url = (string) get_the_post_thumbnail_url( $post_id, 'large' );
-		$used_on_page[ $url ] = true;
-		return $url;
+		if ( sbp_is_valid_image_url( $url ) ) {
+			$used_on_page[ $url ] = true;
+			return $url;
+		}
 	}
 	$external_img = (string) get_post_meta( $post_id, '_sbp_external_image', true );
-	if ( '' !== $external_img ) {
+	if ( '' !== $external_img && sbp_is_valid_image_url( $external_img ) ) {
 		$used_on_page[ $external_img ] = true;
 		return esc_url( $external_img );
 	}
@@ -232,7 +265,7 @@ function sbp_render_article_media( int $post_id, string $size = 'large', bool $i
 				<span class="sbp-media__watermark"><?php echo esc_html( strtoupper( $sport['name'] ) ); ?></span>
 			</div>
 		<?php endif; ?>
-		<span class="sbp-media__badge"><?php echo esc_html( $sport['icon'] . ' ' . $sport['name'] ); ?></span>
+		<span class="sbp-media__badge"><?php echo esc_html( $sport['name'] ); ?></span>
 	</div>
 	<?php
 }
