@@ -5272,3 +5272,58 @@ h1, h2, h3, h4, h5, h6,
   color: #6B7280;
   font-weight: 500;
 }
+
+
+/* ==========================================================================
+   V10 UPGRADE: Vista Dividida en 2 Columnas (/en-vivo/?vista=posiciones)
+   Izquierda: Centro de Marcadores + Posiciones | Derecha: Pronósticos Parley
+   ========================================================================== */
+.sbp-split-live-parley {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1080px) {
+  .sbp-split-live-parley {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
+.sbp-split-live-parley__left .sbp-matches-grid,
+.sbp-split-live-parley__left .sbp-standings-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1320px) {
+  .sbp-split-live-parley__left .sbp-standings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sbp-parlay-section--compact {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.sbp-parlay-layout--compact {
+  grid-template-columns: 1fr !important;
+  gap: 18px;
+}
+
+.sbp-parlay-layout--compact .sbp-parlay-calc {
+  position: static;
+  order: -1;
+}
+
+.sbp-parlay-grid--compact {
+  grid-template-columns: 1fr !important;
+}
+
+@media (min-width: 1320px) {
+  .sbp-parlay-grid--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

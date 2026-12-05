@@ -16,7 +16,7 @@ $next_draw  = $open_draws[0] ?? null;
 <div class="sbp-card" data-standings-widget>
 	<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
 		<strong style="font-size:0.95rem;">Posiciones</strong>
-		<a href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>" style="font-size:0.78rem;font-weight:700;color:#C81D77;">Ver todo</a>
+		<a href="<?php echo esc_url( home_url( '/en-vivo/?vista=posiciones' ) ); ?>" style="font-size:0.78rem;font-weight:700;color:#C81D77;">Ver todo</a>
 	</div>
 
 	<div class="sbp-widget-tabs" role="tablist">

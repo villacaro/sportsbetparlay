@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $today_label = strtoupper( wp_date( 'd M Y' ) );
+$is_compact  = (bool) get_query_var( 'sbp_parlay_compact', false );
 
 $picks = array(
 	array(
@@ -84,7 +85,7 @@ $picks = array(
 	),
 );
 ?>
-<section class="sbp-section sbp-parlay-section" id="pronosticos-parley" data-sbp-parlay-hub>
+<section class="sbp-section sbp-parlay-section <?php echo $is_compact ? 'sbp-parlay-section--compact' : ''; ?>" id="pronosticos-parley" data-sbp-parlay-hub>
 	<div class="sbp-section-head">
 		<div>
 			<span class="sbp-badge sbp-badge--green">ANÁLISIS DIARIO · <?php echo esc_html( $today_label ); ?></span>
@@ -102,9 +103,9 @@ $picks = array(
 		</div>
 	</div>
 
-	<div class="sbp-parlay-layout">
+	<div class="sbp-parlay-layout <?php echo $is_compact ? 'sbp-parlay-layout--compact' : ''; ?>">
 		<!-- Columna Izquierda: Tarjetas de Pronósticos -->
-		<div class="sbp-parlay-grid">
+		<div class="sbp-parlay-grid <?php echo $is_compact ? 'sbp-parlay-grid--compact' : ''; ?>">
 			<?php foreach ( $picks as $idx => $pk ) :
 				$preselected = ( $idx < 3 );
 				?>
