@@ -259,11 +259,14 @@ $mega_menus = array(
 			<?php endforeach; ?>
 		</nav>
 
-		<!-- Accesos de Plataforma (En Vivo, Loterías, Casino, Billetera) -->
+		<!-- Accesos de Plataforma (En Vivo, Pronósticos, Loterías, Casino, Billetera) -->
 		<div class="sbp-header__actions">
 			<a class="sbp-header-pill sbp-header-pill--live <?php echo is_page( 'en-vivo' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( $base_live ); ?>">
 				<span class="sbp-live-dot" aria-hidden="true"></span>
 				En Vivo <small>(<?php echo esc_html( (string) $live_count ); ?>)</small>
+			</a>
+			<a class="sbp-header-pill sbp-header-pill--parley <?php echo is_page( 'pronosticos-parley' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">
+				Pronósticos
 			</a>
 			<a class="sbp-header-pill sbp-header-pill--loto <?php echo is_page( 'loterias' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
 				Loterías

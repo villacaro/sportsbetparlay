@@ -5734,3 +5734,40 @@ h1, h2, h3, h4, h5, h6,
   color: #2BE085;
   font-size: 0.98rem;
 }
+
+
+/* Botón destacado "Pronósticos" en el encabezado global */
+.sbp-header-pill--parley {
+  background: rgba(15, 157, 88, 0.22);
+  border-color: rgba(43, 224, 133, 0.45);
+  color: #6EE7B7;
+}
+
+.sbp-header-pill--parley:hover,
+.sbp-header-pill--parley.is-active {
+  background: var(--sbp-green);
+  border-color: var(--sbp-green);
+  color: #FFFFFF;
+}
+
+@media (min-width: 1024px) and (max-width: 1320px) {
+  .sbp-mega-item__link {
+    padding: 0 7px;
+    font-size: 0.8rem;
+  }
+  .sbp-header-pill {
+    padding: 6px 9px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 1299px) {
+  .sbp-header-pill--casino {
+    display: none;
+  }
+}
+@media (min-width: 1300px) {
+  .sbp-header-pill--casino {
+    display: inline-flex;
+  }
+}

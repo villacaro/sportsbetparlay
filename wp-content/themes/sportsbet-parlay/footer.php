@@ -41,6 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div>
 				<h4>Plataforma</h4>
 				<ul>
+					<li><a href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">Pronósticos para Parley</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">Taquilla de Loterías</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Mi Cuenta y Billetera</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/casino/' ) ); ?>">Casino Online (Fase 2)</a></li>
