@@ -781,6 +781,188 @@
       }
     });
   });
+  // 8c. Sección interactiva de Pronósticos para Parley (filtros + calculadora combinada + copiar).
+  document.querySelectorAll('[data-sbp-parlay-hub]').forEach((hub) => {
+    const filterBtns = hub.querySelectorAll('[data-parlay-filter]');
+    const cards = hub.querySelectorAll('[data-pick-card]');
+    const toggleBtns = hub.querySelectorAll('[data-parlay-toggle]');
+    const legsEl = hub.querySelector('[data-parlay-legs]');
+    const countEl = hub.querySelector('[data-parlay-count]');
+    const oddsEl = hub.querySelector('[data-parlay-total-odds]');
+    const payoutEl = hub.querySelector('[data-parlay-payout]');
+    const stakeInput = hub.querySelector('[data-parlay-stake]');
+    const copyBtn = hub.querySelector('[data-parlay-copy]');
+    const clearBtn = hub.querySelector('[data-parlay-clear]');
+
+    const selected = new Map();
+
+    // Inicializar picks preseleccionados.
+    toggleBtns.forEach((btn) => {
+      if (btn.classList.contains('is-active')) {
+        const id = btn.getAttribute('data-pick-id') || '';
+        selected.set(id, {
+          id,
+          match: btn.getAttribute('data-pick-match') || '',
+          label: btn.getAttribute('data-pick-label') || '',
+          odds: parseFloat(btn.getAttribute('data-pick-odds') || '1') || 1,
+        });
+      }
+    });
+
+    function renderParlay() {
+      const list = Array.from(selected.values());
+      const stake = Math.max(0, parseFloat(stakeInput?.value || '10') || 0);
+      const totalOdds = list.length > 0 ? list.reduce((acc, item) => acc * item.odds, 1) : 0;
+      const estPayout = stake * totalOdds;
+
+      if (countEl) {
+        countEl.textContent = `${list.length} ${list.length === 1 ? 'logro' : 'logros'}`;
+      }
+      if (oddsEl) {
+        oddsEl.textContent = list.length > 0 ? `${totalOdds.toFixed(2)}x` : '0.00x';
+      }
+      if (payoutEl) {
+        payoutEl.textContent = `$${estPayout.toFixed(2)}`;
+      }
+      if (legsEl) {
+        if (list.length === 0) {
+          legsEl.innerHTML = '<p class="sbp-parlay-empty">Selecciona 2 o más pronósticos a la izquierda para calcular tu Parley.</p>';
+        } else {
+          legsEl.innerHTML = list.map((item) => `
+            <div class="sbp-parlay-leg">
+              <div>
+                <strong>${item.match}</strong>
+                <span>${item.label}</span>
+              </div>
+              <div class="sbp-parlay-leg__right">
+                <em>${item.odds.toFixed(2)}</em>
+                <button type="button" data-parlay-remove="${item.id}" aria-label="Quitar">✕</button>
+              </div>
+            </div>
+          `).join('');
+
+          legsEl.querySelectorAll('[data-parlay-remove]').forEach((rmBtn) => {
+            rmBtn.addEventListener('click', () => {
+              const id = rmBtn.getAttribute('data-parlay-remove') || '';
+              selected.delete(id);
+              syncCardButtons();
+              renderParlay();
+            });
+          });
+        }
+      }
+    }
+
+    function syncCardButtons() {
+      toggleBtns.forEach((btn) => {
+        const id = btn.getAttribute('data-pick-id') || '';
+        const isPicked = selected.has(id);
+        btn.classList.toggle('is-active', isPicked);
+        btn.textContent = isPicked ? '✓ En tu Parley (Quitar)' : '+ Añadir a mi Parley';
+        const card = btn.closest('[data-pick-card]');
+        if (card) card.classList.toggle('is-picked', isPicked);
+      });
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-parlay-filter') || 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        cards.forEach((card) => {
+          const sp = card.getAttribute('data-pick-sport') || '';
+          card.style.display = (filter === 'all' || sp === filter) ? '' : 'none';
+        });
+      });
+    });
+
+    toggleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-pick-id') || '';
+        if (selected.has(id)) {
+          selected.delete(id);
+        } else {
+          selected.set(id, {
+            id,
+            match: btn.getAttribute('data-pick-match') || '',
+            label: btn.getAttribute('data-pick-label') || '',
+            odds: parseFloat(btn.getAttribute('data-pick-odds') || '1') || 1,
+          });
+        }
+        syncCardButtons();
+        renderParlay();
+      });
+    });
+
+    if (stakeInput) {
+      stakeInput.addEventListener('input', renderParlay);
+    }
+
+    hub.querySelectorAll('[data-parlay-quick]').forEach((qBtn) => {
+      qBtn.addEventListener('click', () => {
+        if (stakeInput) {
+          stakeInput.value = qBtn.getAttribute('data-parlay-quick') || '10';
+          renderParlay();
+        }
+      });
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        selected.clear();
+        syncCardButtons();
+        renderParlay();
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const list = Array.from(selected.values());
+        if (list.length === 0) return;
+        const totalOdds = list.reduce((acc, item) => acc * item.odds, 1);
+        const stake = Math.max(0, parseFloat(stakeInput?.value || '10') || 0);
+        const text = [
+          'Pronósticos Parley — Sportsbet Parlay',
+          ...list.map((i, idx) => `${idx + 1}. ${i.match}: ${i.label} (${i.odds.toFixed(2)})`),
+          `Cuota combinada: ${totalOdds.toFixed(2)}x | Estimado ($${stake}): $${(stake * totalOdds).toFixed(2)}`,
+          'https://sportsbetparlay.com/pronosticos-parley/',
+        ].join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = copyBtn.textContent;
+          copyBtn.textContent = '¡Parley copiado al portapapeles!';
+          setTimeout(() => { copyBtn.textContent = prev; }, 2000);
+        } catch (e) {
+          window.prompt('Copia tu Parley:', text);
+        }
+      });
+    }
+
+    renderParlay();
+  });
+
+  // 8b. Selector interactivo de Videos y Resúmenes Deportivos en portada.
+  document.querySelectorAll('[data-sbp-video-hub]').forEach((hub) => {
+    const poster = hub.querySelector('[data-video-poster]');
+    const catEl = hub.querySelector('[data-video-cat]');
+    const titleEl = hub.querySelector('[data-video-title]');
+    const durEl = hub.querySelector('[data-video-duration]');
+    const ytLink = hub.querySelector('[data-video-link]');
+    const secLink = hub.querySelector('[data-video-section-link]');
+    const items = hub.querySelectorAll('[data-video-pick]');
+
+    items.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        items.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (poster) poster.src = btn.getAttribute('data-v-thumb') || '';
+        if (catEl) catEl.textContent = btn.getAttribute('data-v-cat') || '';
+        if (titleEl) titleEl.textContent = btn.getAttribute('data-v-title') || '';
+        if (durEl) durEl.textContent = `Duración: ${btn.getAttribute('data-v-dur') || ''}`;
+        if (ytLink) ytLink.href = btn.getAttribute('data-v-yt') || '#';
+        if (secLink) secLink.href = btn.getAttribute('data-v-link') || '/en-vivo/';
+      });
+    });
+  });
+
   // 8. Copiar enlace en botones de compartir noticias.
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-copy-url]');

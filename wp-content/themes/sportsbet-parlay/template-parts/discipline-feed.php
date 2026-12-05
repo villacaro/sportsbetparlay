@@ -23,6 +23,9 @@ $liga_label   = '' !== $liga_param ? ucwords( str_replace( '-', ' ', $liga_param
 $disciplines = array(
 	''                 => 'Todas',
 	'futbol'           => 'Fútbol',
+	'futbol-mexicano'  => 'Liga MX',
+	'futbol-argentino' => 'Liga Argentina',
+	'futbol-brasileno' => 'Brasileirão',
 	'beisbol'          => 'Béisbol',
 	'baloncesto'       => 'Básquetbol',
 	'futbol-americano' => 'F. Americano',

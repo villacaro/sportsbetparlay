@@ -103,12 +103,13 @@ $futbol_groups = array(
 		array( 'name' => 'CONMEBOL Libertadores', 'slug' => 'libertadores', 'acc' => false ),
 		array( 'name' => 'CONMEBOL Sudamericana', 'slug' => 'sudamericana', 'acc' => false ),
 		array( 'name' => 'Eliminatorias CONMEBOL', 'slug' => 'eliminatorias', 'acc' => false ),
-		array( 'name' => 'Liga Profesional Argentina', 'slug' => 'liga-argentina', 'acc' => false ),
+		array( 'name' => 'Liga Profesional Argentina', 'slug' => 'liga-argentina', 'acc' => false, 'url' => $base_news . 'futbol-argentino/' ),
+		array( 'name' => 'Brasileirão (Fútbol Brasileño)', 'slug' => 'brasileirao', 'acc' => false, 'url' => $base_news . 'futbol-brasileno/' ),
 		array( 'name' => 'Liga BetPlay I', 'slug' => 'betplay-1', 'acc' => false ),
 		array( 'name' => 'Liga BetPlay II', 'slug' => 'betplay-2', 'acc' => false ),
 		array( 'name' => 'Liga Chilena', 'slug' => 'liga-chilena', 'acc' => false ),
-		array( 'name' => 'Liga Mexicana Apertura', 'slug' => 'liga-mx-apertura', 'acc' => false ),
-		array( 'name' => 'Liga Mexicana Clausura', 'slug' => 'liga-mx-clausura', 'acc' => false ),
+		array( 'name' => 'Liga Mexicana Apertura', 'slug' => 'liga-mx-apertura', 'acc' => false, 'url' => $base_news . 'futbol-mexicano/' ),
+		array( 'name' => 'Liga Mexicana Clausura', 'slug' => 'liga-mx-clausura', 'acc' => false, 'url' => $base_news . 'futbol-mexicano/' ),
 		array( 'name' => 'MLS', 'slug' => 'mls', 'acc' => false ),
 	),
 	array(
@@ -259,6 +260,7 @@ $simple_panels = array(
 		</nav>
 
 		<div class="sbp-drawer__extras">
+			<a href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">Pronósticos para Parley</a>
 			<a href="<?php echo esc_url( $base_live ); ?>">Cabina En Vivo (Comentaristas)</a>
 			<a href="<?php echo esc_url( $base_news ); ?>">Actualidad Deportiva</a>
 			<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Mi Cuenta y Billetera</a>

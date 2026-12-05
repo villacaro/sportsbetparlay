@@ -20,6 +20,29 @@ final class SBP_Sports_CPT {
 		if ( ! get_option( 'sbp_global_sports_seeded_v1' ) ) {
 			self::sync_global_sports_catalog();
 		}
+		if ( ! get_option( 'sbp_latam_futbol_terms_v1' ) ) {
+			self::sync_latam_futbol_terms();
+		}
+	}
+
+	/**
+	 * Registra las taxonomías dedicadas de Fútbol Mexicano, Argentino y Brasileño.
+	 */
+	public static function sync_latam_futbol_terms(): void {
+		$latam = array(
+			'futbol-mexicano'  => 'Fútbol Mexicano (Liga MX)',
+			'futbol-argentino' => 'Fútbol Argentino (Liga Profesional)',
+			'futbol-brasileno' => 'Fútbol Brasileño (Brasileirão)',
+		);
+		foreach ( $latam as $slug => $name ) {
+			if ( ! term_exists( $slug, 'deporte' ) ) {
+				wp_insert_term( $name, 'deporte', array( 'slug' => $slug ) );
+			}
+			if ( ! term_exists( $slug, 'category' ) ) {
+				wp_insert_term( $name, 'category', array( 'slug' => $slug ) );
+			}
+		}
+		update_option( 'sbp_latam_futbol_terms_v1', 1 );
 	}
 
 	/**
@@ -33,6 +56,9 @@ final class SBP_Sports_CPT {
 				'group_label' => '1. Deportes de Conjunto',
 				'sports'      => array(
 					'futbol'           => array( 'name' => 'Fútbol', 'icon' => '⚽', 'note' => 'FIFA, Champions, LaLiga, Premier, Liga FUTVE' ),
+					'futbol-mexicano'  => array( 'name' => 'Fútbol Mexicano', 'icon' => '⚽', 'note' => 'Liga MX · Apertura y Clausura' ),
+					'futbol-argentino' => array( 'name' => 'Fútbol Argentino', 'icon' => '⚽', 'note' => 'Liga Profesional · Boca, River y Selección' ),
+					'futbol-brasileno' => array( 'name' => 'Fútbol Brasileño', 'icon' => '⚽', 'note' => 'Brasileirão · Copa do Brasil y Libertadores' ),
 					'baloncesto'       => array( 'name' => 'Baloncesto', 'icon' => '🏀', 'note' => 'NBA y Euroliga' ),
 					'beisbol'          => array( 'name' => 'Béisbol', 'icon' => '⚾', 'note' => 'MLB y LVBP' ),
 					'futbol-americano' => array( 'name' => 'Fútbol Americano', 'icon' => '🏈', 'note' => 'NFL y Super Bowl' ),

@@ -19,6 +19,9 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 		// 1B. Sección Especial de Fútbol estilo Revista (2 apiladas izquierda + 1 destacada derecha + 3 miniaturas abajo).
 		get_template_part( 'template-parts/futbol-magazine' );
 
+		// 1C. Bloque Destacado Fútbol de América: Liga MX (México), Liga Profesional (Argentina) y Brasileirão (Brasil).
+		get_template_part( 'template-parts/latam-futbol-showcase' );
+
 		// 2. Bloques Pareados de a Dos Cards Iguales por Categoría (Béisbol | Tenis, F1 | Baloncesto/NFL, Combate | Ciclismo/Hípica/eSports + Directorio 16 deportes).
 		get_template_part( 'template-parts/paired-sport-showcases' );
 
@@ -28,7 +31,10 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 		// 3A. Centro Deportivo En Vivo + Cabina de Comentaristas (justo debajo de Resultados Oficiales / FIFA).
 		get_template_part( 'template-parts/live-studio' );
 
-		// 3B. Sección Editorial de Tecnología (2 columnas × 3 filas con miniatura a la izquierda).
+		// 3A2. Sección de Pronósticos para Parley + Calculadora interactiva de logros.
+		get_template_part( 'template-parts/parlay-picks' );
+
+		// 3B. Sección Editorial de Tecnología + Videos + Más Noticias + Widgets Laterales.
 		get_template_part( 'template-parts/tech-section' );
 
 		// 4. Módulo Destacado de El Arrejuntao (Producto único autorizado — Fase 1).

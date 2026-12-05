@@ -4481,3 +4481,696 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: 0.03em;
   margin-bottom: 2px;
 }
+
+
+/* ==========================================================================
+   V6 UPGRADE: Fútbol de América Showcase (Liga MX, Liga Argentina, Brasileirão)
+   ========================================================================== */
+.sbp-latam-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 960px) {
+  .sbp-latam-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sbp-latam-col {
+  background: #FFFFFF;
+  border: 1px solid #E5E8F0;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sbp-latam-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sbp-latam-col__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sbp-latam-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.sbp-latam-col__brand h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #141824;
+  line-height: 1.2;
+}
+
+.sbp-latam-col__brand small {
+  display: block;
+  font-size: 0.72rem;
+  color: #6B7280;
+  margin-top: 2px;
+}
+
+.sbp-latam-col__more {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sbp-magenta);
+  white-space: nowrap;
+}
+
+.sbp-latam-col__more:hover {
+  text-decoration: underline;
+}
+
+.sbp-latam-lead {
+  aspect-ratio: 16 / 10;
+  border-radius: 11px;
+}
+
+.sbp-latam-lead__title {
+  font-size: 0.98rem;
+  line-height: 1.25;
+  -webkit-line-clamp: 3;
+}
+
+.sbp-latam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid #EEF0F5;
+}
+
+.sbp-latam-mini {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 11px;
+  align-items: start;
+}
+
+.sbp-latam-mini__thumb {
+  display: block;
+  width: 86px;
+  height: 62px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #141824;
+  flex-shrink: 0;
+}
+
+.sbp-latam-mini__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.sbp-latam-mini:hover .sbp-latam-mini__thumb img {
+  transform: scale(1.05);
+}
+
+.sbp-latam-mini__body h5 {
+  margin: 0 0 4px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #181C28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sbp-latam-mini__body h5 a:hover {
+  color: var(--sbp-magenta);
+}
+
+.sbp-latam-mini__body span {
+  font-size: 0.7rem;
+  color: #6B7280;
+}
+
+
+/* ==========================================================================
+   V7 UPGRADE: Video Hub + Balanced Left Column next to Sidebar Widgets
+   ========================================================================== */
+.sbp-tech-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sbp-video-hub {
+  background: linear-gradient(145deg, #101420 0%, #181D2F 100%);
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 20px 22px;
+  border: 1px solid #262E45;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+}
+
+.sbp-video-hub__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sbp-video-hub__title {
+  margin: 6px 0 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.sbp-video-hub__layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 780px) {
+  .sbp-video-hub__layout {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: stretch;
+  }
+}
+
+.sbp-video-stage {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 270px;
+  background: #0A0D16;
+}
+
+.sbp-video-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sbp-video-stage__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 13, 22, 0.25) 0%, rgba(10, 13, 22, 0.55) 55%, rgba(10, 13, 22, 0.94) 100%);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sbp-video-cat {
+  align-self: flex-start;
+  background: rgba(200, 29, 119, 0.9);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sbp-video-play-btn {
+  align-self: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(200, 29, 119, 0.94);
+  display: inline-grid;
+  place-items: center;
+  box-shadow: 0 10px 28px rgba(200, 29, 119, 0.45);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.sbp-video-play-btn:hover {
+  transform: scale(1.08);
+  background: #E11D84;
+}
+
+.sbp-video-play-tri {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 16px solid #FFFFFF;
+}
+
+.sbp-video-stage__info h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  line-height: 1.28;
+  color: #FFFFFF;
+}
+
+.sbp-video-stage__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: #C7CEE0;
+}
+
+.sbp-video-stage__foot a {
+  color: #FF8EC9;
+  font-weight: 700;
+}
+
+.sbp-video-stage__foot a:hover {
+  text-decoration: underline;
+}
+
+.sbp-video-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sbp-video-item {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #E2E8F0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sbp-video-item:hover,
+.sbp-video-item.is-active {
+  background: rgba(200, 29, 119, 0.18);
+  border-color: rgba(200, 29, 119, 0.65);
+}
+
+.sbp-video-item__thumb {
+  position: relative;
+  display: block;
+  width: 92px;
+  height: 58px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #0A0D16;
+}
+
+.sbp-video-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sbp-video-item__dur {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  background: rgba(10, 13, 22, 0.85);
+  color: #FFFFFF;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.sbp-video-item__text small {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #FF8EC9;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.sbp-video-item__text strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.28;
+  color: #FFFFFF;
+}
+
+
+/* ==========================================================================
+   V8 UPGRADE: Sección Pronósticos para Parley + Simulador Interactivo
+   ========================================================================== */
+.sbp-parlay-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1020px) {
+  .sbp-parlay-layout {
+    grid-template-columns: minmax(0, 1.85fr) 340px;
+  }
+}
+
+.sbp-parlay-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 680px) {
+  .sbp-parlay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sbp-pick-card {
+  background: #FFFFFF;
+  border: 1px solid #E4E7F0;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sbp-pick-card.is-picked {
+  border-color: var(--sbp-magenta);
+  box-shadow: 0 10px 26px rgba(200, 29, 119, 0.12);
+}
+
+.sbp-pick-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sbp-pick-league {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sbp-magenta);
+}
+
+.sbp-pick-odd-badge {
+  background: #12151E;
+  color: #2BE085;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.sbp-pick-match {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #141824;
+  line-height: 1.25;
+}
+
+.sbp-pick-selection {
+  background: #F4F6FA;
+  border-left: 3px solid var(--sbp-green);
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+}
+
+.sbp-pick-selection__label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6B7280;
+  text-transform: uppercase;
+}
+
+.sbp-pick-selection strong {
+  color: #111827;
+}
+
+.sbp-pick-analysis {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: #4B5563;
+  flex: 1;
+}
+
+.sbp-pick-conf__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: #5C667A;
+  margin-bottom: 5px;
+}
+
+.sbp-pick-conf__head strong {
+  color: #141824;
+}
+
+.sbp-pick-conf__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #E8ECF4;
+  overflow: hidden;
+}
+
+.sbp-pick-conf__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0F9D58, #2BE085);
+}
+
+.sbp-pick-toggle {
+  margin-top: 4px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid #D5DCE8;
+  background: #FFFFFF;
+  color: #141824;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sbp-pick-toggle:hover {
+  border-color: var(--sbp-magenta);
+  color: var(--sbp-magenta);
+}
+
+.sbp-pick-toggle.is-active {
+  background: var(--sbp-magenta);
+  border-color: var(--sbp-magenta);
+  color: #FFFFFF;
+}
+
+/* Calculadora Derecha de Parley */
+.sbp-parlay-calc {
+  background: linear-gradient(155deg, #111522 0%, #191E32 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(200, 29, 119, 0.42);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.22);
+}
+
+@media (min-width: 1020px) {
+  .sbp-parlay-calc {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+.sbp-parlay-calc__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sbp-parlay-calc__head h3 {
+  margin: 6px 0 0;
+  font-size: 1.15rem;
+  color: #FFFFFF;
+}
+
+.sbp-parlay-calc__count {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #FFB4D9;
+  white-space: nowrap;
+}
+
+.sbp-parlay-calc__legs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sbp-parlay-empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.82rem;
+  color: #B4BDD6;
+}
+
+.sbp-parlay-leg {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sbp-parlay-leg strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+
+.sbp-parlay-leg span {
+  display: block;
+  font-size: 0.74rem;
+  color: #B4BDD6;
+  margin-top: 2px;
+}
+
+.sbp-parlay-leg__right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.sbp-parlay-leg__right em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #2BE085;
+}
+
+.sbp-parlay-leg__right button {
+  background: transparent;
+  border: 0;
+  color: #F87171;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.sbp-parlay-calc__stake {
+  margin-bottom: 14px;
+}
+
+.sbp-parlay-calc__stake label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #C7CEE0;
+  margin-bottom: 6px;
+}
+
+.sbp-parlay-stake-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.sbp-parlay-stake-row input {
+  width: 92px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #303954;
+  background: #0D101A;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.sbp-parlay-calc__totals {
+  padding: 12px 0;
+  border-top: 1px solid #2A324B;
+  border-bottom: 1px solid #2A324B;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sbp-parlay-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  color: #C7CEE0;
+}
+
+.sbp-parlay-total-row strong {
+  color: #FFFFFF;
+}
+
+.sbp-parlay-total-row--big {
+  font-size: 0.96rem;
+}
+
+.sbp-parlay-total-row--big strong {
+  color: #2BE085;
+  font-size: 1.2rem;
+}
+
+.sbp-parlay-calc__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sbp-parlay-calc__legal {
+  margin: 12px 0 0;
+  font-size: 0.72rem;
+  color: #94A3B8;
+  text-align: center;
+  line-height: 1.4;
+}

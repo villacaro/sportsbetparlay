@@ -59,6 +59,12 @@ final class SBP_News_Sync {
 			array( 'sport' => 'futbol',           'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/futbol',                                                     'featured' => false ),
 			array( 'sport' => 'futbol',           'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/futbol/champions-league.xml',                             'featured' => false ),
 			array( 'sport' => 'futbol',           'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/futbol/premier-league.xml',                               'featured' => false ),
+			array( 'sport' => 'futbol-mexicano',  'source' => 'Marca Claro MX',  'url' => 'https://e00-marca.uecdn.es/rss/claro-mx/futbol/liga-mx.xml',                             'featured' => false ),
+			array( 'sport' => 'futbol-mexicano',  'source' => 'AS México',       'url' => 'https://feeds.as.com/mrss-s/pages/as/site/mexico.as.com/section/futbol/portada/',          'featured' => false ),
+			array( 'sport' => 'futbol-argentino', 'source' => 'La Nación',       'url' => 'https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/deportes/futbol/',              'featured' => false ),
+			array( 'sport' => 'futbol-argentino', 'source' => 'AS Argentina',    'url' => 'https://feeds.as.com/mrss-s/pages/as/site/argentina.as.com/section/futbol/portada/',       'featured' => false ),
+			array( 'sport' => 'futbol-brasileno', 'source' => 'Mundo Deportivo', 'url' => 'https://www.mundodeportivo.com/rss/futbol/america',                                        'featured' => false, 'keywords' => array( 'brasil', 'brasileir', 'flamengo', 'palmeiras', 'corinthians', 'botafogo', 'santos', 'fluminense', 'sao paulo', 'são paulo', 'gremio', 'cruzeiro', 'mineiro', 'neymar', 'canarinha', 'seleçao', 'selecao', 'inter de porto', 'vasco', 'bahia' ) ),
+			array( 'sport' => 'futbol-brasileno', 'source' => 'Globo Esporte',   'url' => 'https://ge.globo.com/rss/ge/futebol/',                                                     'featured' => false ),
 			array( 'sport' => 'beisbol',          'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/beisbol',                                                    'featured' => false ),
 			array( 'sport' => 'tenis',            'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/tenis.xml',                                                 'featured' => false ),
 			array( 'sport' => 'formula-1',        'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/motor/formula1.xml',                                        'featured' => false ),
@@ -77,7 +83,8 @@ final class SBP_News_Sync {
 		);
 
 		foreach ( $mrss_sources as $src ) {
-			$res = self::import_from_mrss( $src['url'], $src['sport'], $src['source'], $max_per_source, (bool) $src['featured'], $photo_bank );
+			$keywords = isset( $src['keywords'] ) && is_array( $src['keywords'] ) ? $src['keywords'] : array();
+			$res      = self::import_from_mrss( $src['url'], $src['sport'], $src['source'], $max_per_source, (bool) $src['featured'], $photo_bank, $keywords );
 			$imported += $res['imported'];
 			$skipped  += $res['skipped'];
 			$errors   += $res['errors'];
@@ -118,7 +125,7 @@ final class SBP_News_Sync {
 	 * @param array<string, array<int, string>> $photo_bank
 	 * @return array{imported: int, skipped: int, errors: int}
 	 */
-	private static function import_from_mrss( string $rss_url, string $sport_slug, string $source_name, int $limit, bool $featured, array &$photo_bank ): array {
+	private static function import_from_mrss( string $rss_url, string $sport_slug, string $source_name, int $limit, bool $featured, array &$photo_bank, array $keywords = array() ): array {
 		$imported = 0;
 		$skipped  = 0;
 
@@ -152,6 +159,20 @@ final class SBP_News_Sync {
 			$title = trim( sanitize_text_field( (string) $item->title ) );
 			if ( '' === $title ) {
 				continue;
+			}
+
+			if ( ! empty( $keywords ) ) {
+				$haystack = strtolower( $title . ' ' . wp_strip_all_tags( (string) $item->description ) );
+				$matched  = false;
+				foreach ( $keywords as $kw ) {
+					if ( false !== strpos( $haystack, strtolower( $kw ) ) ) {
+						$matched = true;
+						break;
+					}
+				}
+				if ( ! $matched ) {
+					continue;
+				}
 			}
 
 			$link    = esc_url_raw( (string) $item->link );

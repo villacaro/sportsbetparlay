@@ -43,7 +43,9 @@ $mega_menus = array(
 			array( 'code' => 'SA', 'bg' => '#0369A1', 'name' => 'SERIE A', 'slug' => 'serie-a' ),
 			array( 'code' => 'SUD', 'bg' => '#475569', 'name' => 'CONMEBOL SUDAMERICANA', 'slug' => 'sudamericana' ),
 			array( 'code' => 'UEL', 'bg' => '#EA580C', 'name' => 'UEFA EUROPA LEAGUE', 'slug' => 'europa' ),
-			array( 'code' => 'LPF', 'bg' => '#0EA5E9', 'name' => 'LIGA PROFESIONAL DE ARGENTINA', 'slug' => 'liga-argentina' ),
+			array( 'code' => 'LPF', 'bg' => '#0EA5E9', 'name' => 'LIGA PROFESIONAL DE ARGENTINA', 'slug' => 'liga-argentina', 'custom_url' => $base_news . 'futbol-argentino/' ),
+			array( 'code' => 'LMX', 'bg' => '#0F9D58', 'name' => 'LIGA MX (FÚTBOL MEXICANO)', 'slug' => 'liga-mx', 'custom_url' => $base_news . 'futbol-mexicano/' ),
+			array( 'code' => 'BRA', 'bg' => '#CA8A04', 'name' => 'BRASILEIRÃO (FÚTBOL BRASILEÑO)', 'slug' => 'brasileirao', 'custom_url' => $base_news . 'futbol-brasileno/' ),
 		),
 	),
 	'baloncesto' => array(
@@ -151,6 +153,7 @@ $mega_menus = array(
 		'url'     => $base_news,
 		'sidebar' => array(
 			array( 'Todas las Noticias', $base_news ),
+			array( 'Pronósticos Parley', home_url( '/pronosticos-parley/' ) ),
 			array( 'Resultados En Vivo', $base_live ),
 			array( 'Cabina Comentaristas', $base_live ),
 			array( 'Tecnología', $base_news . 'tecnologia/' ),
