@@ -123,45 +123,55 @@ function sbp_get_post_sport( int $post_id ): array {
 }
 
 /**
- * Devuelve la imagen editorial de respaldo según el deporte del artículo.
+ * Devuelve la imagen editorial evitando repetir la misma foto en tarjetas vecinas de la misma página.
  */
 function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): string {
+	static $used_on_page = array();
+
 	if ( has_post_thumbnail( $post_id ) ) {
-		return (string) get_the_post_thumbnail_url( $post_id, 'large' );
+		$url = (string) get_the_post_thumbnail_url( $post_id, 'large' );
+		$used_on_page[ $url ] = true;
+		return $url;
 	}
 	$external_img = (string) get_post_meta( $post_id, '_sbp_external_image', true );
 	if ( '' !== $external_img ) {
+		$used_on_page[ $external_img ] = true;
 		return esc_url( $external_img );
 	}
 	if ( '' === $sport_slug ) {
 		$sport_slug = sbp_get_post_sport( $post_id )['slug'];
 	}
-	$base  = get_template_directory_uri() . '/assets/images/';
-	$title = strtolower( (string) get_the_title( $post_id ) );
+	$base = get_template_directory_uri() . '/assets/images/';
 
-	if ( str_contains( $title, 'champions' ) ) {
-		return $base . 'banner-champions.jpg';
-	}
-	$map = array(
-		'futbol'           => ( 0 === $post_id % 2 ) ? 'hero-futbol-main.jpg' : 'hero-futbol-sub.jpg',
-		'beisbol'          => 'hero-beisbol-sub.jpg',
-		'tenis'            => 'hero-tenis-sub.jpg',
-		'golf'             => 'hero-tenis-sub.jpg',
-		'atletismo'        => 'hero-futbol-sub.jpg',
-		'formula-1'        => 'hero-f1-sub.jpg',
-		'motogp'           => 'hero-f1-sub.jpg',
-		'nascar-indycar'   => 'hero-f1-sub.jpg',
-		'baloncesto'       => 'hero-baloncesto-sub.jpg',
-		'futbol-americano' => 'hero-baloncesto-sub.jpg',
-		'voleibol'         => 'hero-baloncesto-sub.jpg',
-		'boxeo'            => 'hero-combate-sub.jpg',
-		'mma-ufc'          => 'hero-combate-sub.jpg',
-		'hipica'           => 'hero-hipica-sub.jpg',
-		'ciclismo'         => 'hero-hipica-sub.jpg',
-		'esports'          => 'hero-f1-sub.jpg',
+	// Pool ordenado por prioridad del deporte para evitar repeticiones visuales cuando falte foto externa.
+	$pools = array(
+		'futbol'           => array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'banner-champions.jpg', 'hero-baloncesto-sub.jpg', 'hero-tenis-sub.jpg', 'hero-f1-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-combate-sub.jpg', 'hero-hipica-sub.jpg' ),
+		'beisbol'          => array( 'hero-beisbol-sub.jpg', 'hero-futbol-main.jpg', 'hero-baloncesto-sub.jpg', 'hero-tenis-sub.jpg', 'hero-f1-sub.jpg', 'hero-combate-sub.jpg', 'hero-hipica-sub.jpg' ),
+		'tenis'            => array( 'hero-tenis-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-futbol-sub.jpg', 'hero-f1-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-hipica-sub.jpg' ),
+		'golf'             => array( 'hero-tenis-sub.jpg', 'hero-hipica-sub.jpg', 'hero-futbol-main.jpg' ),
+		'formula-1'        => array( 'hero-f1-sub.jpg', 'hero-combate-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-futbol-sub.jpg', 'hero-tenis-sub.jpg' ),
+		'motogp'           => array( 'hero-f1-sub.jpg', 'hero-hipica-sub.jpg', 'hero-combate-sub.jpg' ),
+		'baloncesto'       => array( 'hero-baloncesto-sub.jpg', 'hero-futbol-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-combate-sub.jpg', 'hero-tenis-sub.jpg' ),
+		'futbol-americano' => array( 'hero-baloncesto-sub.jpg', 'hero-futbol-main.jpg', 'hero-beisbol-sub.jpg' ),
+		'boxeo'            => array( 'hero-combate-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-f1-sub.jpg', 'hero-futbol-sub.jpg' ),
+		'mma-ufc'          => array( 'hero-combate-sub.jpg', 'hero-f1-sub.jpg', 'hero-baloncesto-sub.jpg' ),
+		'hipica'           => array( 'hero-hipica-sub.jpg', 'hero-f1-sub.jpg', 'hero-tenis-sub.jpg' ),
+		'ciclismo'         => array( 'hero-hipica-sub.jpg', 'hero-f1-sub.jpg', 'hero-futbol-sub.jpg' ),
+		'esports'          => array( 'hero-f1-sub.jpg', 'hero-combate-sub.jpg', 'hero-baloncesto-sub.jpg' ),
 	);
 
-	return $base . ( $map[ $sport_slug ] ?? 'hero-futbol-main.jpg' );
+	$list = $pools[ $sport_slug ] ?? array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-tenis-sub.jpg', 'hero-f1-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-combate-sub.jpg', 'hero-hipica-sub.jpg' );
+	foreach ( $list as $file ) {
+		$candidate = $base . $file;
+		if ( ! isset( $used_on_page[ $candidate ] ) ) {
+			$used_on_page[ $candidate ] = true;
+			return $candidate;
+		}
+	}
+
+	// Si se agotó el pool en páginas muy largas, rotar determinísticamente por ID de entrada.
+	$fallback = $base . $list[ $post_id % count( $list ) ];
+	return $fallback;
 }
 
 /**
