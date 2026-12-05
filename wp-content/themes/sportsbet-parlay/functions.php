@@ -93,6 +93,7 @@ function sbp_get_post_sport( int $post_id ): array {
 		'ciclismo'         => '🚴',
 		'hipica'           => '🏇',
 		'esports'          => '🎮',
+		'tecnologia'       => '💻',
 	);
 
 	$terms = wp_get_object_terms( $post_id, 'deporte' );
@@ -143,24 +144,27 @@ function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): s
 	}
 	$base = get_template_directory_uri() . '/assets/images/';
 
-	// Pool ordenado por prioridad del deporte para evitar repeticiones visuales cuando falte foto externa.
-	$pools = array(
-		'futbol'           => array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'banner-champions.jpg', 'hero-baloncesto-sub.jpg', 'hero-tenis-sub.jpg', 'hero-f1-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-combate-sub.jpg', 'hero-hipica-sub.jpg' ),
-		'beisbol'          => array( 'hero-beisbol-sub.jpg', 'hero-futbol-main.jpg', 'hero-baloncesto-sub.jpg', 'hero-tenis-sub.jpg', 'hero-f1-sub.jpg', 'hero-combate-sub.jpg', 'hero-hipica-sub.jpg' ),
-		'tenis'            => array( 'hero-tenis-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-futbol-sub.jpg', 'hero-f1-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-hipica-sub.jpg' ),
-		'golf'             => array( 'hero-tenis-sub.jpg', 'hero-hipica-sub.jpg', 'hero-futbol-main.jpg' ),
-		'formula-1'        => array( 'hero-f1-sub.jpg', 'hero-combate-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-futbol-sub.jpg', 'hero-tenis-sub.jpg' ),
-		'motogp'           => array( 'hero-f1-sub.jpg', 'hero-hipica-sub.jpg', 'hero-combate-sub.jpg' ),
-		'baloncesto'       => array( 'hero-baloncesto-sub.jpg', 'hero-futbol-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-combate-sub.jpg', 'hero-tenis-sub.jpg' ),
-		'futbol-americano' => array( 'hero-baloncesto-sub.jpg', 'hero-futbol-main.jpg', 'hero-beisbol-sub.jpg' ),
-		'boxeo'            => array( 'hero-combate-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-f1-sub.jpg', 'hero-futbol-sub.jpg' ),
-		'mma-ufc'          => array( 'hero-combate-sub.jpg', 'hero-f1-sub.jpg', 'hero-baloncesto-sub.jpg' ),
-		'hipica'           => array( 'hero-hipica-sub.jpg', 'hero-f1-sub.jpg', 'hero-tenis-sub.jpg' ),
-		'ciclismo'         => array( 'hero-hipica-sub.jpg', 'hero-f1-sub.jpg', 'hero-futbol-sub.jpg' ),
-		'esports'          => array( 'hero-f1-sub.jpg', 'hero-combate-sub.jpg', 'hero-baloncesto-sub.jpg' ),
+	// Fallback estricto por deporte (nunca mezcla imágenes de otro deporte).
+	$strict_map = array(
+		'futbol'           => array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'banner-champions.jpg' ),
+		'beisbol'          => array( 'hero-beisbol-sub.jpg' ),
+		'tenis'            => array( 'hero-tenis-sub.jpg' ),
+		'golf'             => array( 'hero-tenis-sub.jpg' ),
+		'atletismo'        => array( 'hero-futbol-sub.jpg' ),
+		'formula-1'        => array( 'hero-f1-sub.jpg' ),
+		'motogp'           => array( 'hero-f1-sub.jpg' ),
+		'nascar-indycar'   => array( 'hero-f1-sub.jpg' ),
+		'baloncesto'       => array( 'hero-baloncesto-sub.jpg' ),
+		'futbol-americano' => array( 'hero-baloncesto-sub.jpg' ),
+		'voleibol'         => array( 'hero-baloncesto-sub.jpg' ),
+		'boxeo'            => array( 'hero-combate-sub.jpg' ),
+		'mma-ufc'          => array( 'hero-combate-sub.jpg' ),
+		'hipica'           => array( 'hero-hipica-sub.jpg' ),
+		'ciclismo'         => array( 'hero-hipica-sub.jpg' ),
+		'esports'          => array( 'hero-f1-sub.jpg' ),
 	);
 
-	$list = $pools[ $sport_slug ] ?? array( 'hero-futbol-main.jpg', 'hero-futbol-sub.jpg', 'hero-beisbol-sub.jpg', 'hero-tenis-sub.jpg', 'hero-f1-sub.jpg', 'hero-baloncesto-sub.jpg', 'hero-combate-sub.jpg', 'hero-hipica-sub.jpg' );
+	$list = $strict_map[ $sport_slug ] ?? array( 'hero-futbol-main.jpg' );
 	foreach ( $list as $file ) {
 		$candidate = $base . $file;
 		if ( ! isset( $used_on_page[ $candidate ] ) ) {
@@ -169,9 +173,44 @@ function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): s
 		}
 	}
 
-	// Si se agotó el pool en páginas muy largas, rotar determinísticamente por ID de entrada.
-	$fallback = $base . $list[ $post_id % count( $list ) ];
-	return $fallback;
+	return $base . $list[ $post_id % count( $list ) ];
+}
+
+/**
+ * Renderiza barra de iconos de compartir (WhatsApp, X, Facebook, Telegram y Copiar Enlace).
+ */
+function sbp_render_share_bar( int $post_id, bool $compact = false ): void {
+	$url       = (string) get_permalink( $post_id );
+	$title     = (string) get_the_title( $post_id );
+	$enc_url   = rawurlencode( $url );
+	$enc_title = rawurlencode( $title . ' — Sportsbet Parlay' );
+	$wa_url    = 'https://wa.me/?text=' . rawurlencode( $title . ' ' . $url );
+	$x_url     = 'https://twitter.com/intent/tweet?text=' . $enc_title . '&url=' . $enc_url;
+	$fb_url    = 'https://www.facebook.com/sharer/sharer.php?u=' . $enc_url;
+	$tg_url    = 'https://t.me/share/url?url=' . $enc_url . '&text=' . $enc_title;
+	$cls       = $compact ? 'sbp-share sbp-share--compact' : 'sbp-share';
+	?>
+	<div class="<?php echo esc_attr( $cls ); ?>" aria-label="Compartir noticia">
+		<?php if ( ! $compact ) : ?>
+			<span class="sbp-share__label">Compartir:</span>
+		<?php endif; ?>
+		<a class="sbp-share__btn sbp-share__btn--wa" href="<?php echo esc_url( $wa_url ); ?>" target="_blank" rel="noopener noreferrer" title="Compartir en WhatsApp" aria-label="WhatsApp">
+			<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6A12 12 0 0 0 12 24c6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.5zM12 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4z"/></svg>
+		</a>
+		<a class="sbp-share__btn sbp-share__btn--x" href="<?php echo esc_url( $x_url ); ?>" target="_blank" rel="noopener noreferrer" title="Compartir en X" aria-label="X">
+			<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+		</a>
+		<a class="sbp-share__btn sbp-share__btn--fb" href="<?php echo esc_url( $fb_url ); ?>" target="_blank" rel="noopener noreferrer" title="Compartir en Facebook" aria-label="Facebook">
+			<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7h-2.4V12h2.4V9.8c0-2.4 1.4-3.7 3.6-3.7 1 0 2.1.2 2.1.2v2.3h-1.2c-1.2 0-1.5.7-1.5 1.5V12h2.6l-.4 2.9h-2.2v7A10 10 0 0 0 22 12z"/></svg>
+		</a>
+		<a class="sbp-share__btn sbp-share__btn--tg" href="<?php echo esc_url( $tg_url ); ?>" target="_blank" rel="noopener noreferrer" title="Compartir en Telegram" aria-label="Telegram">
+			<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M9.9 15.6 9.5 21c.6 0 .8-.2 1.1-.5l2.7-2.6 5.6 4.1c1 .6 1.8.3 2-.9L24 3.5c.3-1.4-.5-2-1.5-1.6L1.1 10.1c-1.4.6-1.4 1.4-.2 1.7l5.5 1.7L19.1 5.6c.6-.4 1.1-.2.7.2z"/></svg>
+		</a>
+		<button type="button" class="sbp-share__btn sbp-share__btn--copy" data-copy-url="<?php echo esc_url( $url ); ?>" title="Copiar enlace" aria-label="Copiar enlace">
+			<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+		</button>
+	</div>
+	<?php
 }
 
 /**

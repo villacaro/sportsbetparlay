@@ -65,9 +65,10 @@ final class SBP_Sports_CPT {
 			'otros'        => array(
 				'group_label' => '5. Otros Deportes de Gran Seguimiento',
 				'sports'      => array(
-					'ciclismo' => array( 'name' => 'Ciclismo', 'icon' => '🚴', 'note' => 'Tour, Giro y Vuelta a España' ),
-					'hipica'   => array( 'name' => 'Hípica', 'icon' => '🏇', 'note' => 'Kentucky Derby y Clásico del Caribe' ),
-					'esports'  => array( 'name' => 'eSports', 'icon' => '🎮', 'note' => 'LoL, Counter-Strike y EA Sports FC' ),
+					'ciclismo'   => array( 'name' => 'Ciclismo', 'icon' => '🚴', 'note' => 'Tour, Giro y Vuelta a España' ),
+					'hipica'     => array( 'name' => 'Hípica', 'icon' => '🏇', 'note' => 'Kentucky Derby y Clásico del Caribe' ),
+					'esports'    => array( 'name' => 'eSports', 'icon' => '🎮', 'note' => 'LoL, Counter-Strike y EA Sports FC' ),
+					'tecnologia' => array( 'name' => 'Tecnología', 'icon' => '💻', 'note' => 'IA, Smartphones, Gadgets y Tech' ),
 				),
 			),
 		);

@@ -21,12 +21,24 @@ $sports    = array(
 ?>
 <section class="sbp-live-center" data-sbp-live-center>
 	<?php
-	$live_banner    = get_template_directory_uri() . '/assets/images/banner-en-vivo.jpg';
+	$stadium_bg     = get_template_directory_uri() . '/assets/images/hero-futbol-main.jpg';
+	$logo_url       = get_template_directory_uri() . '/assets/images/logo-sportsbet-official.jpg';
+	$live_now_count = SBP_Live_Feed::count_live();
 	$rosters        = class_exists( 'SBP_Commentators' ) ? SBP_Commentators::get_rosters() : array();
 	$init_broadcast = class_exists( 'SBP_Commentators' ) ? SBP_Commentators::generate_broadcast( 'futbol', 'live' ) : null;
 	?>
-	<div class="sbp-live-hero-banner" style="margin-bottom:22px;border-radius:16px;overflow:hidden;border:1px solid rgba(200,29,119,0.4);max-height:240px;">
-		<img src="<?php echo esc_url( $live_banner ); ?>" alt="Estamos En Vivo - Sportsbet Parlay" style="width:100%;height:240px;object-fit:cover;object-position:center;" />
+	<div class="sbp-live-hero-modern" style="background-image:url('<?php echo esc_url( $stadium_bg ); ?>');">
+		<div class="sbp-live-hero-modern__overlay">
+			<div class="sbp-live-hero-modern__left">
+				<span class="sbp-live-pill-modern"><span class="sbp-live-dot" style="background:#fff;"></span> TRANSMISIÓN EN VIVO · <?php echo esc_html( (string) $live_now_count ); ?> EVENTOS ACTIVOS</span>
+				<h1>Centro Deportivo En Vivo</h1>
+				<p>Marcadores al instante, resultados oficiales por liga y cabina con 2 comentaristas especialistas narrando antes, durante y después de cada partido.</p>
+			</div>
+			<div class="sbp-live-hero-modern__right">
+				<img src="<?php echo esc_url( $logo_url ); ?>" alt="Sportsbet Parlay" class="sbp-live-hero-modern__logo" />
+				<span class="sbp-live-hero-modern__time">🕒 <?php echo esc_html( wp_date( 'd M Y · H:i' ) ); ?> (VET)</span>
+			</div>
+		</div>
 	</div>
 
 	<?php if ( $init_broadcast && ! empty( $rosters ) ) : ?>

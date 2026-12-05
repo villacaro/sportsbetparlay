@@ -40,6 +40,7 @@ $wallet     = ( is_user_logged_in() && class_exists( 'SBP_Wallet' ) ) ? SBP_Wall
 			<a href="<?php echo esc_url( home_url( '/noticias/boxeo/' ) ); ?>">🥊 Combate</a>
 			<a href="<?php echo esc_url( home_url( '/noticias/hipica/' ) ); ?>">🏇 Hípica</a>
 			<a href="<?php echo esc_url( home_url( '/noticias/esports/' ) ); ?>">🎮 eSports</a>
+			<a href="<?php echo esc_url( home_url( '/noticias/tecnologia/' ) ); ?>">💻 Tecnología</a>
 			<a href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">
 				<span class="sbp-live-dot" aria-hidden="true"></span>
 				En Vivo (<?php echo esc_html( (string) $live_count ); ?>)

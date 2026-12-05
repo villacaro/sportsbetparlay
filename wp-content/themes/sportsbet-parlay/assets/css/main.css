@@ -2337,6 +2337,403 @@ img {
   border-radius: 8px;
 }
 
+/* ---------- Social Share Icons (WhatsApp, X, Facebook, Telegram, Copy) ---------- */
+.sbp-overlay-wrap {
+  position: relative;
+}
+
+.sbp-overlay-share {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+}
+
+.sbp-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sbp-share__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sbp-muted);
+  margin-right: 2px;
+}
+
+.sbp-share__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  background: rgba(18, 21, 30, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.sbp-share--compact .sbp-share__btn {
+  width: 27px;
+  height: 27px;
+}
+
+.sbp-share__btn:hover {
+  transform: translateY(-2px);
+}
+
+.sbp-share__btn--wa { background: #25D366; border-color: transparent; }
+.sbp-share__btn--x  { background: #111520; border-color: rgba(255, 255, 255, 0.25); }
+.sbp-share__btn--fb { background: #1877F2; border-color: transparent; }
+.sbp-share__btn--tg { background: #229ED9; border-color: transparent; }
+.sbp-share__btn--copy { background: var(--sbp-magenta); border-color: transparent; }
+.sbp-share__btn--copy.is-copied { background: var(--sbp-green); }
+
+/* ---------- Modern Broadcast-Grade Live Hero Banner (/en-vivo/) ---------- */
+.sbp-live-hero-modern {
+  border-radius: 18px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center 25%;
+  border: 1px solid rgba(200, 29, 119, 0.45);
+  margin-bottom: 22px;
+  box-shadow: 0 18px 36px rgba(18, 21, 30, 0.25);
+}
+
+.sbp-live-hero-modern__overlay {
+  padding: 26px 24px;
+  background: linear-gradient(105deg, rgba(12, 15, 24, 0.94) 0%, rgba(28, 14, 38, 0.86) 55%, rgba(18, 21, 30, 0.75) 100%);
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.sbp-live-hero-modern__left {
+  max-width: 680px;
+}
+
+.sbp-live-pill-modern {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sbp-red);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(229, 57, 53, 0.45);
+}
+
+.sbp-live-hero-modern__left h1 {
+  margin: 12px 0 6px;
+  font-family: var(--sbp-font-display);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.sbp-live-hero-modern__left p {
+  margin: 0;
+  color: #D1D8EA;
+  font-size: 0.95rem;
+}
+
+.sbp-live-hero-modern__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.sbp-live-hero-modern__logo {
+  height: 54px;
+  width: auto;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.sbp-live-hero-modern__time {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #FFD1EA;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+/* ---------- Sección Especial Fútbol Estilo Revista (2 Izq + 1 Grande Der + 3 Miniaturas Abajo) ---------- */
+.sbp-fmag-card {
+  background: var(--sbp-white);
+  border: 1px solid var(--sbp-border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--sbp-shadow);
+}
+
+.sbp-fmag-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 900px) {
+  .sbp-fmag-top {
+    grid-template-columns: 0.92fr 1.48fr;
+    align-items: stretch;
+  }
+}
+
+.sbp-fmag-left {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.sbp-fmag-overlay {
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+}
+
+.sbp-fmag-overlay__title {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  -webkit-line-clamp: 3;
+}
+
+.sbp-fmag-feature {
+  display: flex;
+  flex-direction: column;
+}
+
+.sbp-fmag-feature__media {
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--sbp-dark);
+}
+
+.sbp-fmag-feature__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.sbp-fmag-feature__media:hover img {
+  transform: scale(1.03);
+}
+
+.sbp-fmag-feature__body {
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.sbp-fmag-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sbp-muted);
+}
+
+.sbp-fmag-author__dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sbp-magenta-soft);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.78rem;
+}
+
+.sbp-fmag-feature__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.22;
+  color: var(--sbp-ink);
+}
+
+.sbp-fmag-feature__title a:hover {
+  color: var(--sbp-magenta);
+}
+
+.sbp-fmag-feature__foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.sbp-fmag-bottom {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sbp-border);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 820px) {
+  .sbp-fmag-bottom {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sbp-fmag-mini {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.sbp-fmag-mini__thumb {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--sbp-dark);
+}
+
+.sbp-fmag-mini__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sbp-fmag-mini__content h4 {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--sbp-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sbp-fmag-mini__content h4 a:hover {
+  color: var(--sbp-magenta);
+}
+
+.sbp-fmag-mini__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--sbp-muted);
+}
+
+/* ---------- Sección Editorial de Tecnología (Grilla 2 columnas × 3 filas) ---------- */
+.sbp-tech-card {
+  padding: 22px 24px;
+}
+
+.sbp-tech-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--sbp-border);
+}
+
+.sbp-tech-head h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--sbp-ink);
+}
+
+.sbp-tech-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px 28px;
+}
+
+@media (min-width: 780px) {
+  .sbp-tech-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sbp-tech-item {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .sbp-tech-item {
+    grid-template-columns: 175px 1fr;
+  }
+}
+
+.sbp-tech-item__thumb {
+  display: block;
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--sbp-dark);
+}
+
+.sbp-tech-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.sbp-tech-item__thumb:hover img {
+  transform: scale(1.04);
+}
+
+.sbp-tech-item__body h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.32;
+  color: var(--sbp-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sbp-tech-item__body h3 a:hover {
+  color: var(--sbp-magenta);
+}
+
+.sbp-tech-item__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--sbp-muted);
+}
+
 .sbp-results-list {
   display: flex;
   flex-direction: column;

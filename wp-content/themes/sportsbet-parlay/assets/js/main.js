@@ -706,4 +706,24 @@
       }
     });
   });
+  // 8. Copiar enlace en botones de compartir noticias.
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy-url]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const url = btn.getAttribute('data-copy-url') || window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      btn.classList.add('is-copied');
+      const prevTitle = btn.getAttribute('title') || 'Copiar enlace';
+      btn.setAttribute('title', '¡Enlace copiado!');
+      setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.setAttribute('title', prevTitle);
+      }, 1800);
+    } catch (err) {
+      window.prompt('Copia este enlace:', url);
+    }
+  });
 })();

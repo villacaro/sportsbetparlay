@@ -48,7 +48,7 @@ $sports       = array(
 							<p class="sbp-article-card__excerpt"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 20 ) ); ?></p>
 							<div class="sbp-article-card__meta">
 								<span><?php echo esc_html( get_the_date( 'd M Y' ) ); ?></span>
-								<a href="<?php the_permalink(); ?>" style="color:#C81D77;">Leer nota →</a>
+								<?php sbp_render_share_bar( (int) get_the_ID(), true ); ?>
 							</div>
 						</div>
 					</article>

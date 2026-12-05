@@ -16,11 +16,14 @@ get_header();
 			?>
 			<div class="sbp-article-layout">
 				<article class="sbp-card" style="padding:24px;">
-					<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
-						<a class="sbp-badge sbp-badge--magenta" href="<?php echo esc_url( home_url( '/noticias/' . $sport['slug'] . '/' ) ); ?>">
-							<?php echo esc_html( $sport['icon'] . ' ' . $sport['name'] ); ?>
-						</a>
-						<span class="sbp-muted"><?php echo esc_html( get_the_date( 'd \d\e F, Y · H:i' ) ); ?></span>
+					<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px;">
+						<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+							<a class="sbp-badge sbp-badge--magenta" href="<?php echo esc_url( home_url( '/noticias/' . $sport['slug'] . '/' ) ); ?>">
+								<?php echo esc_html( $sport['icon'] . ' ' . $sport['name'] ); ?>
+							</a>
+							<span class="sbp-muted"><?php echo esc_html( get_the_date( 'd \d\e F, Y · H:i' ) ); ?></span>
+						</div>
+						<?php sbp_render_share_bar( (int) get_the_ID(), false ); ?>
 					</div>
 
 					<h1 style="margin:0 0 16px;font-size:1.95rem;line-height:1.2;"><?php the_title(); ?></h1>
@@ -31,6 +34,11 @@ get_header();
 
 					<div class="sbp-article-content">
 						<?php the_content(); ?>
+					</div>
+
+					<div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--sbp-border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+						<strong style="font-size:0.9rem;">¿Te gustó esta noticia? Compártela ahora:</strong>
+						<?php sbp_render_share_bar( (int) get_the_ID(), false ); ?>
 					</div>
 				</article>
 

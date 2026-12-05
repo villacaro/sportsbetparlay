@@ -1,7 +1,10 @@
 <?php
 /**
- * Template Part: Bloques Pareados de a Dos Cards Iguales (mismo formato 1 grande + 3 abajo)
- * por distintas categorías deportivas + Directorio Global de las 5 Grandes Categorías (16 deportes).
+ * Template Part: Bloques Pareados de a Dos Cards Iguales por Categoría Deportiva.
+ * Garantiza:
+ * - Cada sección muestra ÚNICAMENTE noticias de su propia disciplina.
+ * - Cero noticias repetidas (`post__not_in` global).
+ * - Iconos de compartir en cada tarjeta destacada.
  */
 
 declare(strict_types=1);
@@ -10,8 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	return;
 }
 
+if ( ! isset( $GLOBALS['sbp_shown_post_ids'] ) || ! is_array( $GLOBALS['sbp_shown_post_ids'] ) ) {
+	$GLOBALS['sbp_shown_post_ids'] = array();
+}
+
 $paired_blocks = array(
-	// Par 1: Béisbol | Tenis
+	// Par 1: Béisbol | Tenis & Golf
 	array(
 		array(
 			'title' => '⚾ Béisbol',
@@ -26,7 +33,7 @@ $paired_blocks = array(
 			'link'  => home_url( '/noticias/tenis/' ),
 		),
 	),
-	// Par 2: Fórmula 1 & Motor | Baloncesto & NFL
+	// Par 2: Fórmula 1 y Motor | Baloncesto & NFL
 	array(
 		array(
 			'title' => '🏎️ Fórmula 1 y Motor',
@@ -50,10 +57,10 @@ $paired_blocks = array(
 			'link'  => home_url( '/noticias/boxeo/' ),
 		),
 		array(
-			'title' => '🏇 Hípica, Ciclismo & eSports',
-			'sub'   => 'Clásico del Caribe · Grandes Vueltas · LoL / CS2 / FC',
-			'terms' => array( 'hipica', 'ciclismo', 'esports' ),
-			'link'  => home_url( '/noticias/hipica/' ),
+			'title' => '🏇 Ciclismo, Hípica & eSports',
+			'sub'   => 'Grandes Vueltas · Clásico del Caribe · eSports',
+			'terms' => array( 'ciclismo', 'hipica', 'esports' ),
+			'link'  => home_url( '/noticias/ciclismo/' ),
 		),
 	),
 );
@@ -64,11 +71,13 @@ foreach ( $paired_blocks as $pair ) :
 		<div class="sbp-paired-showcases">
 			<?php foreach ( $pair as $block ) : ?>
 				<?php
+				// Primero priorizamos noticias con foto real de esta disciplina y no repetidas.
 				$q = new WP_Query(
 					array(
 						'post_type'      => 'post',
 						'post_status'    => 'publish',
 						'posts_per_page' => 4,
+						'post__not_in'   => $GLOBALS['sbp_shown_post_ids'],
 						'tax_query'      => array(
 							array(
 								'taxonomy' => 'deporte',
@@ -76,12 +85,50 @@ foreach ( $paired_blocks as $pair ) :
 								'terms'    => $block['terms'],
 							),
 						),
+						'meta_query'     => array(
+							array(
+								'key'     => '_sbp_external_image',
+								'value'   => '',
+								'compare' => '!=',
+							),
+						),
+						'orderby'        => 'date',
+						'order'          => 'DESC',
 					)
 				);
+
 				$items = $q->posts;
+				// Completar hasta 4 con el resto de artículos exclusivos de esa misma disciplina (sin repetir IDs).
+				if ( count( $items ) < 4 ) {
+					$exclude = array_merge( $GLOBALS['sbp_shown_post_ids'], wp_list_pluck( $items, 'ID' ) );
+					$q_fill  = new WP_Query(
+						array(
+							'post_type'      => 'post',
+							'post_status'    => 'publish',
+							'posts_per_page' => 4 - count( $items ),
+							'post__not_in'   => $exclude,
+							'tax_query'      => array(
+								array(
+									'taxonomy' => 'deporte',
+									'field'    => 'slug',
+									'terms'    => $block['terms'],
+								),
+							),
+							'orderby'        => 'date',
+							'order'          => 'DESC',
+						)
+					);
+					$items = array_merge( $items, $q_fill->posts );
+				}
+
 				if ( empty( $items ) ) {
 					continue;
 				}
+
+				foreach ( $items as $it ) {
+					$GLOBALS['sbp_shown_post_ids'][] = (int) $it->ID;
+				}
+
 				$lead       = $items[0];
 				$lead_sport = sbp_get_post_sport( (int) $lead->ID );
 				$lead_img   = sbp_get_editorial_image_url( (int) $lead->ID, $lead_sport['slug'] );
@@ -95,17 +142,22 @@ foreach ( $paired_blocks as $pair ) :
 						<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( $block['link'] ); ?>">Ver más →</a>
 					</div>
 
-					<a class="sbp-overlay-card sbp-overlay-card--pair-big" href="<?php echo esc_url( get_permalink( $lead->ID ) ); ?>">
-						<img src="<?php echo esc_url( $lead_img ); ?>" alt="<?php echo esc_attr( get_the_title( $lead->ID ) ); ?>" loading="lazy" />
-						<div class="sbp-overlay-card__scrim">
-							<h3 class="sbp-overlay-card__title sbp-overlay-card__title--pair-big">
-								<?php echo esc_html( get_the_title( $lead->ID ) ); ?>
-							</h3>
-							<span class="sbp-overlay-card__kicker">
-								<?php echo esc_html( $lead_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $lead->ID ) ); ?>
-							</span>
+					<div class="sbp-overlay-wrap">
+						<a class="sbp-overlay-card sbp-overlay-card--pair-big" href="<?php echo esc_url( get_permalink( $lead->ID ) ); ?>">
+							<img src="<?php echo esc_url( $lead_img ); ?>" alt="<?php echo esc_attr( get_the_title( $lead->ID ) ); ?>" loading="lazy" />
+							<div class="sbp-overlay-card__scrim">
+								<h3 class="sbp-overlay-card__title sbp-overlay-card__title--pair-big">
+									<?php echo esc_html( get_the_title( $lead->ID ) ); ?>
+								</h3>
+								<span class="sbp-overlay-card__kicker">
+									<?php echo esc_html( $lead_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $lead->ID ) ); ?>
+								</span>
+							</div>
+						</a>
+						<div class="sbp-overlay-share">
+							<?php sbp_render_share_bar( (int) $lead->ID, true ); ?>
 						</div>
-					</a>
+					</div>
 
 					<div class="sbp-paired-subgrid">
 						<?php foreach ( array_slice( $items, 1, 3 ) as $sub ) : ?>
@@ -113,17 +165,19 @@ foreach ( $paired_blocks as $pair ) :
 							$sub_sport = sbp_get_post_sport( (int) $sub->ID );
 							$sub_img   = sbp_get_editorial_image_url( (int) $sub->ID, $sub_sport['slug'] );
 							?>
-							<a class="sbp-overlay-card sbp-overlay-card--pair-sub" href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>">
-								<img src="<?php echo esc_url( $sub_img ); ?>" alt="<?php echo esc_attr( get_the_title( $sub->ID ) ); ?>" loading="lazy" />
-								<div class="sbp-overlay-card__scrim" style="padding:10px 11px;">
-									<h4 class="sbp-overlay-card__title sbp-overlay-card__title--mini">
-										<?php echo esc_html( get_the_title( $sub->ID ) ); ?>
-									</h4>
-									<span class="sbp-overlay-card__kicker" style="font-size:0.68rem;">
-										<?php echo esc_html( $sub_sport['name'] ); ?>
-									</span>
-								</div>
-							</a>
+							<div class="sbp-overlay-wrap">
+								<a class="sbp-overlay-card sbp-overlay-card--pair-sub" href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>">
+									<img src="<?php echo esc_url( $sub_img ); ?>" alt="<?php echo esc_attr( get_the_title( $sub->ID ) ); ?>" loading="lazy" />
+									<div class="sbp-overlay-card__scrim" style="padding:10px 11px;">
+										<h4 class="sbp-overlay-card__title sbp-overlay-card__title--mini">
+											<?php echo esc_html( get_the_title( $sub->ID ) ); ?>
+										</h4>
+										<span class="sbp-overlay-card__kicker" style="font-size:0.68rem;">
+											<?php echo esc_html( $sub_sport['name'] ); ?>
+										</span>
+									</div>
+								</a>
+							</div>
 						<?php endforeach; ?>
 					</div>
 				</div>
@@ -133,7 +187,6 @@ foreach ( $paired_blocks as $pair ) :
 	<?php
 endforeach;
 
-// Directorio Global de las 5 Categorías y 16 Disciplinas Deportivas.
 if ( class_exists( 'SBP_Sports_CPT' ) ) :
 	$catalog = SBP_Sports_CPT::get_sports_catalog();
 	?>
