@@ -28,6 +28,7 @@ final class SBP_Social_Autoposter {
 		add_action( 'admin_post_sbp_test_social_post', array( __CLASS__, 'handle_test_post' ) );
 		add_action( 'admin_post_sbp_agent_publish_single', array( __CLASS__, 'handle_agent_publish_single' ) );
 		add_action( 'admin_post_sbp_ar_publish_draw', array( __CLASS__, 'handle_ar_publish_draw' ) );
+		add_action( 'admin_post_sbp_parley_publish_now', array( __CLASS__, 'handle_parley_publish_now' ) );
 		add_action( 'admin_post_sbp_toggle_autopublish', array( __CLASS__, 'handle_toggle_autopublish' ) );
 		add_action( 'admin_post_sbp_x_oauth_start', array( __CLASS__, 'handle_x_oauth_start' ) );
 		add_action( 'admin_post_sbp_x_oauth_callback', array( __CLASS__, 'handle_x_oauth_callback' ) );
@@ -36,6 +37,8 @@ final class SBP_Social_Autoposter {
 		add_filter( 'rank_math/opengraph/facebook/image', array( __CLASS__, 'filter_social_image' ), 20 );
 		add_filter( 'rank_math/opengraph/twitter/image', array( __CLASS__, 'filter_social_image' ), 20 );
 		add_filter( 'rank_math/opengraph/twitter/card', array( __CLASS__, 'filter_twitter_card_type' ), 20 );
+		add_filter( 'rank_math/opengraph/facebook/og_title', array( __CLASS__, 'filter_parley_social_title' ), 20 );
+		add_filter( 'rank_math/opengraph/twitter/title', array( __CLASS__, 'filter_parley_social_title' ), 20 );
 		add_filter( 'rank_math/opengraph/facebook/og_image_width', array( __CLASS__, 'filter_social_image_width' ), 20 );
 		add_filter( 'rank_math/opengraph/facebook/og_image_height', array( __CLASS__, 'filter_social_image_height' ), 20 );
 		add_filter( 'rank_math/opengraph/facebook/og_image_type', array( __CLASS__, 'filter_social_image_type' ), 20 );
@@ -59,7 +62,23 @@ final class SBP_Social_Autoposter {
 		return $schedules;
 	}
 
+	private static function get_requested_parley_card_meta(): ?array {
+		if ( ! is_page( 'pronosticos-parley' ) || empty( $_GET['pick'] ) ) {
+			return null;
+		}
+		$key = sanitize_key( wp_unslash( (string) $_GET['pick'] ) );
+		$map = get_option( 'sbp_parley_card_meta', array() );
+		if ( is_array( $map ) && isset( $map[ $key ] ) && is_array( $map[ $key ] ) ) {
+			return $map[ $key ];
+		}
+		return null;
+	}
+
 	public static function filter_social_image( $image ) {
+		$parley_meta = self::get_requested_parley_card_meta();
+		if ( is_array( $parley_meta ) && ! empty( $parley_meta['image'] ) ) {
+			return esc_url_raw( (string) $parley_meta['image'] );
+		}
 		if ( is_singular( 'post' ) ) {
 			$post_id = (int) get_the_ID();
 			$local   = trim( (string) get_post_meta( $post_id, '_sbp_social_card_image', true ) );
@@ -74,14 +93,25 @@ final class SBP_Social_Autoposter {
 		return $image;
 	}
 
+	public static function filter_parley_social_title( $title ) {
+		$parley_meta = self::get_requested_parley_card_meta();
+		if ( is_array( $parley_meta ) && ! empty( $parley_meta['title'] ) ) {
+			return (string) $parley_meta['title'];
+		}
+		return $title;
+	}
+
 	public static function filter_twitter_card_type( $card ) {
-		if ( is_singular( 'post' ) ) {
+		if ( is_singular( 'post' ) || is_page( 'pronosticos-parley' ) ) {
 			return 'summary_large_image';
 		}
 		return $card;
 	}
 
 	public static function filter_social_image_width( $width ) {
+		if ( null !== self::get_requested_parley_card_meta() ) {
+			return '1200';
+		}
 		if ( is_singular( 'post' ) && '' !== (string) get_post_meta( (int) get_the_ID(), '_sbp_social_card_image', true ) ) {
 			return '1200';
 		}
@@ -89,6 +119,9 @@ final class SBP_Social_Autoposter {
 	}
 
 	public static function filter_social_image_height( $height ) {
+		if ( null !== self::get_requested_parley_card_meta() ) {
+			return '630';
+		}
 		if ( is_singular( 'post' ) && '' !== (string) get_post_meta( (int) get_the_ID(), '_sbp_social_card_image', true ) ) {
 			return '630';
 		}
@@ -96,6 +129,9 @@ final class SBP_Social_Autoposter {
 	}
 
 	public static function filter_social_image_type( $type ) {
+		if ( null !== self::get_requested_parley_card_meta() ) {
+			return 'image/jpeg';
+		}
 		if ( is_singular( 'post' ) && '' !== (string) get_post_meta( (int) get_the_ID(), '_sbp_social_card_image', true ) ) {
 			return 'image/jpeg';
 		}
@@ -272,6 +308,12 @@ final class SBP_Social_Autoposter {
 			'ar_oauth2_refresh'     => '',
 			'ar_oauth2_expires_at'  => 0,
 			'ar_connected_username' => '',
+
+			// Pronósticos para Parley y Promociones (6 al día con diseño e imagen rotativa única)
+			'parley_enabled'          => true,
+			'parley_daily_limit'      => 6,
+			'parley_min_interval_min' => 180,
+			'parley_last_post_ts'     => 0,
 
 			'allowed_sports'       => array(
 				'futbol',
@@ -536,7 +578,418 @@ final class SBP_Social_Autoposter {
 			$out['arrejuntao'] = self::run_arrejuntao_cycle( $cfg );
 		}
 
+		// Pronósticos para Parley y Promociones (6 al día, imagen siempre distinta)
+		if ( ! empty( $cfg['parley_enabled'] ) && ! empty( $cfg['x_enabled'] ) ) {
+			$can_parley = (
+				self::count_today_posts( 'x_parley' ) < max( 1, (int) $cfg['parley_daily_limit'] ) &&
+				( time() - (int) $cfg['parley_last_post_ts'] ) >= ( max( 15, (int) $cfg['parley_min_interval_min'] ) * 60 )
+			);
+			if ( $can_parley ) {
+				$out['parley'] = self::publish_next_parley_promo( $cfg );
+			}
+		}
+
 		return $out;
+	}
+
+	/**
+	 * Publica 1 Pronóstico/Promoción para Parley en X (@SportsbetOficia) generando siempre
+	 * una tarjeta visual 1200x630 NUEVA (foto de fondo distinta + paleta rotativa + URL única ?pick=...).
+	 *
+	 * @param array<string, mixed> $cfg
+	 * @return array<string, mixed>
+	 */
+	public static function publish_next_parley_promo( array $cfg ): array {
+		$token = self::get_valid_oauth2_token( $cfg, 'x' );
+		if ( '' === $token ) {
+			$err = 'Conecta @SportsbetOficia por OAuth 2.0 para publicar pronósticos.';
+			self::append_log( 'x_parley', 0, 'Pronóstico Parley', 'error', '', $err );
+			return array( 'ok' => false, 'error' => $err );
+		}
+
+		$today_key = wp_date( 'Ymd' );
+		$slot_num  = ( self::count_today_posts( 'x_parley' ) % 6 ) + 1;
+		$cards     = self::get_daily_parley_cards( $today_key );
+		$card      = $cards[ ( $slot_num - 1 ) % count( $cards ) ];
+
+		$pick_key = strtolower( $today_key . 's' . $slot_num . substr( bin2hex( random_bytes( 2 ) ), 0, 3 ) );
+		$img_url  = self::generate_unique_parley_card_image( $card, $slot_num, $pick_key );
+
+		$pick_url = add_query_arg( array( 'pick' => $pick_key ), home_url( '/pronosticos-parley/' ) );
+
+		// Guardar metadatos de OpenGraph/Twitter para esta URL única (?pick=...) para que X nunca repita imagen cacheada.
+		$meta_map = get_option( 'sbp_parley_card_meta', array() );
+		if ( ! is_array( $meta_map ) ) {
+			$meta_map = array();
+		}
+		$meta_map[ $pick_key ] = array(
+			'image' => $img_url,
+			'title' => $card['kicker'] . ': ' . $card['match'] . ' — Sportsbet Parlay',
+			'desc'  => $card['pick'] . ' (Cuota ' . $card['odds'] . ' · Confianza ' . $card['confidence'] . '%)',
+		);
+		update_option( 'sbp_parley_card_meta', array_slice( $meta_map, -40, null, true ), false );
+
+		// Purgar caché de la página /pronosticos-parley/ antes de tuitear.
+		$parley_page = get_page_by_path( 'pronosticos-parley' );
+		if ( $parley_page instanceof WP_Post ) {
+			do_action( 'litespeed_purge_post', (int) $parley_page->ID );
+		}
+
+		$text = implode(
+			"\n",
+			array(
+				$card['kicker'] . ' — ' . $card['league'],
+				$card['match'],
+				'Pick: ' . $card['pick'] . ' (Cuota ' . $card['odds'] . ' · Confianza ' . $card['confidence'] . '%)',
+				'',
+				'Arma y calcula tu Parley en vivo aquí:',
+				$card['hashtags'] . ' #Parley #Pronósticos #SportsbetParlay',
+				$pick_url,
+			)
+		);
+
+		$resp = wp_remote_post(
+			'https://api.x.com/2/tweets',
+			array(
+				'timeout' => 15,
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $token,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode( array( 'text' => $text ) ),
+			)
+		);
+
+		if ( is_wp_error( $resp ) ) {
+			$msg = $resp->get_error_message();
+			self::append_log( 'x_parley', 0, $card['match'], 'error', '', $msg );
+			return array( 'ok' => false, 'error' => $msg );
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $resp );
+		$body = (string) wp_remote_retrieve_body( $resp );
+		$json = json_decode( $body, true );
+
+		if ( ( 200 === $code || 201 === $code ) && ! empty( $json['data']['id'] ) ) {
+			$tweet_id  = (string) $json['data']['id'];
+			$tweet_url = 'https://x.com/i/web/status/' . $tweet_id;
+
+			$cfg['parley_last_post_ts'] = time();
+			update_option( self::OPTION_KEY, $cfg, false );
+
+			self::append_log( 'x_parley', 0, $card['kicker'] . ': ' . $card['match'], 'published', $tweet_url, 'Tarjeta única #' . $slot_num . '/6 · Cuota ' . $card['odds'] );
+			return array(
+				'ok'        => true,
+				'tweet_id'  => $tweet_id,
+				'tweet_url' => $tweet_url,
+				'image_url' => $img_url,
+				'pick_url'  => $pick_url,
+			);
+		}
+
+		$detail = (string) ( $json['detail'] ?? $json['title'] ?? $body );
+		self::append_log( 'x_parley', 0, $card['match'], 'error', '', "HTTP {$code}: " . substr( $detail, 0, 220 ) );
+		return array( 'ok' => false, 'status' => $code, 'error' => $detail );
+	}
+
+	/**
+	 * Devuelve 6 tarjetas distintas de Pronósticos y Promociones que rotan cada día
+	 * y combinan partidos en vivo del portal con picks multi-deporte.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private static function get_daily_parley_cards( string $date_seed ): array {
+		$day_offset = (int) $date_seed % 6;
+
+		$pool = array(
+			array(
+				'kicker'     => 'PICK ESTELAR DEL DÍA',
+				'league'     => 'Fútbol Europeo · LaLiga / Champions',
+				'match'      => 'Real Madrid vs FC Barcelona',
+				'pick'       => 'Ambos Equipos Anotan (Sí) + Más de 2.5 Goles',
+				'odds'       => '1.82',
+				'confidence' => '88',
+				'sport_slug' => 'futbol',
+				'hashtags'   => '#Fútbol #LaLiga #ChampionsLeague',
+			),
+			array(
+				'kicker'     => 'PARLEY COMBINADO DE AMÉRICA',
+				'league'     => 'Liga MX · Fútbol Mexicano',
+				'match'      => 'Club América vs Tigres UANL',
+				'pick'       => 'América Gana o Empate (1X) + Over 1.5 Goles',
+				'odds'       => '1.68',
+				'confidence' => '84',
+				'sport_slug' => 'futbol-mexicano',
+				'hashtags'   => '#LigaMX #FútbolMexicano',
+			),
+			array(
+				'kicker'     => 'PRONÓSTICO DE BÉISBOL PRO',
+				'league'     => 'MLB / LVBP Béisbol',
+				'match'      => 'LA Dodgers vs Atlanta Braves',
+				'pick'       => 'Alta de 8.5 Carreras (Over 8.5)',
+				'odds'       => '1.91',
+				'confidence' => '82',
+				'sport_slug' => 'beisbol',
+				'hashtags'   => '#Béisbol #MLB #LVBP',
+			),
+			array(
+				'kicker'     => 'ANÁLISIS NBA EN VIVO',
+				'league'     => 'NBA Baloncesto',
+				'match'      => 'Boston Celtics vs LA Lakers',
+				'pick'       => 'Boston Celtics Hándicap -3.5 Puntos',
+				'odds'       => '1.87',
+				'confidence' => '81',
+				'sport_slug' => 'baloncesto',
+				'hashtags'   => '#NBA #Baloncesto',
+			),
+			array(
+				'kicker'     => 'FÚTBOL SUDAMERICANO VIP',
+				'league'     => 'Liga Profesional Argentina & Libertadores',
+				'match'      => 'River Plate vs Racing Club',
+				'pick'       => 'Más de 1.5 Goles + River Sin Empate',
+				'odds'       => '1.74',
+				'confidence' => '85',
+				'sport_slug' => 'futbol-argentino',
+				'hashtags'   => '#FútbolArgentino #Libertadores',
+			),
+			array(
+				'kicker'     => 'COMBO PARLEY + MOTOR & COMBATE',
+				'league'     => 'Fórmula 1 · Tenis ATP · UFC',
+				'match'      => 'Especial Fin de Semana — Cuota Combinada',
+				'pick'       => 'Verstappen Top 3 + Alcaraz Gana + Over 1.5 Goles',
+				'odds'       => '2.65',
+				'confidence' => '80',
+				'sport_slug' => 'formula-1',
+				'hashtags'   => '#F1 #Tenis #UFC',
+			),
+		);
+
+		// Enriquecer con partidos reales en vivo del portal si existen.
+		if ( class_exists( 'SBP_Live_Feed' ) ) {
+			$live = SBP_Live_Feed::get_matches();
+			if ( is_array( $live ) && count( $live ) >= 2 ) {
+				foreach ( array_slice( $live, 0, 2 ) as $idx => $m ) {
+					$home = trim( (string) ( $m['home'] ?? '' ) );
+					$away = trim( (string) ( $m['away'] ?? '' ) );
+					if ( '' !== $home && '' !== $away && isset( $pool[ $idx ] ) ) {
+						$pool[ $idx ]['match']  = $home . ' vs ' . $away;
+						$pool[ $idx ]['league'] = (string) ( $m['league'] ?? $pool[ $idx ]['league'] );
+					}
+				}
+			}
+		}
+
+		// Rotar el orden según el día del mes para variar cada jornada.
+		$rotated = array();
+		$total   = count( $pool );
+		for ( $i = 0; $i < $total; $i++ ) {
+			$rotated[] = $pool[ ( $i + $day_offset ) % $total ];
+		}
+		return $rotated;
+	}
+
+	/**
+	 * Genera una tarjeta visual broadcast 1200x630 JPEG siempre diferente (foto de fondo nunca repetida
+	 * consecutivamente + 6 paletas de colores distintas + logo Sportsbet Parlay + cuota y barra de confianza).
+	 *
+	 * @param array<string, string> $card
+	 */
+	public static function generate_unique_parley_card_image( array $card, int $slot_num, string $pick_key ): string {
+		$uploads  = wp_upload_dir();
+		$dir      = trailingslashit( $uploads['basedir'] ) . 'sbp-social';
+		$base_url = trailingslashit( $uploads['baseurl'] ) . 'sbp-social';
+		if ( ! is_dir( $dir ) ) {
+			wp_mkdir_p( $dir );
+		}
+
+		$file     = $dir . '/parley-' . $pick_key . '.jpg';
+		$file_url = $base_url . '/parley-' . $pick_key . '.jpg';
+
+		// Construir banco amplio de fondos (fotos editoriales locales + últimas fotos HD de noticias del deporte).
+		$theme_dir = get_template_directory() . '/assets/images/';
+		$bg_pool   = array(
+			$theme_dir . 'hero-futbol.jpg',
+			$theme_dir . 'hero-vinotinto.jpg',
+			$theme_dir . 'hero-beisbol.jpg',
+			$theme_dir . 'hero-baloncesto.jpg',
+			$theme_dir . 'hero-f1.jpg',
+			$theme_dir . 'hero-tenis.jpg',
+			$theme_dir . 'hero-combate.jpg',
+			$theme_dir . 'hero-hipica.jpg',
+		);
+
+		// Añadir hasta 10 fotos reales recientes del portal (para que la variedad sea prácticamente infinita).
+		$recent_posts = get_posts(
+			array(
+				'post_type'      => 'post',
+				'post_status'    => 'publish',
+				'posts_per_page' => 12,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+				'meta_query'     => array(
+					array(
+						'key'     => '_sbp_external_image',
+						'value'   => '',
+						'compare' => '!=',
+					),
+				),
+			)
+		);
+		foreach ( $recent_posts as $rp ) {
+			$u = trim( (string) get_post_meta( (int) $rp->ID, '_sbp_external_image', true ) );
+			if ( '' !== $u && preg_match( '#^https?://#i', $u ) ) {
+				$bg_pool[] = $u;
+			}
+		}
+
+		// Elegir un fondo que NO esté en los últimos 10 usados.
+		$used = get_option( 'sbp_parley_used_bgs', array() );
+		if ( ! is_array( $used ) ) {
+			$used = array();
+		}
+		$fresh_candidates = array_values( array_diff( $bg_pool, $used ) );
+		if ( empty( $fresh_candidates ) ) {
+			$used             = array();
+			$fresh_candidates = $bg_pool;
+		}
+		$chosen_bg = $fresh_candidates[ array_rand( $fresh_candidates ) ];
+		$used[]    = $chosen_bg;
+		update_option( 'sbp_parley_used_bgs', array_slice( $used, -10 ), false );
+
+		$w  = 1200;
+		$h  = 630;
+		$im = imagecreatetruecolor( $w, $h );
+
+		// 6 paletas visuales broadcast distintas para los 6 envíos diarios.
+		$palettes = array(
+			array( 'accent' => array( 16, 185, 129 ), 'bg1' => array( 10, 22, 36 ), 'bg2' => array( 12, 48, 42 ) ),   // Esmeralda
+			array( 'accent' => array( 245, 158, 11 ), 'bg1' => array( 24, 16, 12 ), 'bg2' => array( 52, 32, 14 ) ),   // Dorado Champions
+			array( 'accent' => array( 225, 29, 72 ),  'bg1' => array( 28, 12, 24 ), 'bg2' => array( 62, 16, 36 ) ),   // Carmesí En Vivo
+			array( 'accent' => array( 6, 182, 212 ),  'bg1' => array( 10, 20, 42 ), 'bg2' => array( 14, 46, 68 ) ),   // Cian Pro
+			array( 'accent' => array( 200, 29, 119 ), 'bg1' => array( 26, 12, 42 ), 'bg2' => array( 58, 18, 56 ) ),   // Magenta Sportsbet
+			array( 'accent' => array( 249, 115, 22 ), 'bg1' => array( 24, 16, 20 ), 'bg2' => array( 58, 28, 14 ) ),   // Naranja Nocturno
+		);
+		$pal = $palettes[ ( max( 1, $slot_num ) - 1 ) % count( $palettes ) ];
+
+		// Pintar degradado base.
+		for ( $y = 0; $y < $h; $y++ ) {
+			$r = (int) round( $pal['bg1'][0] + ( ( $pal['bg2'][0] - $pal['bg1'][0] ) * $y / $h ) );
+			$g = (int) round( $pal['bg1'][1] + ( ( $pal['bg2'][1] - $pal['bg1'][1] ) * $y / $h ) );
+			$b = (int) round( $pal['bg1'][2] + ( ( $pal['bg2'][2] - $pal['bg1'][2] ) * $y / $h ) );
+			imageline( $im, 0, $y, $w, $y, imagecolorallocate( $im, $r, $g, $b ) );
+		}
+
+		// Cargar y componer la foto deportiva única a la derecha/fondo con scrim oscuro elegante.
+		$bg_bytes = '';
+		if ( 0 === strpos( $chosen_bg, 'http' ) ) {
+			$resp = wp_remote_get(
+				$chosen_bg,
+				array(
+					'timeout' => 10,
+					'headers' => array( 'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36' ),
+				)
+			);
+			if ( ! is_wp_error( $resp ) && 200 === (int) wp_remote_retrieve_response_code( $resp ) ) {
+				$bg_bytes = (string) wp_remote_retrieve_body( $resp );
+			}
+		} elseif ( file_exists( $chosen_bg ) ) {
+			$bg_bytes = (string) @file_get_contents( $chosen_bg );
+		}
+
+		if ( '' !== $bg_bytes && strlen( $bg_bytes ) > 2000 ) {
+			$bg_im = @imagecreatefromstring( $bg_bytes );
+			if ( false !== $bg_im ) {
+				$sw        = imagesx( $bg_im );
+				$sh        = imagesy( $bg_im );
+				$src_ratio = $sw / max( 1, $sh );
+				$dst_ratio = $w / $h;
+				if ( $src_ratio > $dst_ratio ) {
+					$ch = $sh;
+					$cw = (int) round( $sh * $dst_ratio );
+					$cx = (int) round( ( $sw - $cw ) / 2 );
+					$cy = 0;
+				} else {
+					$cw = $sw;
+					$ch = (int) round( $sw / $dst_ratio );
+					$cx = 0;
+					$cy = (int) round( ( $sh - $ch ) / 3 );
+				}
+				imagecopyresampled( $im, $bg_im, 0, 0, $cx, $cy, $w, $h, max( 1, $cw ), max( 1, $ch ) );
+				imagedestroy( $bg_im );
+
+				// Scrim degradado izquierdo-derecho para lectura perfecta del pronóstico sobre la foto real.
+				imagealphablending( $im, true );
+				for ( $x = 0; $x < $w; $x++ ) {
+					$alpha = $x < 720 ? 18 : (int) round( 18 + ( ( $x - 720 ) / 480 ) * 62 );
+					$scrim = imagecolorallocatealpha( $im, $pal['bg1'][0], $pal['bg1'][1], $pal['bg1'][2], min( 95, $alpha ) );
+					imageline( $im, $x, 0, $x, $h, $scrim );
+				}
+			}
+		}
+
+		$accent     = imagecolorallocate( $im, $pal['accent'][0], $pal['accent'][1], $pal['accent'][2] );
+		$white      = imagecolorallocate( $im, 255, 255, 255 );
+		$muted      = imagecolorallocate( $im, 203, 213, 225 );
+		$dark_panel = imagecolorallocatealpha( $im, 15, 23, 42, 22 );
+
+		// Barra superior de acento y marco limpio.
+		imagefilledrectangle( $im, 0, 0, $w, 10, $accent );
+		imagefilledrectangle( $im, 0, $h - 10, $w, $h, $accent );
+
+		// Logo oficial de Sportsbet Parlay arriba a la derecha.
+		$logo_file = $theme_dir . 'logo-sportsbet-official.jpg';
+		if ( file_exists( $logo_file ) ) {
+			$lim = @imagecreatefromjpeg( $logo_file );
+			if ( false !== $lim ) {
+				imagecopyresampled( $im, $lim, $w - 235, 34, 0, 0, 195, 58, imagesx( $lim ), imagesy( $lim ) );
+				imagedestroy( $lim );
+			}
+		}
+
+		$font_bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';
+		$font_reg  = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
+		$has_ttf   = function_exists( 'imagettftext' ) && file_exists( $font_bold );
+		$draw_txt  = static function ( $size, $x, $y, $color, $text, $bold = true ) use ( $im, $has_ttf, $font_bold, $font_reg ) {
+			if ( $has_ttf ) {
+				imagettftext( $im, $size, 0, $x, $y, $color, $bold ? $font_bold : $font_reg, $text );
+			} else {
+				imagestring( $im, 5, $x, max( 0, $y - 16 ), $text, $color );
+			}
+		};
+
+		// Pastilla Kicker superior izquierda.
+		imagefilledrectangle( $im, 56, 44, 520, 92, $accent );
+		$draw_txt( 18, 74, 75, $white, $card['kicker'] );
+
+		// Liga + Fecha.
+		$draw_txt( 18, 56, 134, $muted, strtoupper( $card['league'] ) . '  ·  ' . strtoupper( wp_date( 'd M Y' ) ), false );
+
+		// Partido principal (grande y nítido).
+		$draw_txt( 38, 56, 206, $white, mb_substr( $card['match'], 0, 38 ) );
+
+		// Caja del Pick Recomendado.
+		imagefilledrectangle( $im, 56, 245, 860, 395, $dark_panel );
+		imagerectangle( $im, 56, 245, 860, 395, $accent );
+		$draw_txt( 15, 82, 286, $accent, 'PICK RECOMENDADO PARA PARLEY' );
+		$draw_txt( 24, 82, 345, $white, mb_substr( $card['pick'], 0, 48 ) );
+
+		// Insignias de Cuota y Confianza.
+		imagefilledrectangle( $im, 56, 425, 340, 520, $accent );
+		$draw_txt( 14, 80, 456, $white, 'CUOTA ESTIMADA' );
+		$draw_txt( 34, 80, 502, $white, $card['odds'] );
+
+		imagefilledrectangle( $im, 365, 425, 690, 520, $dark_panel );
+		imagerectangle( $im, 365, 425, 690, 520, $accent );
+		$draw_txt( 14, 390, 456, $muted, 'NIVEL DE CONFIANZA' );
+		$draw_txt( 34, 390, 502, $accent, $card['confidence'] . '%' );
+
+		// Pie con CTA.
+		$draw_txt( 17, 56, 578, $white, 'Simula tu Parley gratis en:  sportsbetparlay.com/pronosticos-parley', false );
+
+		@imagejpeg( $im, $file, 90 );
+		imagedestroy( $im );
+
+		return $file_url;
 	}
 
 	/**
@@ -1549,6 +2002,11 @@ final class SBP_Social_Autoposter {
 			'ar_oauth2_expires_at'  => (int) $cur['ar_oauth2_expires_at'],
 			'ar_connected_username' => (string) $cur['ar_connected_username'],
 
+			'parley_enabled'          => ! empty( $_POST['parley_enabled'] ),
+			'parley_daily_limit'      => max( 1, min( 12, absint( $_POST['parley_daily_limit'] ?? 6 ) ) ),
+			'parley_min_interval_min' => max( 15, min( 720, absint( $_POST['parley_min_interval_min'] ?? 180 ) ) ),
+			'parley_last_post_ts'     => (int) $cur['parley_last_post_ts'],
+
 			'allowed_sports'       => $cur['allowed_sports'],
 		);
 
@@ -1676,6 +2134,19 @@ final class SBP_Social_Autoposter {
 		}
 
 		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => 'arrejuntao' ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	public static function handle_parley_publish_now(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Sin permisos.' );
+		}
+		check_admin_referer( 'sbp_parley_publish_now_nonce' );
+
+		$cfg = self::get_settings();
+		self::publish_next_parley_promo( $cfg );
+
+		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => 'parley' ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 
@@ -1887,6 +2358,27 @@ final class SBP_Social_Autoposter {
 					</tr>
 				</table>
 
+				<hr />
+
+				<h2>5. Pronósticos y Promociones de Parley en X (6 al día con Imagen Rotativa Única)</h2>
+				<p>
+					Publicados hoy: <strong><?php echo esc_html( (string) self::count_today_posts( 'x_parley' ) ); ?> / <?php echo esc_html( (string) $cfg['parley_daily_limit'] ); ?></strong>
+					· Cada envío genera una tarjeta gráfica <strong>1200×630 nueva</strong> con foto deportiva distinta y paleta rotativa (nunca repite imagen) que abre directo en <code>/pronosticos-parley/</code>.
+				</p>
+				<table class="form-table">
+					<tr>
+						<th>Activar Pronósticos Automáticos</th>
+						<td><label><input type="checkbox" name="parley_enabled" value="1" <?php checked( ! empty( $cfg['parley_enabled'] ) ); ?> /> Publicar automáticamente 6 pronósticos/promociones al día en @SportsbetOficia</label></td>
+					</tr>
+					<tr>
+						<th>Límite diario / Intervalo</th>
+						<td>
+							Máx. <input type="number" name="parley_daily_limit" value="<?php echo esc_attr( (string) $cfg['parley_daily_limit'] ); ?>" style="width:70px;" /> pronósticos/día ·
+							Cada <input type="number" name="parley_min_interval_min" value="<?php echo esc_attr( (string) $cfg['parley_min_interval_min'] ); ?>" style="width:70px;" /> minutos
+						</td>
+					</tr>
+				</table>
+
 				<?php submit_button( 'Guardar Configuración' ); ?>
 			</form>
 
@@ -2028,6 +2520,11 @@ final class SBP_Social_Autoposter {
 					<input type="hidden" name="network" value="x" />
 					<?php wp_nonce_field( 'sbp_social_test_nonce' ); ?>
 					<button type="submit" class="button button-primary">Publicar 1 Noticia en X Ahora (Prueba)</button>
+				</form>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="sbp_parley_publish_now" />
+					<?php wp_nonce_field( 'sbp_parley_publish_now_nonce' ); ?>
+					<button type="submit" class="button button-primary" style="background:#0F9D58;border-color:#0F9D58;">Publicar 1 Pronóstico en X Ahora (Imagen Única)</button>
 				</form>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="sbp_test_social_post" />
