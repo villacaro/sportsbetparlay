@@ -27,6 +27,7 @@ final class SBP_Social_Autoposter {
 		add_action( 'admin_post_sbp_save_social_settings', array( __CLASS__, 'handle_save_settings' ) );
 		add_action( 'admin_post_sbp_test_social_post', array( __CLASS__, 'handle_test_post' ) );
 		add_action( 'admin_post_sbp_agent_publish_single', array( __CLASS__, 'handle_agent_publish_single' ) );
+		add_action( 'admin_post_sbp_ar_publish_draw', array( __CLASS__, 'handle_ar_publish_draw' ) );
 		add_action( 'admin_post_sbp_toggle_autopublish', array( __CLASS__, 'handle_toggle_autopublish' ) );
 		add_action( 'admin_post_sbp_x_oauth_start', array( __CLASS__, 'handle_x_oauth_start' ) );
 		add_action( 'admin_post_sbp_x_oauth_callback', array( __CLASS__, 'handle_x_oauth_callback' ) );
@@ -265,6 +266,13 @@ final class SBP_Social_Autoposter {
 			'agent_enabled'        => true,
 			'agent_min_score'      => 40,
 
+			// Segunda cuenta X OAuth 2.0: @ElArrejuntao (usa el mismo Client ID/Secret y saldo de console.x.com)
+			'ar_enabled'            => false,
+			'ar_oauth2_access'      => '',
+			'ar_oauth2_refresh'     => '',
+			'ar_oauth2_expires_at'  => 0,
+			'ar_connected_username' => '',
+
 			'allowed_sports'       => array(
 				'futbol',
 				'futbol-mexicano',
@@ -303,18 +311,35 @@ final class SBP_Social_Autoposter {
 			exit;
 		}
 
-		$state    = bin2hex( random_bytes( 16 ) );
-		$verifier = rtrim( strtr( base64_encode( random_bytes( 48 ) ), '+/', '-_' ), '=' );
+		$slot      = sanitize_key( (string) ( $_POST['account_slot'] ?? 'main' ) );
+		if ( 'arrejuntao' !== $slot ) {
+			$slot = 'main';
+		}
+
+		$state     = bin2hex( random_bytes( 16 ) );
+		$verifier  = rtrim( strtr( base64_encode( random_bytes( 48 ) ), '+/', '-_' ), '=' );
 		$challenge = rtrim( strtr( base64_encode( hash( 'sha256', $verifier, true ) ), '+/', '-_' ), '=' );
 
-		set_transient( 'sbp_x_oauth_state_' . get_current_user_id(), array( 'state' => $state, 'verifier' => $verifier ), 600 );
+		set_transient(
+			'sbp_x_oauth_state_' . get_current_user_id(),
+			array(
+				'state'    => $state,
+				'verifier' => $verifier,
+				'slot'     => $slot,
+			),
+			600
+		);
+
+		$scopes = 'arrejuntao' === $slot
+			? 'tweet.read tweet.write media.write users.read offline.access'
+			: 'tweet.read tweet.write users.read offline.access';
 
 		$auth_url = add_query_arg(
 			array(
 				'response_type'         => 'code',
 				'client_id'             => $client_id,
 				'redirect_uri'          => self::get_oauth2_redirect_uri(),
-				'scope'                 => 'tweet.read tweet.write users.read offline.access',
+				'scope'                 => $scopes,
 				'state'                 => $state,
 				'code_challenge'        => $challenge,
 				'code_challenge_method' => 'S256',
@@ -398,11 +423,20 @@ final class SBP_Social_Autoposter {
 			$username = (string) ( $me_json['data']['username'] ?? '' );
 		}
 
-		$cfg['x_oauth2_access']      = $access_token;
-		$cfg['x_oauth2_refresh']     = $refresh_token ?: $cfg['x_oauth2_refresh'];
-		$cfg['x_oauth2_expires_at']  = time() + max( 300, $expires_in - 120 );
-		$cfg['x_connected_username'] = $username;
-		$cfg['x_enabled']            = true;
+		$slot = (string) ( $saved['slot'] ?? 'main' );
+		if ( 'arrejuntao' === $slot ) {
+			$cfg['ar_oauth2_access']      = $access_token;
+			$cfg['ar_oauth2_refresh']     = $refresh_token ?: $cfg['ar_oauth2_refresh'];
+			$cfg['ar_oauth2_expires_at']  = time() + max( 300, $expires_in - 120 );
+			$cfg['ar_connected_username'] = $username;
+			$cfg['ar_enabled']            = true;
+		} else {
+			$cfg['x_oauth2_access']      = $access_token;
+			$cfg['x_oauth2_refresh']     = $refresh_token ?: $cfg['x_oauth2_refresh'];
+			$cfg['x_oauth2_expires_at']  = time() + max( 300, $expires_in - 120 );
+			$cfg['x_connected_username'] = $username;
+			$cfg['x_enabled']            = true;
+		}
 		update_option( self::OPTION_KEY, $cfg, false );
 
 		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_connected' => $username ?: 'ok' ), admin_url( 'admin.php' ) ) );
@@ -411,14 +445,19 @@ final class SBP_Social_Autoposter {
 
 	/**
 	 * Renueva automáticamente el Access Token OAuth 2.0 de X usando el Refresh Token guardado.
+	 * Soporta tanto la cuenta principal ('x' = @SportsbetOficia) como la secundaria ('ar' = @ElArrejuntao).
 	 *
 	 * @param array<string, mixed> $cfg
+	 * @param string               $prefix 'x' o 'ar'.
 	 * @return string Token vigente o '' si falla.
 	 */
-	private static function get_valid_oauth2_token( array &$cfg ): string {
-		$access  = trim( (string) ( $cfg['x_oauth2_access'] ?? '' ) );
-		$refresh = trim( (string) ( $cfg['x_oauth2_refresh'] ?? '' ) );
-		$exp     = (int) ( $cfg['x_oauth2_expires_at'] ?? 0 );
+	private static function get_valid_oauth2_token( array &$cfg, string $prefix = 'x' ): string {
+		$k_acc   = $prefix . '_oauth2_access';
+		$k_ref   = $prefix . '_oauth2_refresh';
+		$k_exp   = $prefix . '_oauth2_expires_at';
+		$access  = trim( (string) ( $cfg[ $k_acc ] ?? '' ) );
+		$refresh = trim( (string) ( $cfg[ $k_ref ] ?? '' ) );
+		$exp     = (int) ( $cfg[ $k_exp ] ?? 0 );
 
 		if ( '' !== $access && time() < $exp ) {
 			return $access;
@@ -454,11 +493,11 @@ final class SBP_Social_Autoposter {
 
 		$json = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
 		if ( ! empty( $json['access_token'] ) ) {
-			$cfg['x_oauth2_access']     = (string) $json['access_token'];
-			$cfg['x_oauth2_refresh']    = (string) ( $json['refresh_token'] ?? $refresh );
-			$cfg['x_oauth2_expires_at'] = time() + max( 300, (int) ( $json['expires_in'] ?? 7200 ) - 120 );
+			$cfg[ $k_acc ] = (string) $json['access_token'];
+			$cfg[ $k_ref ] = (string) ( $json['refresh_token'] ?? $refresh );
+			$cfg[ $k_exp ] = time() + max( 300, (int) ( $json['expires_in'] ?? 7200 ) - 120 );
 			update_option( self::OPTION_KEY, $cfg, false );
-			return $cfg['x_oauth2_access'];
+			return $cfg[ $k_acc ];
 		}
 
 		return $access;
@@ -493,7 +532,316 @@ final class SBP_Social_Autoposter {
 			}
 		}
 
+		if ( ! empty( $cfg['ar_enabled'] ) && '' !== trim( (string) ( $cfg['ar_oauth2_access'] ?? '' ) ) ) {
+			$out['arrejuntao'] = self::run_arrejuntao_cycle( $cfg );
+		}
+
 		return $out;
+	}
+
+	/**
+	 * Publica automáticamente en @ElArrejuntao los sorteos oficiales de hoy que aún no se hayan tuiteado.
+	 *
+	 * @param array<string, mixed> $cfg
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function run_arrejuntao_cycle( array $cfg ): array {
+		if ( ! class_exists( 'SBP_Lottery_CPT' ) ) {
+			return array();
+		}
+
+		$data      = SBP_Lottery_CPT::get_official_arrejuntao_results();
+		$published = get_option( 'sbp_ar_published_draws', array() );
+		if ( ! is_array( $published ) ) {
+			$published = array();
+		}
+
+		$results = array();
+		foreach ( (array) ( $data['slots'] ?? array() ) as $slot ) {
+			if ( empty( $slot['published'] ) || '' === trim( (string) ( $slot['draw_number'] ?? '' ) ) ) {
+				continue;
+			}
+			$key = (string) $slot['draw_date'] . '_' . (string) $slot['draw_number'];
+			if ( isset( $published[ $key ] ) ) {
+				continue;
+			}
+			$results[] = self::publish_arrejuntao_draw( $slot, $cfg );
+		}
+
+		return $results;
+	}
+
+	/**
+	 * Genera tarjeta gráfica oficial 1200x630 de El Arrejuntao con logo y animalito, la sube a X API v2
+	 * y publica los resultados del sorteo en @ElArrejuntao usando el saldo de console.x.com.
+	 *
+	 * @param array<string, mixed> $slot
+	 * @param array<string, mixed> $cfg
+	 * @return array<string, mixed>
+	 */
+	public static function publish_arrejuntao_draw( array $slot, array $cfg ): array {
+		$token = self::get_valid_oauth2_token( $cfg, 'ar' );
+		if ( '' === $token ) {
+			$err = 'Primero autoriza @ElArrejuntao con X (OAuth 2.0) en el botón de abajo.';
+			self::append_log( 'x_arrejuntao', 0, 'Sorteo El Arrejuntao #' . ( $slot['draw_number'] ?? '' ), 'error', '', $err );
+			return array( 'ok' => false, 'error' => $err );
+		}
+
+		$num   = (string) ( $slot['draw_number'] ?? '' );
+		$time  = (string) ( $slot['draw_time'] ?? '' );
+		$date  = (string) ( $slot['draw_date'] ?? '' );
+		$ta    = (string) ( $slot['triple_a'] ?? '---' );
+		$tb    = (string) ( $slot['triple_b'] ?? '---' );
+		$ts_n  = (string) ( $slot['triple_signo']['number'] ?? '---' );
+		$ts_c  = (string) ( $slot['triple_signo']['code'] ?? '' );
+		$peg   = (string) ( $slot['el_pegadito'] ?? '---' );
+		$an_n  = (string) ( $slot['animalito']['number'] ?? '' );
+		$an_nm = (string) ( $slot['animalito']['name'] ?? '' );
+
+		$lines = array(
+			"Resultados Oficiales El Arrejuntao 🍀",
+			"Sorteo N° {$num} — {$time} ({$date})",
+			'',
+			"Triple A: {$ta}",
+			"Triple B: {$tb}",
+			'Triple + Signo: ' . trim( $ts_n . ' ' . $ts_c ),
+			"El Pegadito: {$peg}",
+			'Animalito: ' . trim( $an_n . ( '' !== $an_nm ? " ({$an_nm})" : '' ) ),
+			'',
+			'#ElArrejuntao #Resultados #LoteriaDeCojedes',
+			home_url( '/loterias/' ),
+		);
+		$text = implode( "\n", $lines );
+
+		$payload = array( 'text' => $text );
+		$img_file = self::generate_arrejuntao_draw_image( $slot );
+		if ( '' !== $img_file && file_exists( $img_file ) ) {
+			$media_id = self::upload_x_v2_media( $img_file, $token );
+			if ( '' !== $media_id ) {
+				$payload['media'] = array( 'media_ids' => array( $media_id ) );
+			}
+		}
+
+		$resp = wp_remote_post(
+			'https://api.x.com/2/tweets',
+			array(
+				'timeout' => 15,
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $token,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode( $payload ),
+			)
+		);
+
+		if ( is_wp_error( $resp ) ) {
+			$msg = $resp->get_error_message();
+			self::append_log( 'x_arrejuntao', 0, "El Arrejuntao #{$num} ({$time})", 'error', '', $msg );
+			return array( 'ok' => false, 'error' => $msg );
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $resp );
+		$body = (string) wp_remote_retrieve_body( $resp );
+		$json = json_decode( $body, true );
+
+		if ( ( 200 === $code || 201 === $code ) && ! empty( $json['data']['id'] ) ) {
+			$tweet_id  = (string) $json['data']['id'];
+			$tweet_url = 'https://x.com/i/web/status/' . $tweet_id;
+			$acct      = ! empty( $cfg['ar_connected_username'] ) ? '@' . $cfg['ar_connected_username'] : '@ElArrejuntao';
+
+			$published = get_option( 'sbp_ar_published_draws', array() );
+			if ( ! is_array( $published ) ) {
+				$published = array();
+			}
+			$published[ $date . '_' . $num ] = array(
+				'tweet_id'     => $tweet_id,
+				'tweet_url'    => $tweet_url,
+				'published_at' => current_time( 'mysql' ),
+			);
+			update_option( 'sbp_ar_published_draws', array_slice( $published, -60, null, true ), false );
+
+			$with_img = isset( $payload['media'] ) ? ' con imagen' : '';
+			self::append_log( 'x_arrejuntao', 0, "El Arrejuntao #{$num} — {$time}", 'published', $tweet_url, "Publicado{$with_img} en {$acct}" );
+			return array( 'ok' => true, 'tweet_id' => $tweet_id, 'tweet_url' => $tweet_url );
+		}
+
+		$detail = (string) ( $json['detail'] ?? $json['title'] ?? $body );
+		self::append_log( 'x_arrejuntao', 0, "El Arrejuntao #{$num} — {$time}", 'error', '', "HTTP {$code}: " . substr( $detail, 0, 220 ) );
+		return array( 'ok' => false, 'status' => $code, 'error' => $detail );
+	}
+
+	/**
+	 * Sube una imagen JPEG a X API v2 (/2/media/upload) usando OAuth 2.0 Bearer (scope media.write).
+	 */
+	private static function upload_x_v2_media( string $file_path, string $bearer_token ): string {
+		if ( ! file_exists( $file_path ) || ! is_readable( $file_path ) ) {
+			return '';
+		}
+		$binary = @file_get_contents( $file_path );
+		if ( false === $binary || strlen( $binary ) < 1000 ) {
+			return '';
+		}
+
+		$boundary = '----SbpMediaBoundary' . bin2hex( random_bytes( 8 ) );
+		$eol      = "\r\n";
+		$body     = "--{$boundary}{$eol}"
+			. "Content-Disposition: form-data; name=\"media_category\"{$eol}{$eol}"
+			. "tweet_image{$eol}"
+			. "--{$boundary}{$eol}"
+			. "Content-Disposition: form-data; name=\"media_type\"{$eol}{$eol}"
+			. "image/jpeg{$eol}"
+			. "--{$boundary}{$eol}"
+			. "Content-Disposition: form-data; name=\"media\"; filename=\"" . basename( $file_path ) . "\"{$eol}"
+			. "Content-Type: image/jpeg{$eol}{$eol}"
+			. $binary . $eol
+			. "--{$boundary}--{$eol}";
+
+		$resp = wp_remote_post(
+			'https://api.x.com/2/media/upload',
+			array(
+				'timeout' => 25,
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $bearer_token,
+					'Content-Type'  => 'multipart/form-data; boundary=' . $boundary,
+				),
+				'body'    => $body,
+			)
+		);
+
+		if ( is_wp_error( $resp ) ) {
+			return '';
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $resp );
+		$json = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
+		if ( $code >= 200 && $code < 300 ) {
+			if ( ! empty( $json['data']['id'] ) ) {
+				return (string) $json['data']['id'];
+			}
+			if ( ! empty( $json['media_id_string'] ) ) {
+				return (string) $json['media_id_string'];
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Genera una tarjeta visual oficial 1200x630 JPEG de los resultados de El Arrejuntao
+	 * con el logo oficial de El Arrejuntao y el animalito ganador.
+	 *
+	 * @param array<string, mixed> $slot
+	 */
+	public static function generate_arrejuntao_draw_image( array $slot ): string {
+		if ( ! function_exists( 'imagecreatetruecolor' ) ) {
+			return '';
+		}
+
+		$uploads = wp_upload_dir();
+		$dir     = trailingslashit( $uploads['basedir'] ) . 'sbp-social';
+		if ( ! is_dir( $dir ) ) {
+			wp_mkdir_p( $dir );
+		}
+
+		$num  = preg_replace( '/[^0-9A-Za-z_-]/', '', (string) ( $slot['draw_number'] ?? 'draw' ) );
+		$file = $dir . '/arrejuntao-' . $num . '.jpg';
+
+		$w  = 1200;
+		$h  = 630;
+		$im = imagecreatetruecolor( $w, $h );
+
+		// Fondo degradado vino-dorado elegante estilo Lotería de Cojedes.
+		for ( $y = 0; $y < $h; $y++ ) {
+			$r = (int) round( 32 + ( 26 * $y / $h ) );
+			$g = (int) round( 12 + ( 14 * $y / $h ) );
+			$b = (int) round( 38 + ( 18 * $y / $h ) );
+			$c = imagecolorallocate( $im, $r, $g, $b );
+			imageline( $im, 0, $y, $w, $y, $c );
+		}
+
+		$gold      = imagecolorallocate( $im, 245, 197, 66 );
+		$gold_soft = imagecolorallocate( $im, 253, 230, 138 );
+		$card_bg   = imagecolorallocate( $im, 48, 22, 54 );
+		$card_dark = imagecolorallocate( $im, 26, 12, 34 );
+		$white     = imagecolorallocate( $im, 255, 255, 255 );
+		$green     = imagecolorallocate( $im, 43, 224, 133 );
+
+		// Marco dorado exterior.
+		imagerectangle( $im, 16, 16, $w - 17, $h - 17, $gold );
+		imagerectangle( $im, 20, 20, $w - 21, $h - 21, $gold );
+
+		// Estampar logo oficial de El Arrejuntao a la izquierda.
+		$logo_path = get_template_directory() . '/assets/images/logo-el-arrejuntao.png';
+		if ( file_exists( $logo_path ) ) {
+			$logo_raw = @file_get_contents( $logo_path );
+			$logo_im  = $logo_raw ? @imagecreatefromstring( $logo_raw ) : false;
+			if ( false !== $logo_im ) {
+				imagecopyresampled( $im, $logo_im, 54, 115, 0, 0, 240, 240, imagesx( $logo_im ), imagesy( $logo_im ) );
+				imagedestroy( $logo_im );
+			}
+		}
+
+		// Descargar y estampar el animalito oficial a la derecha.
+		$a_url = (string) ( $slot['animalito']['image'] ?? '' );
+		if ( '' !== $a_url && preg_match( '#^https?://#i', $a_url ) ) {
+			$ares = wp_remote_get( $a_url, array( 'timeout' => 8 ) );
+			if ( ! is_wp_error( $ares ) && 200 === (int) wp_remote_retrieve_response_code( $ares ) ) {
+				$aim = @imagecreatefromstring( (string) wp_remote_retrieve_body( $ares ) );
+				if ( false !== $aim ) {
+					imagecopyresampled( $im, $aim, 910, 240, 0, 0, 220, 220, imagesx( $aim ), imagesy( $aim ) );
+					imagedestroy( $aim );
+				}
+			}
+		}
+
+		$font_bold = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';
+		$font_reg  = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
+		$has_ttf   = function_exists( 'imagettftext' ) && file_exists( $font_bold );
+
+		$draw_txt = static function ( $size, $x, $y, $color, $text, $bold = true ) use ( $im, $has_ttf, $font_bold, $font_reg ) {
+			if ( $has_ttf ) {
+				imagettftext( $im, $size, 0, $x, $y, $color, $bold ? $font_bold : $font_reg, $text );
+			} else {
+				imagestring( $im, 5, $x, max( 0, $y - 16 ), $text, $color );
+			}
+		};
+
+		// Encabezado oficial.
+		$draw_txt( 28, 340, 74, $gold, 'RESULTADOS OFICIALES — EL ARREJUNTAO' );
+		$sub = 'Sorteo N° ' . ( $slot['draw_number'] ?? '' ) . '  ·  ' . ( $slot['draw_time'] ?? '' ) . '  ·  ' . ( $slot['draw_date'] ?? '' );
+		$draw_txt( 18, 340, 112, $gold_soft, $sub, false );
+
+		// Cajas de resultados.
+		$boxes = array(
+			array( 340, 145, 585, 295, 'TRIPLE A', (string) ( $slot['triple_a'] ?? '---' ), $white ),
+			array( 610, 145, 865, 295, 'TRIPLE B', (string) ( $slot['triple_b'] ?? '---' ), $white ),
+			array( 340, 320, 585, 470, 'TRIPLE + SIGNO', trim( ( $slot['triple_signo']['number'] ?? '---' ) . ' ' . ( $slot['triple_signo']['code'] ?? '' ) ), $gold ),
+			array( 610, 320, 865, 470, 'EL PEGADITO', (string) ( $slot['el_pegadito'] ?? '---' ), $gold ),
+		);
+
+		foreach ( $boxes as $b ) {
+			imagefilledrectangle( $im, $b[0], $b[1], $b[2], $b[3], $card_bg );
+			imagerectangle( $im, $b[0], $b[1], $b[2], $b[3], $gold );
+			$draw_txt( 15, $b[0] + 22, $b[1] + 38, $gold_soft, $b[4] );
+			$draw_txt( 34, $b[0] + 22, $b[1] + 108, $b[6], $b[5] );
+		}
+
+		// Caja Animalito a la derecha.
+		imagefilledrectangle( $im, 890, 145, 1150, 540, $card_dark );
+		imagerectangle( $im, 890, 145, 1150, 540, $gold );
+		$draw_txt( 16, 955, 185, $gold_soft, 'ANIMALITO' );
+		$draw_txt( 38, 975, 232, $green, (string) ( $slot['animalito']['number'] ?? '--' ) );
+		$draw_txt( 20, 935, 510, $white, (string) ( $slot['animalito']['name'] ?? '' ) );
+
+		// Pie oficial.
+		$draw_txt( 16, 54, 415, $gold_soft, 'LOTERÍA DE COJEDES' );
+		$draw_txt( 14, 54, 445, $white, 'sportsbetparlay.com/loterias', false );
+		$draw_txt( 15, 340, 540, $gold_soft, '@ElArrejuntao · Resultados verificados al instante', false );
+
+		$ok = (bool) @imagejpeg( $im, $file, 90 );
+		imagedestroy( $im );
+
+		return $ok ? $file : '';
 	}
 
 	public static function pick_next_post( string $meta_flag, array $allowed_sports, bool $require_jpg ): ?WP_Post {
@@ -1195,6 +1543,12 @@ final class SBP_Social_Autoposter {
 			'agent_enabled'        => ! empty( $_POST['agent_enabled'] ),
 			'agent_min_score'      => max( 15, min( 85, absint( $_POST['agent_min_score'] ?? 40 ) ) ),
 
+			'ar_enabled'            => ! empty( $_POST['ar_enabled'] ),
+			'ar_oauth2_access'      => $cur['ar_oauth2_access'],
+			'ar_oauth2_refresh'     => $cur['ar_oauth2_refresh'],
+			'ar_oauth2_expires_at'  => (int) $cur['ar_oauth2_expires_at'],
+			'ar_connected_username' => (string) $cur['ar_connected_username'],
+
 			'allowed_sports'       => $cur['allowed_sports'],
 		);
 
@@ -1280,6 +1634,28 @@ final class SBP_Social_Autoposter {
 		exit;
 	}
 
+	public static function handle_ar_publish_draw(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Sin permisos.' );
+		}
+		check_admin_referer( 'sbp_ar_publish_draw_nonce' );
+
+		$draw_number = sanitize_text_field( wp_unslash( (string) ( $_POST['draw_number'] ?? '' ) ) );
+		$cfg         = self::get_settings();
+		if ( class_exists( 'SBP_Lottery_CPT' ) && '' !== $draw_number ) {
+			$data = SBP_Lottery_CPT::get_official_arrejuntao_results();
+			foreach ( (array) ( $data['slots'] ?? array() ) as $slot ) {
+				if ( ! empty( $slot['published'] ) && (string) ( $slot['draw_number'] ?? '' ) === $draw_number ) {
+					self::publish_arrejuntao_draw( $slot, $cfg );
+					break;
+				}
+			}
+		}
+
+		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => 'arrejuntao' ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
 	public static function handle_agent_publish_single(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Sin permisos.' );
@@ -1300,6 +1676,28 @@ final class SBP_Social_Autoposter {
 		}
 
 		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => $net ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	public static function handle_ar_publish_draw(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Sin permisos.' );
+		}
+		check_admin_referer( 'sbp_ar_publish_draw_nonce' );
+
+		$draw_number = sanitize_text_field( wp_unslash( (string) ( $_POST['draw_number'] ?? '' ) ) );
+		$cfg         = self::get_settings();
+		if ( class_exists( 'SBP_Lottery_CPT' ) && '' !== $draw_number ) {
+			$data = SBP_Lottery_CPT::get_official_arrejuntao_results();
+			foreach ( (array) ( $data['slots'] ?? array() ) as $slot ) {
+				if ( ! empty( $slot['published'] ) && (string) ( $slot['draw_number'] ?? '' ) === $draw_number ) {
+					self::publish_arrejuntao_draw( $slot, $cfg );
+					break;
+				}
+			}
+		}
+
+		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_tested' => 'arrejuntao' ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 
@@ -1496,8 +1894,100 @@ final class SBP_Social_Autoposter {
 					</tr>
 				</table>
 
+				<hr />
+
+				<h2>4. El Arrejuntao (@ElArrejuntao) — Publicador Oficial de Sorteos en X</h2>
+				<p>
+					Cuenta conectada:
+					<strong><?php echo '' !== $cfg['ar_connected_username'] ? '@' . esc_html( (string) $cfg['ar_connected_username'] ) . ' (Activa)' : 'Pendiente autorizar @ElArrejuntao'; ?></strong>
+					· Usa el <strong>mismo saldo ($41.39 US$)</strong> de tu App <code>SocialSyncPost</code> sin configurar nada adicional en X.
+				</p>
+				<table class="form-table">
+					<tr>
+						<th>Auto-Publicar Sorteos de El Arrejuntao</th>
+						<td><label><input type="checkbox" name="ar_enabled" value="1" <?php checked( ! empty( $cfg['ar_enabled'] ) ); ?> /> Publicar automáticamente cada sorteo oficial de El Arrejuntao con imagen en @ElArrejuntao</label></td>
+					</tr>
+				</table>
+
 				<?php submit_button( 'Guardar Configuración' ); ?>
 			</form>
+
+			<?php
+			$ar_results   = class_exists( 'SBP_Lottery_CPT' ) ? SBP_Lottery_CPT::get_official_arrejuntao_results() : array( 'slots' => array(), 'date' => '' );
+			$ar_published = get_option( 'sbp_ar_published_draws', array() );
+			if ( ! is_array( $ar_published ) ) {
+				$ar_published = array();
+			}
+			?>
+			<div style="max-width:1050px;background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:18px 20px;margin:18px 0;">
+				<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+					<div>
+						<h2 style="margin:0;">El Arrejuntao (@ElArrejuntao) — Sorteos Oficiales de Hoy (<?php echo esc_html( (string) ( $ar_results['date'] ?? '' ) ); ?>)</h2>
+						<p style="margin:4px 0 0;color:#50575e;">Conecta <strong>@ElArrejuntao</strong> con 1 clic (en incógnito logueado como <code>@ElArrejuntao</code>) para publicar automáticamente los resultados con tarjeta oficial.</p>
+					</div>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="sbp_x_oauth_start" />
+						<input type="hidden" name="account_slot" value="arrejuntao" />
+						<?php wp_nonce_field( 'sbp_x_oauth_start_nonce' ); ?>
+						<button type="submit" class="button button-primary" style="background:#581C87;border-color:#581C87;font-weight:700;">Autorizar @ElArrejuntao con X (OAuth 2.0)</button>
+					</form>
+				</div>
+				<table class="widefat striped">
+					<thead>
+						<tr>
+							<th>Hora</th>
+							<th>Sorteo</th>
+							<th>Resultados Oficiales</th>
+							<th>Estado X</th>
+							<th>Acción</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( (array) ( $ar_results['slots'] ?? array() ) as $slot ) :
+							$dnum = (string) ( $slot['draw_number'] ?? '' );
+							$dkey = (string) ( $slot['draw_date'] ?? '' ) . '_' . $dnum;
+							$pub  = $ar_published[ $dkey ] ?? null;
+							?>
+							<tr>
+								<td><strong><?php echo esc_html( (string) ( $slot['draw_time'] ?? '' ) ); ?></strong></td>
+								<td><?php echo '' !== $dnum ? '#' . esc_html( $dnum ) : '—'; ?></td>
+								<td>
+									<?php if ( ! empty( $slot['published'] ) ) : ?>
+										Triple A: <strong><?php echo esc_html( (string) $slot['triple_a'] ); ?></strong> ·
+										Triple B: <strong><?php echo esc_html( (string) $slot['triple_b'] ); ?></strong> ·
+										Signo: <strong><?php echo esc_html( trim( (string) ( $slot['triple_signo']['number'] ?? '' ) . ' ' . (string) ( $slot['triple_signo']['code'] ?? '' ) ) ); ?></strong> ·
+										Pegadito: <strong><?php echo esc_html( (string) $slot['el_pegadito'] ); ?></strong> ·
+										Animalito: <strong><?php echo esc_html( trim( (string) ( $slot['animalito']['number'] ?? '' ) . ' ' . (string) ( $slot['animalito']['name'] ?? '' ) ) ); ?></strong>
+									<?php else : ?>
+										<span style="color:#64748B;">En espera de resultado oficial</span>
+									<?php endif; ?>
+								</td>
+								<td>
+									<?php if ( is_array( $pub ) && ! empty( $pub['tweet_url'] ) ) : ?>
+										<a href="<?php echo esc_url( (string) $pub['tweet_url'] ); ?>" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:700;">Publicado ✓</a>
+									<?php elseif ( ! empty( $slot['published'] ) ) : ?>
+										<span style="color:#D97706;font-weight:600;">Listo para publicar</span>
+									<?php else : ?>
+										—
+									<?php endif; ?>
+								</td>
+								<td>
+									<?php if ( ! empty( $slot['published'] ) && '' !== $dnum ) : ?>
+										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+											<input type="hidden" name="action" value="sbp_ar_publish_draw" />
+											<input type="hidden" name="draw_number" value="<?php echo esc_attr( $dnum ); ?>" />
+											<?php wp_nonce_field( 'sbp_ar_publish_draw_nonce' ); ?>
+											<button type="submit" class="button button-small button-primary">Publicar en @ElArrejuntao</button>
+										</form>
+									<?php else : ?>
+										<span style="color:#94A3B8;">Pendiente</span>
+									<?php endif; ?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
 
 			<?php $agent_queue = self::get_agent_review_queue( '_sbp_posted_x', 8 ); ?>
 			<div style="max-width:1050px;background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:18px 20px;margin:18px 0;">
