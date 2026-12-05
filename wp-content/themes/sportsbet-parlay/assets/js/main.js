@@ -94,15 +94,90 @@
     });
   }
 
-  // 1. Menú móvil.
-  const menuBtn = document.querySelector('[data-sbp-menu-toggle]');
-  const mobileNav = document.querySelector('[data-sbp-mobile-nav]');
-  if (menuBtn && mobileNav) {
-    menuBtn.addEventListener('click', () => {
-      const open = mobileNav.classList.toggle('is-open');
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  // 1. Mega-Menú Desplegable de 2 Paneles (Estilo Diario AS) + Acordeones + Ediciones.
+  const drawer = document.querySelector('[data-sbp-drawer]');
+  const drawerBackdrop = document.querySelector('[data-sbp-drawer-backdrop]');
+  const drawerOpenBtns = document.querySelectorAll('[data-sbp-drawer-open]');
+  const drawerCloseBtns = document.querySelectorAll('[data-sbp-drawer-close]');
+
+  function setDrawerOpen(open) {
+    if (!drawer) return;
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (drawerBackdrop) drawerBackdrop.hidden = !open;
+    document.body.classList.toggle('sbp-no-scroll', open);
+    drawerOpenBtns.forEach((b) => b.setAttribute('aria-expanded', open ? 'true' : 'false'));
+  }
+
+  if (drawer) {
+    drawerOpenBtns.forEach((btn) => btn.addEventListener('click', () => setDrawerOpen(true)));
+    drawerCloseBtns.forEach((btn) => btn.addEventListener('click', () => setDrawerOpen(false)));
+    if (drawerBackdrop) {
+      drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+        setDrawerOpen(false);
+      }
+    });
+
+    // Cambio dinámico de categoría (hover en escritorio y click en todos los dispositivos).
+    const catBtns = drawer.querySelectorAll('[data-drawer-cat]');
+    const catPanels = drawer.querySelectorAll('[data-drawer-panel]');
+    function activateDrawerCat(key) {
+      catBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-drawer-cat') === key));
+      catPanels.forEach((p) => {
+        p.hidden = p.getAttribute('data-drawer-panel') !== key;
+      });
+    }
+    catBtns.forEach((btn) => {
+      const key = btn.getAttribute('data-drawer-cat') || 'futbol';
+      btn.addEventListener('click', () => activateDrawerCat(key));
+      btn.addEventListener('mouseenter', () => {
+        if (window.innerWidth >= 820) activateDrawerCat(key);
+      });
+    });
+
+    // Acordeones de subcategorías/ligas.
+    drawer.querySelectorAll('[data-drawer-acc-toggle]').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const acc = toggle.closest('[data-drawer-acc]');
+        const body = acc ? acc.querySelector('.sbp-drawer-acc__body') : null;
+        if (!acc || !body) return;
+        const willOpen = body.hidden;
+        body.hidden = !willOpen;
+        acc.classList.toggle('is-open', willOpen);
+        toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+
+    // Selector visual de ediciones.
+    const editionBtns = drawer.querySelectorAll('[data-sbp-edition]');
+    editionBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        editionBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
     });
   }
+
+  // 1b. Pestañas del Tablero Moderno de Resultados Oficiales por Liga (Estilo 1X2).
+  document.querySelectorAll('[data-sbp-results-board]').forEach((board) => {
+    const tabs = board.querySelectorAll('[data-results-tab]');
+    const panels = board.querySelectorAll('[data-results-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.getAttribute('data-results-tab') || '';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute('data-results-panel') !== key;
+        });
+      });
+    });
+  });
 
   // 2. Pestañas de Tabla de Posiciones en portada.
   document.querySelectorAll('[data-standings-widget]').forEach((widget) => {

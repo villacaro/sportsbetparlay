@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SBP_THEME_VERSION', '1.0.0' );
+define( 'SBP_THEME_VERSION', '1.2.0' );
 
 /**
  * Configuración base del tema.

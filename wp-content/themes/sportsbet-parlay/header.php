@@ -1,8 +1,10 @@
 <?php
 /**
- * Cabecera global de Sportsbet Parlay:
- * - Barra superior de deportes + indicador de partidos en vivo
- * - Marca, navegación principal y acceso a Billetera / Login
+ * Cabecera global unificada de Sportsbet Parlay (Sin repeticiones):
+ * - Cabezote superior de marcadores estilo ESPN
+ * - Barra principal unificada con botón ☰ (Mega-Menú Diario AS de 2 paneles),
+ *   navegación deportiva horizontal con Mega-Dropdown estilo ESPN al pasar el cursor,
+ *   y accesos directos a En Vivo, Loterías (El Arrejuntao), Casino y Billetera.
  */
 
 declare(strict_types=1);
@@ -13,6 +15,158 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $live_count = class_exists( 'SBP_Live_Feed' ) ? SBP_Live_Feed::count_live() : 0;
 $wallet     = ( is_user_logged_in() && class_exists( 'SBP_Wallet' ) ) ? SBP_Wallet::get_wallet( get_current_user_id() ) : null;
+$base_news  = home_url( '/noticias/' );
+$base_live  = home_url( '/en-vivo/' );
+
+$mega_menus = array(
+	'futbol'     => array(
+		'label'   => 'Fútbol',
+		'url'     => $base_news . 'futbol/',
+		'sidebar' => array(
+			array( 'Portada', $base_news . 'futbol/' ),
+			array( 'Resultados', $base_live . '?liga=laliga' ),
+			array( 'Calendario', $base_live . '#calendario' ),
+			array( 'Equipos', $base_news . 'futbol/?vista=equipos' ),
+			array( 'Posiciones', $base_live . '#posiciones' ),
+			array( 'Todos los torneos', $base_news . 'futbol/' ),
+			array( 'Altas y bajas', $base_news . 'futbol/?liga=fichajes' ),
+		),
+		'leagues' => array(
+			array( 'code' => 'LL', 'bg' => '#FF4B44', 'name' => 'LALIGA EA SPORTS', 'slug' => 'laliga' ),
+			array( 'code' => 'VE', 'bg' => '#6D28D9', 'name' => 'PRIMERA DIVISIÓN DE VENEZUELA', 'slug' => 'futve' ),
+			array( 'code' => 'PL', 'bg' => '#3B0764', 'name' => 'PREMIER LEAGUE', 'slug' => 'premier' ),
+			array( 'code' => 'CL', 'bg' => '#B45309', 'name' => 'CONMEBOL LIBERTADORES', 'slug' => 'libertadores' ),
+			array( 'code' => 'UCL', 'bg' => '#1D4ED8', 'name' => 'UEFA CHAMPIONS LEAGUE', 'slug' => 'champions' ),
+			array( 'code' => 'MLS', 'bg' => '#DC2626', 'name' => 'MLS', 'slug' => 'mls' ),
+			array( 'code' => 'BL', 'bg' => '#B91C1C', 'name' => 'BUNDESLIGA', 'slug' => 'bundesliga' ),
+			array( 'code' => 'CON', 'bg' => '#0284C7', 'name' => 'ELIMINATORIAS CONMEBOL', 'slug' => 'eliminatorias' ),
+			array( 'code' => 'SA', 'bg' => '#0369A1', 'name' => 'SERIE A', 'slug' => 'serie-a' ),
+			array( 'code' => 'SUD', 'bg' => '#475569', 'name' => 'CONMEBOL SUDAMERICANA', 'slug' => 'sudamericana' ),
+			array( 'code' => 'UEL', 'bg' => '#EA580C', 'name' => 'UEFA EUROPA LEAGUE', 'slug' => 'europa' ),
+			array( 'code' => 'LPF', 'bg' => '#0EA5E9', 'name' => 'LIGA PROFESIONAL DE ARGENTINA', 'slug' => 'liga-argentina' ),
+		),
+	),
+	'baloncesto' => array(
+		'label'   => 'Básquetbol',
+		'url'     => $base_news . 'baloncesto/',
+		'sidebar' => array(
+			array( 'Portada', $base_news . 'baloncesto/' ),
+			array( 'Resultados', $base_live . '?liga=nba' ),
+			array( 'Calendario', $base_live . '?liga=nba' ),
+			array( 'Posiciones', $base_live . '#posiciones' ),
+			array( 'Playoffs NBA', $base_news . 'baloncesto/?liga=nba' ),
+		),
+		'leagues' => array(
+			array( 'code' => 'NBA', 'bg' => '#1D4ED8', 'name' => 'NBA TEMPORADA REGULAR', 'slug' => 'nba' ),
+			array( 'code' => 'EUR', 'bg' => '#EA580C', 'name' => 'EUROLIGA', 'slug' => 'euroliga' ),
+			array( 'code' => 'ACB', 'bg' => '#0F766E', 'name' => 'LIGA ENDESA ACB', 'slug' => 'acb' ),
+			array( 'code' => 'SPB', 'bg' => '#7C3AED', 'name' => 'SPB VENEZUELA', 'slug' => 'spb' ),
+			array( 'code' => 'FIB', 'bg' => '#0369A1', 'name' => 'SELECCIONES FIBA', 'slug' => 'fiba' ),
+			array( 'code' => 'WNB', 'bg' => '#C2410C', 'name' => 'WNBA', 'slug' => 'wnba' ),
+		),
+	),
+	'beisbol'    => array(
+		'label'   => 'Béisbol',
+		'url'     => $base_news . 'beisbol/',
+		'sidebar' => array(
+			array( 'Portada', $base_news . 'beisbol/' ),
+			array( 'Resultados', $base_live . '?liga=mlb' ),
+			array( 'Calendario', $base_live . '?liga=mlb' ),
+			array( 'Posiciones', $base_live . '#posiciones' ),
+			array( 'Venezolanos en MLB', $base_news . 'beisbol/' ),
+		),
+		'leagues' => array(
+			array( 'code' => 'MLB', 'bg' => '#1E3A8A', 'name' => 'MLB GRANDES LIGAS', 'slug' => 'mlb' ),
+			array( 'code' => 'LVB', 'bg' => '#B91C1C', 'name' => 'LVBP VENEZUELA', 'slug' => 'lvbp' ),
+			array( 'code' => 'SDC', 'bg' => '#0F766E', 'name' => 'SERIE DEL CARIBE', 'slug' => 'serie-caribe' ),
+			array( 'code' => 'LID', 'bg' => '#1D4ED8', 'name' => 'LIDOM DOMINICANA', 'slug' => 'lidom' ),
+			array( 'code' => 'LMB', 'bg' => '#15803D', 'name' => 'LIGA MEXICANA (LMB)', 'slug' => 'lmb' ),
+			array( 'code' => 'WBC', 'bg' => '#C81D77', 'name' => 'CLÁSICO MUNDIAL', 'slug' => 'wbc' ),
+		),
+	),
+	'nfl'        => array(
+		'label'   => 'F. Americano',
+		'url'     => $base_news . 'futbol-americano/',
+		'sidebar' => array(
+			array( 'Portada NFL', $base_news . 'futbol-americano/' ),
+			array( 'Resultados', $base_live ),
+			array( 'Calendario', $base_live ),
+			array( 'Super Bowl', $base_news . 'futbol-americano/' ),
+		),
+		'leagues' => array(
+			array( 'code' => 'NFL', 'bg' => '#1E3A8A', 'name' => 'NFL TEMPORADA REGULAR', 'slug' => 'nfl' ),
+			array( 'code' => 'SB', 'bg' => '#B45309', 'name' => 'SUPER BOWL', 'slug' => 'super-bowl' ),
+			array( 'code' => 'NCA', 'bg' => '#0F766E', 'name' => 'NCAA COLLEGE FOOTBALL', 'slug' => 'ncaa' ),
+			array( 'code' => 'PO', 'bg' => '#DC2626', 'name' => 'PLAYOFFS NFL', 'slug' => 'nfl-playoffs' ),
+		),
+	),
+	'motor'      => array(
+		'label'   => 'Motor',
+		'url'     => $base_news . 'formula-1/',
+		'sidebar' => array(
+			array( 'Portada F1', $base_news . 'formula-1/' ),
+			array( 'Calendario GP', $base_live ),
+			array( 'Mundial Pilotos', $base_live . '#posiciones' ),
+			array( 'MotoGP', $base_news . 'motogp/' ),
+		),
+		'leagues' => array(
+			array( 'code' => 'F1', 'bg' => '#E11D48', 'name' => 'FÓRMULA 1 MUNDIAL FIA', 'slug' => 'f1' ),
+			array( 'code' => 'MGP', 'bg' => '#111827', 'name' => 'MOTOGP', 'slug' => 'motogp', 'custom_url' => $base_news . 'motogp/' ),
+			array( 'code' => 'NAS', 'bg' => '#CA8A04', 'name' => 'NASCAR CUP SERIES', 'slug' => 'nascar', 'custom_url' => $base_news . 'nascar-indycar/' ),
+			array( 'code' => 'IND', 'bg' => '#0284C7', 'name' => 'INDYCAR SERIES', 'slug' => 'indycar', 'custom_url' => $base_news . 'nascar-indycar/' ),
+		),
+	),
+	'tenis'      => array(
+		'label'   => 'Tenis',
+		'url'     => $base_news . 'tenis/',
+		'sidebar' => array(
+			array( 'Portada Tenis', $base_news . 'tenis/' ),
+			array( 'Ranking ATP', $base_live . '#posiciones' ),
+			array( 'Ranking WTA', $base_news . 'tenis/' ),
+			array( 'Grand Slam', $base_news . 'tenis/' ),
+		),
+		'leagues' => array(
+			array( 'code' => 'ATP', 'bg' => '#1D4ED8', 'name' => 'ATP TOUR', 'slug' => 'atp' ),
+			array( 'code' => 'WTA', 'bg' => '#9333EA', 'name' => 'WTA TOUR', 'slug' => 'wta' ),
+			array( 'code' => 'GS', 'bg' => '#15803D', 'name' => 'GRAND SLAM', 'slug' => 'grand-slam' ),
+			array( 'code' => 'DAV', 'bg' => '#0F766E', 'name' => 'COPA DAVIS', 'slug' => 'copa-davis' ),
+		),
+	),
+	'combate'    => array(
+		'label'   => 'Combate',
+		'url'     => $base_news . 'boxeo/',
+		'sidebar' => array(
+			array( 'Boxeo Mundial', $base_news . 'boxeo/' ),
+			array( 'UFC / MMA', $base_news . 'mma-ufc/' ),
+			array( 'Carteleras', $base_news . 'boxeo/' ),
+			array( 'Rankings', $base_news . 'mma-ufc/' ),
+		),
+		'leagues' => array(
+			array( 'code' => 'BOX', 'bg' => '#B91C1C', 'name' => 'BOXEO CAMPEONATO MUNDIAL', 'slug' => 'boxeo', 'custom_url' => $base_news . 'boxeo/' ),
+			array( 'code' => 'UFC', 'bg' => '#111827', 'name' => 'UFC / ARTES MARCIALES MIXTAS', 'slug' => 'mma-ufc', 'custom_url' => $base_news . 'mma-ufc/' ),
+		),
+	),
+	'mas'        => array(
+		'label'   => 'Más Deportes',
+		'url'     => $base_news,
+		'sidebar' => array(
+			array( 'Todas las Noticias', $base_news ),
+			array( 'Resultados En Vivo', $base_live ),
+			array( 'Cabina Comentaristas', $base_live ),
+			array( '💻 Tecnología', $base_news . 'tecnologia/' ),
+			array( 'Juego Responsable +18', home_url( '/juego-responsable/' ) ),
+		),
+		'leagues' => array(
+			array( 'code' => 'CIC', 'bg' => '#CA8A04', 'name' => 'CICLISMO · TOUR / GIRO / VUELTA', 'slug' => 'ciclismo', 'custom_url' => $base_news . 'ciclismo/' ),
+			array( 'code' => 'HIP', 'bg' => '#7C2D12', 'name' => 'HÍPICA · DERBY Y CLÁSICO DEL CARIBE', 'slug' => 'hipica', 'custom_url' => $base_news . 'hipica/' ),
+			array( 'code' => 'GLF', 'bg' => '#15803D', 'name' => 'GOLF · PGA TOUR Y MAJORS', 'slug' => 'golf', 'custom_url' => $base_news . 'golf/' ),
+			array( 'code' => 'VOL', 'bg' => '#0284C7', 'name' => 'VOLEIBOL INTERNACIONAL', 'slug' => 'voleibol', 'custom_url' => $base_news . 'voleibol/' ),
+			array( 'code' => 'ATL', 'bg' => '#B91C1C', 'name' => 'ATLETISMO Y JJ.OO.', 'slug' => 'atletismo', 'custom_url' => $base_news . 'atletismo/' ),
+			array( 'code' => 'ESP', 'bg' => '#7C3AED', 'name' => 'ESPORTS · LOL, CS2 Y EA FC', 'slug' => 'esports', 'custom_url' => $base_news . 'esports/' ),
+			array( 'code' => 'TEC', 'bg' => '#0F172A', 'name' => 'TECNOLOGÍA · IA Y GADGETS', 'slug' => 'tecnologia', 'custom_url' => $base_news . 'tecnologia/' ),
+		),
+	),
+);
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -29,75 +183,103 @@ $wallet     = ( is_user_logged_in() && class_exists( 'SBP_Wallet' ) ) ? SBP_Wall
 
 <?php get_template_part( 'template-parts/live-ticker' ); ?>
 
-<div class="sbp-topbar">
-	<div class="sbp-container sbp-topbar__inner">
-		<nav class="sbp-topbar__sports" aria-label="Deportes rápidos">
-			<a href="<?php echo esc_url( home_url( '/noticias/futbol/' ) ); ?>">⚽ Fútbol</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/beisbol/' ) ); ?>">⚾ Béisbol</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/baloncesto/' ) ); ?>">🏀 Baloncesto</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/tenis/' ) ); ?>">🎾 Tenis</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/formula-1/' ) ); ?>">🏎️ Fórmula 1</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/boxeo/' ) ); ?>">🥊 Combate</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/hipica/' ) ); ?>">🏇 Hípica</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/esports/' ) ); ?>">🎮 eSports</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/tecnologia/' ) ); ?>">💻 Tecnología</a>
-			<a href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">
-				<span class="sbp-live-dot" aria-hidden="true"></span>
-				En Vivo (<?php echo esc_html( (string) $live_count ); ?>)
-			</a>
-		</nav>
-		<div class="sbp-topbar__sports">
-			<a href="<?php echo esc_url( home_url( '/juego-responsable/' ) ); ?>">+18 Juego Responsable</a>
-		</div>
-	</div>
-</div>
-
-<header class="sbp-header">
+<header class="sbp-header" data-sbp-header>
 	<div class="sbp-container sbp-header__inner">
-		<a class="sbp-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Sportsbet Parlay">
-			<img
-				src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-official.jpg' ); ?>"
-				alt="Sportsbet Parlay"
-				class="sbp-brand__logo"
-				width="172"
-				height="52"
-			/>
-		</a>
+		<div class="sbp-header__left">
+			<button
+				type="button"
+				class="sbp-drawer-trigger"
+				data-sbp-drawer-open
+				aria-label="Abrir menú de categorías"
+				aria-expanded="false"
+				title="Todas las categorías y ligas"
+			>
+				<span class="sbp-hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+			</button>
 
-		<nav class="sbp-nav" aria-label="Menú principal">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="<?php echo is_front_page() ? 'is-active' : ''; ?>">Inicio</a>
-			<a href="<?php echo esc_url( home_url( '/noticias/' ) ); ?>" class="<?php echo ( is_home() || is_archive() || is_single() ) ? 'is-active' : ''; ?>">Noticias</a>
-			<a href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>" class="<?php echo is_page( 'en-vivo' ) ? 'is-active' : ''; ?>">En Vivo</a>
-			<a href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>" class="is-highlight <?php echo is_page( 'loterias' ) ? 'is-active' : ''; ?>">🎟️ Loterías</a>
-			<a href="<?php echo esc_url( home_url( '/casino/' ) ); ?>" class="<?php echo is_page( 'casino' ) ? 'is-active' : ''; ?>">Casino <small>(Pronto)</small></a>
+			<a class="sbp-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Sportsbet Parlay">
+				<img
+					src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-official.jpg' ); ?>"
+					alt="Sportsbet Parlay"
+					class="sbp-brand__logo"
+					width="156"
+					height="46"
+				/>
+			</a>
+		</div>
+
+		<!-- Menú Horizontal Deportivo Único con Mega-Dropdown estilo ESPN (cero repeticiones) -->
+		<nav class="sbp-mega-nav" aria-label="Deportes y competiciones">
+			<?php foreach ( $mega_menus as $m_key => $m_data ) : ?>
+				<div class="sbp-mega-item" data-mega-item>
+					<a class="sbp-mega-item__link" href="<?php echo esc_url( $m_data['url'] ); ?>">
+						<?php echo esc_html( $m_data['label'] ); ?>
+					</a>
+
+					<div class="sbp-mega-drop" role="region" aria-label="Submenú <?php echo esc_attr( $m_data['label'] ); ?>">
+						<div class="sbp-mega-drop__caret" aria-hidden="true"></div>
+						<div class="sbp-mega-drop__inner">
+							<div class="sbp-mega-drop__sidebar">
+								<?php foreach ( $m_data['sidebar'] as $s_link ) : ?>
+									<a href="<?php echo esc_url( $s_link[1] ); ?>"><?php echo esc_html( $s_link[0] ); ?></a>
+								<?php endforeach; ?>
+							</div>
+							<div class="sbp-mega-drop__comp">
+								<div class="sbp-mega-drop__comp-title">Competiciones</div>
+								<div class="sbp-mega-drop__grid">
+									<?php foreach ( $m_data['leagues'] as $lg ) :
+										$lg_url = ! empty( $lg['custom_url'] ) ? $lg['custom_url'] : $m_data['url'] . '?liga=' . $lg['slug'];
+										?>
+										<div class="sbp-mega-league">
+											<a class="sbp-mega-league__badge" href="<?php echo esc_url( $lg_url ); ?>" style="background: <?php echo esc_attr( $lg['bg'] ); ?>;">
+												<?php echo esc_html( $lg['code'] ); ?>
+											</a>
+											<div class="sbp-mega-league__info">
+												<a class="sbp-mega-league__name" href="<?php echo esc_url( $lg_url ); ?>">
+													<?php echo esc_html( $lg['name'] ); ?>
+												</a>
+												<div class="sbp-mega-league__links">
+													<a href="<?php echo esc_url( $base_live . '?liga=' . $lg['slug'] ); ?>">Resultados</a>
+													<span>|</span>
+													<a href="<?php echo esc_url( $base_live . '?liga=' . $lg['slug'] . '#posiciones' ); ?>">Posiciones</a>
+													<span>|</span>
+													<a href="<?php echo esc_url( $lg_url ); ?>">Calendario</a>
+												</div>
+											</div>
+										</div>
+									<?php endforeach; ?>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			<?php endforeach; ?>
 		</nav>
 
+		<!-- Accesos de Plataforma (En Vivo, Loterías, Casino, Billetera) -->
 		<div class="sbp-header__actions">
+			<a class="sbp-header-pill sbp-header-pill--live <?php echo is_page( 'en-vivo' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( $base_live ); ?>">
+				<span class="sbp-live-dot" aria-hidden="true"></span>
+				En Vivo <small>(<?php echo esc_html( (string) $live_count ); ?>)</small>
+			</a>
+			<a class="sbp-header-pill sbp-header-pill--loto <?php echo is_page( 'loterias' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
+				🎟️ Loterías
+			</a>
+			<a class="sbp-header-pill sbp-header-pill--casino <?php echo is_page( 'casino' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/casino/' ) ); ?>">
+				Casino
+			</a>
+
 			<?php if ( is_user_logged_in() && $wallet ) : ?>
 				<a class="sbp-wallet-chip" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
 					<span>Saldo:</span>
-					<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?> <?php echo esc_html( $wallet['currency'] ); ?></strong>
+					<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?></strong>
 				</a>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--green" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Recargar</a>
 			<?php else : ?>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--ghost" href="<?php echo esc_url( wp_login_url( home_url( '/mi-cuenta/' ) ) ); ?>">Entrar</a>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( wp_registration_url() ); ?>">Registro +18</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-hide-xs" href="<?php echo esc_url( wp_login_url( home_url( '/mi-cuenta/' ) ) ); ?>">Entrar</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( wp_registration_url() ); ?>">+18</a>
 			<?php endif; ?>
-
-			<button type="button" class="sbp-menu-toggle" data-sbp-menu-toggle aria-label="Abrir menú" aria-expanded="false">☰</button>
 		</div>
 	</div>
-
-	<nav class="sbp-mobile-nav" data-sbp-mobile-nav aria-label="Menú móvil">
-		<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Inicio</a>
-		<a href="<?php echo esc_url( home_url( '/noticias/' ) ); ?>">Noticias Deportivas</a>
-		<a href="<?php echo esc_url( home_url( '/noticias/futbol/' ) ); ?>">⚽ Fútbol</a>
-		<a href="<?php echo esc_url( home_url( '/noticias/beisbol/' ) ); ?>">⚾ Béisbol</a>
-		<a href="<?php echo esc_url( home_url( '/noticias/tenis/' ) ); ?>">🎾 Tenis</a>
-		<a href="<?php echo esc_url( home_url( '/noticias/formula-1/' ) ); ?>">🏎️ Fórmula 1</a>
-		<a href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">🔴 Partidos en Vivo</a>
-		<a href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">🎟️ Loterías y Apuestas</a>
-		<a href="<?php echo esc_url( home_url( '/casino/' ) ); ?>">🎰 Casino Online (Fase 2)</a>
-		<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">💳 Mi Cuenta y Billetera</a>
-	</nav>
 </header>
+
+<?php get_template_part( 'template-parts/mega-menu' ); ?>
