@@ -83,9 +83,8 @@ $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_G
 					Método de pago
 					<select name="method">
 						<option value="Pago Móvil">Pago Móvil</option>
-						<option value="Zelle">Zelle</option>
-						<option value="Binance Pay / USDT">Binance Pay / USDT</option>
-						<option value="Transferencia Bancaria">Transferencia Bancaria</option>
+						<option value="Banco de Venezuela">Banco de Venezuela</option>
+						<option value="Bancamiga">Bancamiga</option>
 					</select>
 				</label>
 				<label>
@@ -109,14 +108,13 @@ $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_G
 					Método de retiro
 					<select name="method">
 						<option value="Pago Móvil">Pago Móvil</option>
-						<option value="Zelle">Zelle</option>
-						<option value="USDT TRC20">USDT TRC20</option>
-						<option value="Transferencia Bancaria">Transferencia Bancaria</option>
+						<option value="Banco de Venezuela">Banco de Venezuela</option>
+						<option value="Bancamiga">Bancamiga</option>
 					</select>
 				</label>
 				<label>
 					Datos de cuenta destino
-					<input type="text" name="destination" placeholder="Teléfono / Correo / Wallet destino" required />
+					<input type="text" name="destination" placeholder="Teléfono Pago Móvil / Cuenta Banco de Venezuela o Bancamiga" required />
 				</label>
 				<button type="submit" class="sbp-btn sbp-btn--dark sbp-btn--block">Solicitar Retiro</button>
 			</form>

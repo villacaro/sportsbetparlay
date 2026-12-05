@@ -52,7 +52,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<h4>Legal y Métodos</h4>
 				<ul>
 					<li><a href="<?php echo esc_url( home_url( '/juego-responsable/' ) ); ?>">Juego Responsable (+18)</a></li>
-					<li><span>Pago Móvil · Zelle · USDT · Bancos</span></li>
+					<li><span>Pago Móvil · Banco de Venezuela · Bancamiga</span></li>
 					<li><span>soporte@sportsbetparlay.com</span></li>
 				</ul>
 			</div>

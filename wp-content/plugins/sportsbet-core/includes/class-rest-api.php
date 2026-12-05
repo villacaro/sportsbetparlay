@@ -227,7 +227,7 @@ final class SBP_REST_API {
 	public static function request_withdrawal( WP_REST_Request $request ): WP_REST_Response {
 		$params = $request->get_json_params();
 		$amount = isset( $params['amount'] ) ? (float) $params['amount'] : 0.0;
-		$method = isset( $params['method'] ) ? sanitize_text_field( (string) $params['method'] ) : 'Transferencia';
+		$method = isset( $params['method'] ) ? sanitize_text_field( (string) $params['method'] ) : 'Pago Móvil';
 		$dest   = isset( $params['destination'] ) ? sanitize_text_field( (string) $params['destination'] ) : '';
 
 		$result = SBP_Payments::create_withdrawal_request( get_current_user_id(), $amount, $method, $dest );

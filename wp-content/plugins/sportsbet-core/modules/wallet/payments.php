@@ -17,12 +17,26 @@ final class SBP_Payments {
 	}
 
 	/**
+	 * Métodos de pago autorizados en Sportsbet Parlay (Venezuela).
+	 *
+	 * @return array<int, string>
+	 */
+	public static function allowed_methods(): array {
+		return array( 'Pago Móvil', 'Banco de Venezuela', 'Bancamiga' );
+	}
+
+	/**
 	 * Registra una solicitud de recarga pendiente de verificación por operador.
 	 *
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function create_deposit_request( int $user_id, float $amount, string $method, string $reference ) {
 		global $wpdb;
+
+		$method = sanitize_text_field( $method );
+		if ( ! in_array( $method, self::allowed_methods(), true ) ) {
+			return new WP_Error( 'sbp_invalid_method', __( 'Método no autorizado. Usa Pago Móvil, Banco de Venezuela o Bancamiga.', 'sportsbet-core' ) );
+		}
 
 		$amount = round( $amount, 2 );
 		if ( $user_id <= 0 || $amount < 5.0 || $amount > 50000.0 ) {
@@ -63,6 +77,11 @@ final class SBP_Payments {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function create_withdrawal_request( int $user_id, float $amount, string $method, string $destination ) {
+		$method = sanitize_text_field( $method );
+		if ( ! in_array( $method, self::allowed_methods(), true ) ) {
+			return new WP_Error( 'sbp_invalid_method', __( 'Método de retiro no autorizado. Usa Pago Móvil, Banco de Venezuela o Bancamiga.', 'sportsbet-core' ) );
+		}
+
 		$amount = round( $amount, 2 );
 		if ( $amount < 10.0 ) {
 			return new WP_Error( 'sbp_min_withdrawal', __( 'El monto mínimo de retiro es de $10.00.', 'sportsbet-core' ) );
@@ -241,7 +260,7 @@ final class SBP_Payments {
 		check_admin_referer( 'sbp_withdrawal_action', 'sbp_withdrawal_nonce' );
 
 		$amount = isset( $_POST['amount'] ) ? (float) wp_unslash( $_POST['amount'] ) : 0.0;
-		$method = isset( $_POST['method'] ) ? sanitize_text_field( wp_unslash( $_POST['method'] ) ) : 'Transferencia Bancaria';
+		$method = isset( $_POST['method'] ) ? sanitize_text_field( wp_unslash( $_POST['method'] ) ) : 'Pago Móvil';
 		$dest   = isset( $_POST['destination'] ) ? sanitize_text_field( wp_unslash( $_POST['destination'] ) ) : '';
 
 		$res = self::create_withdrawal_request( get_current_user_id(), $amount, $method, $dest );
