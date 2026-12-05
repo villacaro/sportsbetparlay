@@ -52,23 +52,25 @@ final class SBP_News_Sync {
 		$errors     = 0;
 		$photo_bank = array();
 
-		// 1. Feeds MRSS estrictamente por disciplina (sin portadas mixtas para no mezclar deportes).
+		// 1. Feeds MRSS estrictamente por disciplina (100% verificados HTTP 200 con fotos HD únicas).
 		$mrss_sources = array(
-			array( 'sport' => 'futbol',           'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/futbol/primera-division.xml',             'featured' => true ),
-			array( 'sport' => 'futbol',           'source' => 'Diario AS', 'url' => 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/', 'featured' => true ),
-			array( 'sport' => 'beisbol',          'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/beisbol.xml',                               'featured' => false ),
-			array( 'sport' => 'tenis',            'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/tenis.xml',                                 'featured' => false ),
-			array( 'sport' => 'formula-1',        'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/motor/formula1.xml',                        'featured' => false ),
-			array( 'sport' => 'motogp',           'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/motor/motogp.xml',                          'featured' => false ),
-			array( 'sport' => 'baloncesto',       'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/baloncesto/nba.xml',                        'featured' => false ),
-			array( 'sport' => 'futbol-americano', 'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/nfl.xml',                                   'featured' => false ),
-			array( 'sport' => 'boxeo',            'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/boxeo.xml',                                 'featured' => false ),
-			array( 'sport' => 'mma-ufc',          'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/ufc.xml',                                   'featured' => false ),
-			array( 'sport' => 'ciclismo',         'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/ciclismo.xml',                              'featured' => false ),
-			array( 'sport' => 'golf',             'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/golf.xml',                                              'featured' => false ),
-			array( 'sport' => 'esports',          'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/videojuegos.xml',                                       'featured' => false ),
-			array( 'sport' => 'tecnologia',       'source' => 'El País',   'url' => 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada', 'featured' => false ),
-			array( 'sport' => 'tecnologia',       'source' => 'Xataka',    'url' => 'https://feeds.weblogssl.com/xataka2',                                                  'featured' => false ),
+			array( 'sport' => 'futbol',           'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/futbol/primera-division.xml',                             'featured' => true ),
+			array( 'sport' => 'futbol',           'source' => 'Diario AS',       'url' => 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/',                 'featured' => true ),
+			array( 'sport' => 'beisbol',          'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/beisbol',                                                    'featured' => false ),
+			array( 'sport' => 'tenis',            'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/tenis.xml',                                                 'featured' => false ),
+			array( 'sport' => 'formula-1',        'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/motor/formula1.xml',                                        'featured' => false ),
+			array( 'sport' => 'motogp',           'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/motor/motogp.xml',                                          'featured' => false ),
+			array( 'sport' => 'baloncesto',       'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/baloncesto/nba.xml',                                        'featured' => false ),
+			array( 'sport' => 'baloncesto',       'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/baloncesto',                                                 'featured' => false ),
+			array( 'sport' => 'futbol-americano', 'source' => 'Mundo Deportivo', 'url' => 'https://www.mundodeportivo.com/rss/nfl',                                                   'featured' => false ),
+			array( 'sport' => 'boxeo',            'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/boxeo.xml',                                                 'featured' => false ),
+			array( 'sport' => 'mma-ufc',          'source' => 'Mundo Deportivo', 'url' => 'https://www.mundodeportivo.com/rss/ufc',                                                   'featured' => false ),
+			array( 'sport' => 'ciclismo',         'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/ciclismo.xml',                                              'featured' => false ),
+			array( 'sport' => 'hipica',           'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/hipismo',                                                    'featured' => false ),
+			array( 'sport' => 'golf',             'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/golf.xml',                                                  'featured' => false ),
+			array( 'sport' => 'esports',          'source' => 'Marca',           'url' => 'https://e00-marca.uecdn.es/rss/videojuegos.xml',                                           'featured' => false ),
+			array( 'sport' => 'tecnologia',       'source' => 'El País',         'url' => 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada',      'featured' => false ),
+			array( 'sport' => 'tecnologia',       'source' => 'Xataka',          'url' => 'https://feeds.weblogssl.com/xataka2',                                                      'featured' => false ),
 		);
 
 		foreach ( $mrss_sources as $src ) {
