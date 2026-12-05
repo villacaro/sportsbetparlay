@@ -1002,4 +1002,36 @@
       window.prompt('Copia este enlace:', url);
     }
   });
+
+  // 9. Botón 1-clic "Auto-Publicar: ACTIVO / PAUSADO" (solo visible para Administradores).
+  document.querySelectorAll('[data-sbp-autopub-toggle]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!cfg.restUrl) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${cfg.restUrl}social/toggle`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-WP-Nonce': cfg.nonce || '',
+          },
+          body: JSON.stringify({}),
+        });
+        const data = await res.json();
+        if (res.ok && typeof data.active === 'boolean') {
+          const on = data.active;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          const lbl = btn.querySelector('.sbp-autopub-toggle__label');
+          if (lbl) {
+            lbl.textContent = on ? 'Auto-Publicar: ACTIVO' : 'Auto-Publicar: PAUSADO';
+          }
+        }
+      } catch (err) {
+        // Silencioso en caso de fallo de red.
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
 })();

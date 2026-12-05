@@ -26,6 +26,7 @@ final class SBP_Social_Autoposter {
 		add_action( 'admin_menu', array( __CLASS__, 'register_admin_page' ), 30 );
 		add_action( 'admin_post_sbp_save_social_settings', array( __CLASS__, 'handle_save_settings' ) );
 		add_action( 'admin_post_sbp_test_social_post', array( __CLASS__, 'handle_test_post' ) );
+		add_action( 'admin_post_sbp_toggle_autopublish', array( __CLASS__, 'handle_toggle_autopublish' ) );
 		add_action( 'admin_post_sbp_x_oauth_start', array( __CLASS__, 'handle_x_oauth_start' ) );
 		add_action( 'admin_post_sbp_x_oauth_callback', array( __CLASS__, 'handle_x_oauth_callback' ) );
 
@@ -710,6 +711,66 @@ final class SBP_Social_Autoposter {
 		exit;
 	}
 
+	public static function is_auto_publish_active(): bool {
+		$cfg = self::get_settings();
+		return ! empty( $cfg['x_enabled'] ) || ! empty( $cfg['ig_enabled'] );
+	}
+
+	/**
+	 * Alterna el estado global de Auto-Publicación (X e Instagram) con 1 clic.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function toggle_auto_publish( ?bool $desired = null ): array {
+		$cfg       = self::get_settings();
+		$new_state = null === $desired ? ! self::is_auto_publish_active() : $desired;
+
+		$cfg['x_enabled'] = $new_state;
+		if ( ! $new_state ) {
+			$cfg['ig_enabled'] = false;
+		} elseif ( '' !== trim( (string) $cfg['ig_account_id'] ) && '' !== trim( (string) $cfg['ig_access_token'] ) ) {
+			$cfg['ig_enabled'] = true;
+		}
+
+		update_option( self::OPTION_KEY, $cfg, false );
+
+		return self::get_status_payload( $cfg );
+	}
+
+	/**
+	 * @param array<string, mixed>|null $cfg
+	 * @return array<string, mixed>
+	 */
+	public static function get_status_payload( ?array $cfg = null ): array {
+		if ( null === $cfg ) {
+			$cfg = self::get_settings();
+		}
+		$active = ! empty( $cfg['x_enabled'] ) || ! empty( $cfg['ig_enabled'] );
+		return array(
+			'ok'          => true,
+			'active'      => $active,
+			'x_enabled'   => ! empty( $cfg['x_enabled'] ),
+			'ig_enabled'  => ! empty( $cfg['ig_enabled'] ),
+			'x_account'   => '' !== $cfg['x_connected_username'] ? '@' . (string) $cfg['x_connected_username'] : '@SportsbetOficia',
+			'x_connected' => '' !== $cfg['x_oauth2_access'] || '' !== $cfg['x_access_token'],
+			'ig_ready'    => '' !== $cfg['ig_account_id'] && '' !== $cfg['ig_access_token'],
+			'today_x'     => self::count_today_posts( 'x' ),
+			'limit_x'     => (int) $cfg['x_daily_limit'],
+			'today_ig'    => self::count_today_posts( 'instagram' ),
+			'limit_ig'    => (int) $cfg['ig_daily_limit'],
+		);
+	}
+
+	public static function handle_toggle_autopublish(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Sin permisos.' );
+		}
+		check_admin_referer( 'sbp_toggle_autopublish_nonce' );
+		self::toggle_auto_publish();
+		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-social-autoposter', 'sbp_saved' => '1' ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
 	public static function handle_test_post(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Sin permisos.' );
@@ -731,9 +792,82 @@ final class SBP_Social_Autoposter {
 		$cfg          = self::get_settings();
 		$logs         = get_option( self::LOG_KEY, array() );
 		$redirect_uri = self::get_oauth2_redirect_uri();
+		$is_active    = self::is_auto_publish_active();
+		$rest_toggle  = esc_url_raw( rest_url( 'sbp/v1/social/toggle' ) );
+		$rest_nonce   = wp_create_nonce( 'wp_rest' );
+		$today_x      = self::count_today_posts( 'x' );
+		$today_ig     = self::count_today_posts( 'instagram' );
 		?>
 		<div class="wrap">
-			<h1>Sportsbet Parlay — Auto-Publicación en X (@SportsbetOficia) e Instagram</h1>
+			<style>
+				.sbp-autopub-hero{max-width:948px;background:linear-gradient(135deg,#1E1B4B 0%,#17153B 100%);color:#fff;border-radius:14px;padding:18px 22px;margin:12px 0 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 12px 28px rgba(23,21,59,.22)}
+				.sbp-autopub-hero__title{margin:0;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.01em}
+				.sbp-autopub-hero__meta{margin:4px 0 0;font-size:12.5px;color:#C7D2FE}
+				.sbp-autopub-btn{display:inline-flex;align-items:center;gap:10px;border:none;border-radius:12px;padding:11px 22px;font-size:14.5px;font-weight:800;letter-spacing:.01em;color:#fff;cursor:pointer;transition:transform .14s ease,box-shadow .18s ease,background .18s ease}
+				.sbp-autopub-btn:hover{transform:translateY(-1px)}
+				.sbp-autopub-btn:disabled{opacity:.7;cursor:wait}
+				.sbp-autopub-btn--on{background:#10A37F;box-shadow:0 6px 22px rgba(16,185,129,.48)}
+				.sbp-autopub-btn--on:hover{background:#0E916F}
+				.sbp-autopub-btn--off{background:#475569;box-shadow:0 4px 14px rgba(15,23,42,.35)}
+				.sbp-autopub-btn--off:hover{background:#334155}
+				.sbp-autopub-btn__icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px}
+				.sbp-autopub-btn__stop{width:13px;height:13px;border-radius:3px;background:#E2E8F0;display:inline-block}
+				.sbp-autopub-btn__play{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid #F8FAFC;display:inline-block;margin-left:2px}
+			</style>
+
+			<div class="sbp-autopub-hero">
+				<div>
+					<h1 class="sbp-autopub-hero__title">Sportsbet Parlay — Auto-Publicación X &amp; Instagram</h1>
+					<p class="sbp-autopub-hero__meta">
+						Cuenta X: <strong><?php echo '' !== $cfg['x_connected_username'] ? '@' . esc_html( (string) $cfg['x_connected_username'] ) : '@SportsbetOficia'; ?></strong>
+						· Hoy en X: <strong><?php echo esc_html( (string) $today_x ); ?>/<?php echo esc_html( (string) $cfg['x_daily_limit'] ); ?></strong>
+						· Hoy en IG: <strong><?php echo esc_html( (string) $today_ig ); ?>/<?php echo esc_html( (string) $cfg['ig_daily_limit'] ); ?></strong>
+					</p>
+				</div>
+				<button
+					type="button"
+					id="sbp-admin-autopub-btn"
+					class="sbp-autopub-btn <?php echo $is_active ? 'sbp-autopub-btn--on' : 'sbp-autopub-btn--off'; ?>"
+					data-active="<?php echo $is_active ? '1' : '0'; ?>"
+					aria-pressed="<?php echo $is_active ? 'true' : 'false'; ?>"
+				>
+					<span class="sbp-autopub-btn__icon" aria-hidden="true">
+						<span class="<?php echo $is_active ? 'sbp-autopub-btn__stop' : 'sbp-autopub-btn__play'; ?>"></span>
+					</span>
+					<span class="sbp-autopub-btn__text"><?php echo $is_active ? 'Auto-Publicar: ACTIVO' : 'Auto-Publicar: PAUSADO'; ?></span>
+				</button>
+			</div>
+
+			<script>
+			(function(){
+				var btn = document.getElementById('sbp-admin-autopub-btn');
+				if (!btn) return;
+				btn.addEventListener('click', function(){
+					btn.disabled = true;
+					fetch(<?php echo wp_json_encode( $rest_toggle ); ?>, {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': <?php echo wp_json_encode( $rest_nonce ); ?> },
+						body: JSON.stringify({})
+					})
+					.then(function(r){ return r.json(); })
+					.then(function(data){
+						if (typeof data.active === 'boolean') {
+							var on = data.active;
+							btn.setAttribute('data-active', on ? '1' : '0');
+							btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+							btn.className = 'sbp-autopub-btn ' + (on ? 'sbp-autopub-btn--on' : 'sbp-autopub-btn--off');
+							btn.querySelector('.sbp-autopub-btn__icon').innerHTML = on ? '<span class="sbp-autopub-btn__stop"></span>' : '<span class="sbp-autopub-btn__play"></span>';
+							btn.querySelector('.sbp-autopub-btn__text').textContent = on ? 'Auto-Publicar: ACTIVO' : 'Auto-Publicar: PAUSADO';
+							var xChk = document.querySelector('input[name="x_enabled"]');
+							if (xChk) xChk.checked = !!data.x_enabled;
+							var igChk = document.querySelector('input[name="ig_enabled"]');
+							if (igChk) igChk.checked = !!data.ig_enabled;
+						}
+					})
+					.finally(function(){ btn.disabled = false; });
+				});
+			})();
+			</script>
 			<?php if ( ! empty( $_GET['sbp_saved'] ) ) : ?>
 				<div class="notice notice-success is-dismissible"><p>Configuración guardada correctamente.</p></div>
 			<?php endif; ?>

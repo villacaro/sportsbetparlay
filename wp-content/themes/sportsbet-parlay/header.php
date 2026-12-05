@@ -184,6 +184,39 @@ $mega_menus = array(
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
+<?php
+if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposter' ) ) :
+	$sbp_social_status = SBP_Social_Autoposter::get_status_payload();
+	$sbp_auto_on       = ! empty( $sbp_social_status['active'] );
+	?>
+	<div class="sbp-admin-social-bar" role="region" aria-label="Control de Auto-Publicación en Redes">
+		<div class="sbp-container sbp-admin-social-bar__inner">
+			<div class="sbp-admin-social-bar__left">
+				<span class="sbp-admin-social-bar__badge">ADMIN</span>
+				<span class="sbp-admin-social-bar__info">
+					Redes: <strong><?php echo esc_html( (string) $sbp_social_status['x_account'] ); ?></strong>
+					· X hoy: <strong><?php echo esc_html( (string) $sbp_social_status['today_x'] ); ?>/<?php echo esc_html( (string) $sbp_social_status['limit_x'] ); ?></strong>
+					· IG hoy: <strong><?php echo esc_html( (string) $sbp_social_status['today_ig'] ); ?>/<?php echo esc_html( (string) $sbp_social_status['limit_ig'] ); ?></strong>
+				</span>
+			</div>
+			<div class="sbp-admin-social-bar__right">
+				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-social-autoposter' ) ); ?>">
+					Configurar X / IG
+				</a>
+				<button
+					type="button"
+					class="sbp-autopub-toggle <?php echo $sbp_auto_on ? 'is-active' : ''; ?>"
+					data-sbp-autopub-toggle
+					aria-pressed="<?php echo $sbp_auto_on ? 'true' : 'false'; ?>"
+				>
+					<span class="sbp-autopub-toggle__icon" aria-hidden="true"></span>
+					<span class="sbp-autopub-toggle__label"><?php echo $sbp_auto_on ? 'Auto-Publicar: ACTIVO' : 'Auto-Publicar: PAUSADO'; ?></span>
+				</button>
+			</div>
+		</div>
+	</div>
+<?php endif; ?>
+
 <?php get_template_part( 'template-parts/live-ticker' ); ?>
 
 <header class="sbp-header" data-sbp-header>

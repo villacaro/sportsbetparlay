@@ -5771,3 +5771,113 @@ h1, h2, h3, h4, h5, h6,
     display: inline-flex;
   }
 }
+
+/* Barra superior exclusiva para Administradores: Botón Auto-Publicar X / IG */
+.sbp-admin-social-bar {
+  background: linear-gradient(90deg, #1A1846 0%, #24215E 50%, #1A1846 100%);
+  border-bottom: 1px solid rgba(129, 140, 248, 0.22);
+  color: #E2E8F0;
+  font-size: 0.8rem;
+  padding: 7px 0;
+}
+
+.sbp-admin-social-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sbp-admin-social-bar__left,
+.sbp-admin-social-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sbp-admin-social-bar__badge {
+  background: rgba(129, 140, 248, 0.22);
+  border: 1px solid rgba(165, 180, 252, 0.35);
+  color: #C7D2FE;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.sbp-admin-social-bar__info strong {
+  color: #FFFFFF;
+}
+
+.sbp-admin-social-bar__cfg {
+  color: #C7D2FE;
+  font-weight: 600;
+  font-size: 0.78rem;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(199, 210, 254, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sbp-admin-social-bar__cfg:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.sbp-autopub-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  border-radius: 11px;
+  padding: 8px 18px;
+  font-family: var(--sbp-font-sans);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  background: #475569;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sbp-autopub-toggle:hover {
+  transform: translateY(-1px);
+  background: #334155;
+}
+
+.sbp-autopub-toggle.is-active {
+  background: #10A37F;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+}
+
+.sbp-autopub-toggle.is-active:hover {
+  background: #0E916F;
+}
+
+.sbp-autopub-toggle:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.sbp-autopub-toggle__icon {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 9px solid #F1F5F9;
+}
+
+.sbp-autopub-toggle.is-active .sbp-autopub-toggle__icon {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 3px;
+  background: #E2E8F0;
+}

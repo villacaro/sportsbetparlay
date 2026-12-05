@@ -134,6 +134,30 @@ final class SBP_REST_API {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/social/status',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_social_status' ),
+				'permission_callback' => static function (): bool {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/social/toggle',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'toggle_social_autopublish' ),
+				'permission_callback' => static function (): bool {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -297,6 +321,25 @@ final class SBP_REST_API {
 	public static function get_arrejuntao_results( WP_REST_Request $request ): WP_REST_Response {
 		$date     = sanitize_text_field( (string) ( $request->get_param( 'date' ) ?: '' ) );
 		$data     = SBP_Lottery_CPT::get_official_arrejuntao_results( $date );
+		$response = new WP_REST_Response( $data, 200 );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
+	}
+
+	public static function get_social_status(): WP_REST_Response {
+		$data     = class_exists( 'SBP_Social_Autoposter' ) ? SBP_Social_Autoposter::get_status_payload() : array( 'ok' => false );
+		$response = new WP_REST_Response( $data, 200 );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
+	}
+
+	public static function toggle_social_autopublish( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! class_exists( 'SBP_Social_Autoposter' ) ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'Módulo social no disponible.' ), 500 );
+		}
+		$params  = $request->get_json_params();
+		$desired = ( is_array( $params ) && array_key_exists( 'active', $params ) ) ? (bool) $params['active'] : null;
+		$data    = SBP_Social_Autoposter::toggle_auto_publish( $desired );
 		$response = new WP_REST_Response( $data, 200 );
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
 		return $response;
