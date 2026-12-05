@@ -22,8 +22,11 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 		// 2. Bloques Pareados de a Dos Cards Iguales por Categoría (Béisbol | Tenis, F1 | Baloncesto/NFL, Combate | Ciclismo/Hípica/eSports + Directorio 16 deportes).
 		get_template_part( 'template-parts/paired-sport-showcases' );
 
-		// 3. Tablero de Resultados Oficiales por Liga (Champions, Premier, LaLiga EA Sports actualizados a la fecha).
+		// 3. Tablero de Resultados Oficiales por Liga (FIFA / Selecciones, LaLiga, Champions, Premier, MLB, NBA).
 		get_template_part( 'template-parts/league-results' );
+
+		// 3A. Centro Deportivo En Vivo + Cabina de Comentaristas (justo debajo de Resultados Oficiales / FIFA).
+		get_template_part( 'template-parts/live-studio' );
 
 		// 3B. Sección Editorial de Tecnología (2 columnas × 3 filas con miniatura a la izquierda).
 		get_template_part( 'template-parts/tech-section' );

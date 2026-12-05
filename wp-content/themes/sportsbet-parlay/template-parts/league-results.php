@@ -21,12 +21,12 @@ $first_key     = array_key_first( $league_boards );
 				<span class="sbp-live-dot" aria-hidden="true"></span>
 				JORNADA ACTUALIZADA · <?php echo esc_html( strtoupper( wp_date( 'd M Y' ) ) ); ?>
 			</span>
-			<h2 class="sbp-section-title" style="margin-top:4px;">Resultados Oficiales por Liga</h2>
+			<h2 class="sbp-section-title" style="margin-top:4px;">Resultados Oficiales FIFA y por Liga</h2>
 		</div>
 
 		<div class="sbp-results-pro__head-right">
 			<span class="sbp-results-pro__rg">+18. Juega de forma responsable.</span>
-			<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">
+			<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="#cabina-en-vivo">
 				Ir a Cabina En Vivo &rsaquo;
 			</a>
 		</div>

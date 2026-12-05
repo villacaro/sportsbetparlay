@@ -36,7 +36,7 @@ $sports    = array(
 			</div>
 			<div class="sbp-live-hero-modern__right">
 				<img src="<?php echo esc_url( $logo_url ); ?>" alt="Sportsbet Parlay" class="sbp-live-hero-modern__logo" />
-				<span class="sbp-live-hero-modern__time">🕒 <?php echo esc_html( wp_date( 'd M Y · H:i' ) ); ?> (VET)</span>
+				<span class="sbp-live-hero-modern__time"><?php echo esc_html( wp_date( 'd M Y · H:i' ) ); ?> (VET)</span>
 			</div>
 		</div>
 	</div>
@@ -52,8 +52,8 @@ $sports    = array(
 					</p>
 				</div>
 				<div class="sbp-studio__audio-controls">
-					<button type="button" class="sbp-btn sbp-btn--primary" data-studio-play>🔊 Escuchar Narración en Vivo</button>
-					<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-studio-stop hidden>⏹ Detener Audio</button>
+					<button type="button" class="sbp-btn sbp-btn--primary" data-studio-play>Escuchar Narración en Vivo</button>
+					<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-studio-stop hidden>Detener Audio</button>
 				</div>
 			</div>
 
@@ -63,7 +63,7 @@ $sports    = array(
 					<div class="sbp-studio__pills">
 						<?php foreach ( $rosters as $slug => $r ) : ?>
 							<button type="button" class="sbp-chip <?php echo 'futbol' === $slug ? 'sbp-chip--accent' : ''; ?>" data-studio-sport="<?php echo esc_attr( $slug ); ?>">
-								<?php echo esc_html( $r['icon'] . ' ' . $r['sport_name'] ); ?>
+								<?php echo esc_html( $r['sport_name'] ); ?>
 							</button>
 						<?php endforeach; ?>
 					</div>
@@ -71,9 +71,9 @@ $sports    = array(
 				<div class="sbp-studio__group">
 					<span class="sbp-studio__label">Momento de transmisión:</span>
 					<div class="sbp-studio__pills">
-						<button type="button" class="sbp-chip" data-studio-phase="pre">📋 Pre-Partido</button>
-						<button type="button" class="sbp-chip sbp-chip--accent" data-studio-phase="live">🔴 Narración En Vivo</button>
-						<button type="button" class="sbp-chip" data-studio-phase="post">🎙️ Post-Partido</button>
+						<button type="button" class="sbp-chip" data-studio-phase="pre">Pre-Partido</button>
+						<button type="button" class="sbp-chip sbp-chip--accent" data-studio-phase="live">Narración En Vivo</button>
+						<button type="button" class="sbp-chip" data-studio-phase="post">Post-Partido</button>
 					</div>
 				</div>
 			</div>
