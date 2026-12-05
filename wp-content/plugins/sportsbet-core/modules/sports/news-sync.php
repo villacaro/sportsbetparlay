@@ -3,9 +3,9 @@
  * Módulo de Sincronización de Noticias Deportivas en Tiempo Real (`SBP_News_Sync`).
  *
  * Extrae automáticamente noticias actualizadas al día en español con fotografías REALES Y ÚNICAS por artículo:
- *  1) ESPN Deportes RSS en español (espn.com.ve/espn/rss/...) con <enclosure> HD único por nota
- *  2) ESPN Public Sports News API (fotos HD únicas por disciplina y respaldo para backfill sin repeticiones)
- *  3) Google News RSS en español (disciplinas complementarias: Hípica, Ciclismo, eSports, LVBP)
+ *  1) Feeds MRSS en español (Marca, Diario AS) — 100% compatibles con servidores cloud y con fotos HD únicas
+ *  2) Google News RSS en español (Hípica, LVBP, eSports y cobertura venezolana)
+ *  3) Backfill deduplicado: garantiza que dos tarjetas vecinas no repitan la misma imagen.
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ final class SBP_News_Sync {
 	}
 
 	/**
-	 * Ejecuta sincronización en tiempo real + asigna imágenes únicas a artículos sin foto.
+	 * Ejecuta sincronización en tiempo real + garantiza fotos únicas por noticia.
 	 *
 	 * @return array{imported: int, skipped: int, backfilled: int, errors: int, last_sync: string}
 	 */
@@ -52,59 +52,47 @@ final class SBP_News_Sync {
 		$errors     = 0;
 		$photo_bank = array();
 
-		// 1. ESPN Deportes RSS en Español (titulares en español + fotografía real única en <enclosure>).
-		$espn_rss = array(
-			array( 'sport' => 'futbol',           'url' => 'https://www.espn.com.ve/espn/rss/futbol/news',           'featured' => true ),
-			array( 'sport' => 'beisbol',          'url' => 'https://www.espn.com.ve/espn/rss/beisbol/news',          'featured' => true ),
-			array( 'sport' => 'tenis',            'url' => 'https://www.espn.com.ve/espn/rss/tenis/news',            'featured' => false ),
-			array( 'sport' => 'formula-1',        'url' => 'https://www.espn.com.ve/espn/rss/deportes-motor/news',   'featured' => false ),
-			array( 'sport' => 'baloncesto',       'url' => 'https://www.espn.com.ve/espn/rss/basquetbol/news',       'featured' => false ),
-			array( 'sport' => 'futbol-americano', 'url' => 'https://www.espn.com.ve/espn/rss/futbol-americano/news', 'featured' => false ),
-			array( 'sport' => 'boxeo',            'url' => 'https://www.espn.com.ve/espn/rss/boxeo/news',            'featured' => false ),
-			array( 'sport' => 'mma-ufc',          'url' => 'https://www.espn.com.ve/espn/rss/mma/news',              'featured' => false ),
-			array( 'sport' => 'golf',             'url' => 'https://www.espn.com.ve/espn/rss/golf/news',             'featured' => false ),
-			array( 'sport' => 'ciclismo',         'url' => 'https://www.espn.com.ve/espn/rss/ciclismo/news',         'featured' => false ),
+		// 1. Feeds MRSS deportivos en español verificados con fotos HD únicas.
+		$mrss_sources = array(
+			array( 'sport' => 'futbol',           'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/futbol/primera-division.xml',                         'featured' => true ),
+			array( 'sport' => 'futbol',           'source' => 'Diario AS', 'url' => 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/',             'featured' => true ),
+			array( 'sport' => 'beisbol',          'source' => 'Diario AS', 'url' => 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/masdeporte/beisbol/',         'featured' => true ),
+			array( 'sport' => 'beisbol',          'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/beisbol.xml',                                           'featured' => true ),
+			array( 'sport' => 'tenis',            'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/tenis.xml',                                             'featured' => false ),
+			array( 'sport' => 'formula-1',        'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/motor/formula1.xml',                                    'featured' => false ),
+			array( 'sport' => 'motogp',           'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/motor/motogp.xml',                                      'featured' => false ),
+			array( 'sport' => 'baloncesto',       'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/baloncesto/nba.xml',                                    'featured' => false ),
+			array( 'sport' => 'futbol-americano', 'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/nfl.xml',                                               'featured' => false ),
+			array( 'sport' => 'boxeo',            'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/boxeo.xml',                                             'featured' => false ),
+			array( 'sport' => 'mma-ufc',          'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/ufc.xml',                                               'featured' => false ),
+			array( 'sport' => 'ciclismo',         'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/ciclismo.xml',                                          'featured' => false ),
+			array( 'sport' => 'golf',             'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/golf.xml',                                              'featured' => false ),
+			array( 'sport' => 'esports',          'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/videojuegos.xml',                                       'featured' => false ),
+			array( 'sport' => 'futbol',           'source' => 'Marca',     'url' => 'https://e00-marca.uecdn.es/rss/portada.xml',                                           'featured' => true ),
 		);
 
-		foreach ( $espn_rss as $src ) {
-			$res = self::import_from_espn_rss( $src['url'], $src['sport'], $max_per_source, (bool) $src['featured'], $photo_bank );
+		foreach ( $mrss_sources as $src ) {
+			$res = self::import_from_mrss( $src['url'], $src['sport'], $src['source'], $max_per_source, (bool) $src['featured'], $photo_bank );
 			$imported += $res['imported'];
 			$skipped  += $res['skipped'];
 			$errors   += $res['errors'];
 		}
 
-		// 2. Recolectar banco adicional de fotos HD únicas desde ESPN JSON API (sin params inválidos).
-		$espn_json_pools = array(
-			'futbol'           => 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/news?limit=10',
-			'beisbol'          => 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/news?limit=10',
-			'tenis'            => 'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/news?limit=10',
-			'formula-1'        => 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/news?limit=10',
-			'baloncesto'       => 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=10',
-			'futbol-americano' => 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=8',
-			'mma-ufc'          => 'https://site.api.espn.com/apis/site/v2/sports/mma/ufc/news?limit=8',
-			'golf'             => 'https://site.api.espn.com/apis/site/v2/sports/golf/pga/news?limit=6',
-		);
-		foreach ( $espn_json_pools as $sp => $url ) {
-			self::collect_espn_json_photos( $url, $sp, $photo_bank );
-		}
-
-		// 3. Google News RSS en español para disciplinas complementarias (Hípica, eSports, MotoGP, LVBP).
+		// 2. Google News RSS en español para cobertura venezolana (LVBP, Hípica, Clásico del Caribe).
 		$google_sources = array(
-			array( 'sport' => 'hipica',  'query' => 'hipica carreras caballos clasico caribe venezuela' ),
-			array( 'sport' => 'esports', 'query' => 'esports league of legends counter strike torneo' ),
-			array( 'sport' => 'motogp',  'query' => 'MotoGP NASCAR carrera clasificacion' ),
-			array( 'sport' => 'beisbol', 'query' => 'LVBP beisbol venezolano leones magallanes' ),
+			array( 'sport' => 'hipica',  'query' => 'hipica carreras caballos clasico caribe la rinconada' ),
+			array( 'sport' => 'beisbol', 'query' => 'LVBP beisbol venezolano leones magallanes MLB' ),
 		);
 
 		foreach ( $google_sources as $gsrc ) {
 			$rss_url = 'https://news.google.com/rss/search?q=' . rawurlencode( $gsrc['query'] ) . '&hl=es-419&gl=VE&ceid=VE:es-419';
-			$res     = self::import_from_google_news_rss( $rss_url, $gsrc['sport'], 2, $photo_bank );
+			$res     = self::import_from_google_news_rss( $rss_url, $gsrc['sport'], 2 );
 			$imported += $res['imported'];
 			$skipped  += $res['skipped'];
 			$errors   += $res['errors'];
 		}
 
-		// 4. Backfill: asegurar que cada artículo existente sin foto reciba una imagen única no repetida.
+		// 3. Backfill deduplicado para entradas antiguas sin imagen propia.
 		$backfilled = self::backfill_unique_images( $photo_bank );
 
 		$now = current_time( 'mysql' );
@@ -120,12 +108,12 @@ final class SBP_News_Sync {
 	}
 
 	/**
-	 * Importa artículos en español y sus fotos HD reales desde ESPN Deportes RSS.
+	 * Importa artículos en español y sus fotos HD únicas desde feeds MRSS (Marca / Diario AS).
 	 *
 	 * @param array<string, array<int, string>> $photo_bank
 	 * @return array{imported: int, skipped: int, errors: int}
 	 */
-	private static function import_from_espn_rss( string $rss_url, string $sport_slug, int $limit, bool $featured, array &$photo_bank ): array {
+	private static function import_from_mrss( string $rss_url, string $sport_slug, string $source_name, int $limit, bool $featured, array &$photo_bank ): array {
 		$imported = 0;
 		$skipped  = 0;
 
@@ -162,33 +150,19 @@ final class SBP_News_Sync {
 			}
 
 			$link    = esc_url_raw( (string) $item->link );
-			$desc    = trim( wp_strip_all_tags( html_entity_decode( (string) $item->description, ENT_QUOTES, 'UTF-8' ) ) );
+			$raw_d   = (string) $item->description;
+			$desc    = trim( wp_strip_all_tags( html_entity_decode( $raw_d, ENT_QUOTES, 'UTF-8' ) ) );
+			$desc    = wp_trim_words( $desc ?: $title, 34 );
 			$pub_str = (string) $item->pubDate;
 			$pub_dt  = $pub_str ? gmdate( 'Y-m-d H:i:s', strtotime( $pub_str ) ) : current_time( 'mysql', true );
-			$guid    = 'espnrss_' . md5( (string) ( $item->guid ?: $title ) );
+			$guid    = 'mrss_' . md5( (string) ( $item->guid ?: $link ?: $title ) );
 
-			$image = '';
-			if ( isset( $item->enclosure ) ) {
-				$attrs = $item->enclosure->attributes();
-				if ( isset( $attrs['url'] ) ) {
-					$image = esc_url_raw( (string) $attrs['url'] );
-				}
-			}
-			if ( '' === $image ) {
-				$media = $item->children( 'media', true );
-				if ( $media && isset( $media->content ) ) {
-					$attrs = $media->content->attributes();
-					if ( isset( $attrs['url'] ) ) {
-						$image = esc_url_raw( (string) $attrs['url'] );
-					}
-				}
-			}
-
+			$image = self::extract_rss_image( $item, $raw_d );
 			if ( '' !== $image ) {
 				$photo_bank[ $sport_slug ][] = $image;
 			}
 
-			$saved = self::upsert_news_post( $guid, $title, $desc, $sport_slug, $image, $link, 'ESPN Deportes', $pub_dt, $featured );
+			$saved = self::upsert_news_post( $guid, $title, $desc, $sport_slug, $image, $link, $source_name, $pub_dt, $featured );
 			if ( 'imported' === $saved ) {
 				++$imported;
 			} elseif ( 'skipped' === $saved ) {
@@ -201,39 +175,47 @@ final class SBP_News_Sync {
 	}
 
 	/**
-	 * Recolecta URLs de fotografías deportivas reales desde ESPN JSON API para el banco sin duplicados.
-	 *
-	 * @param array<string, array<int, string>> $photo_bank
+	 * Extrae la imagen real de mayor calidad desde <media:content>, <media:thumbnail>, <enclosure> o HTML <img>.
 	 */
-	private static function collect_espn_json_photos( string $url, string $sport_slug, array &$photo_bank ): void {
-		$resp = wp_remote_get(
-			$url,
-			array(
-				'timeout'    => 6,
-				'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36',
-			)
-		);
-		if ( is_wp_error( $resp ) || 200 !== wp_remote_retrieve_response_code( $resp ) ) {
-			return;
-		}
-		$json = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
-		foreach ( (array) ( $json['articles'] ?? array() ) as $art ) {
-			foreach ( (array) ( $art['images'] ?? array() ) as $im ) {
-				if ( ! empty( $im['url'] ) ) {
-					$photo_bank[ $sport_slug ][] = esc_url_raw( (string) $im['url'] );
-					break;
+	private static function extract_rss_image( SimpleXMLElement $item, string $raw_desc ): string {
+		$media = $item->children( 'media', true );
+		if ( $media ) {
+			if ( isset( $media->content ) ) {
+				foreach ( $media->content as $mc ) {
+					$attrs = $mc->attributes();
+					if ( isset( $attrs['url'] ) && '' !== (string) $attrs['url'] ) {
+						return esc_url_raw( (string) $attrs['url'] );
+					}
+				}
+			}
+			if ( isset( $media->thumbnail ) ) {
+				$attrs = $media->thumbnail->attributes();
+				if ( isset( $attrs['url'] ) && '' !== (string) $attrs['url'] ) {
+					return esc_url_raw( (string) $attrs['url'] );
 				}
 			}
 		}
+
+		if ( isset( $item->enclosure ) ) {
+			$attrs = $item->enclosure->attributes();
+			if ( isset( $attrs['url'] ) && '' !== (string) $attrs['url'] ) {
+				return esc_url_raw( (string) $attrs['url'] );
+			}
+		}
+
+		if ( preg_match( '/<img[^>]+src=["\'](https?:\/\/[^"\']+)["\']/i', $raw_desc, $m ) ) {
+			return esc_url_raw( $m[1] );
+		}
+
+		return '';
 	}
 
 	/**
 	 * Importa titulares desde Google News RSS en español.
 	 *
-	 * @param array<string, array<int, string>> $photo_bank
 	 * @return array{imported: int, skipped: int, errors: int}
 	 */
-	private static function import_from_google_news_rss( string $rss_url, string $sport_slug, int $limit, array &$photo_bank ): array {
+	private static function import_from_google_news_rss( string $rss_url, string $sport_slug, int $limit ): array {
 		$imported = 0;
 		$skipped  = 0;
 
@@ -278,16 +260,7 @@ final class SBP_News_Sync {
 			$pub_dt   = $pub_str ? gmdate( 'Y-m-d H:i:s', strtotime( $pub_str ) ) : current_time( 'mysql', true );
 			$guid     = 'gnews_' . md5( $title );
 
-			$image = '';
-			$media = $item->children( 'media', true );
-			if ( $media && isset( $media->content ) ) {
-				$attrs = $media->content->attributes();
-				if ( isset( $attrs['url'] ) ) {
-					$image = esc_url_raw( (string) $attrs['url'] );
-				}
-			}
-
-			$saved = self::upsert_news_post( $guid, $title, $desc, $sport_slug, $image, $link, $source, $pub_dt, false );
+			$saved = self::upsert_news_post( $guid, $title, $desc, $sport_slug, '', $link, $source, $pub_dt, false );
 			if ( 'imported' === $saved ) {
 				++$imported;
 			} elseif ( 'skipped' === $saved ) {
@@ -300,7 +273,7 @@ final class SBP_News_Sync {
 	}
 
 	/**
-	 * Asigna una foto real única (no usada aún por otro artículo) a entradas sin `_sbp_external_image`.
+	 * Asigna una foto real única (no repetida) a entradas que todavía no tenían `_sbp_external_image`.
 	 *
 	 * @param array<string, array<int, string>> $photo_bank
 	 */
@@ -314,7 +287,7 @@ final class SBP_News_Sync {
 			array(
 				'post_type'      => 'post',
 				'post_status'    => 'publish',
-				'posts_per_page' => 80,
+				'posts_per_page' => 100,
 				'orderby'        => 'date',
 				'order'          => 'DESC',
 			)
