@@ -466,15 +466,17 @@ final class SBP_Lottery_CPT {
 					$norm_t   = ltrim( strtoupper( $raw_time ), '0' );
 
 					$parsed_draw = array(
-						'published'    => true,
-						'draw_number'  => (string) ( $draw['draw_number'] ?? '' ),
-						'draw_time'    => $raw_time,
-						'draw_date'    => (string) ( $draw['draw_date'] ?? $date ),
-						'triple_a'     => '',
-						'triple_b'     => '',
-						'triple_signo' => array( 'number' => '', 'code' => '', 'name' => '', 'icon' => '' ),
-						'el_pegadito'  => '',
-						'animalito'    => array( 'number' => '', 'name' => '', 'image' => '' ),
+						'published'      => true,
+						'draw_number'    => (string) ( $draw['draw_number'] ?? '' ),
+						'draw_time'      => $raw_time,
+						'draw_date'      => (string) ( $draw['draw_date'] ?? $date ),
+						'triple_a'       => '',
+						'triple_b'       => '',
+						'triple_signo'   => array( 'number' => '', 'code' => '', 'name' => '', 'icon' => '' ),
+						'el_arrimao'     => '',
+						'el_pegadito'    => '',
+						'animalito'      => array( 'number' => '', 'name' => '', 'image' => '' ),
+						'official_image' => (string) ( $draw['twitter_status']['image'] ?? '' ),
 					);
 
 					foreach ( (array) ( $draw['results'] ?? array() ) as $r ) {
@@ -498,12 +500,15 @@ final class SBP_Lottery_CPT {
 								'name'   => $zname,
 								'icon'   => $zicon,
 							);
+						} elseif ( 'el-arrimao' === $slug || str_contains( $name, 'arrimao' ) ) {
+							$parsed_draw['el_arrimao'] = $val;
 						} elseif ( 'el-pegadito' === $slug || str_contains( $name, 'pegadito' ) ) {
 							$parsed_draw['el_pegadito'] = $val;
 						} elseif ( 'animalito' === $slug || ! empty( $r['game']['has_symbols'] ) || str_contains( $name, 'animal' ) ) {
-							$aname = (string) ( $r['symbol']['name'] ?? '' );
-							$anum  = $val;
-							$aimg  = '' !== $anum ? 'https://www.elarrejuntao.com/images/animalitos/' . rawurlencode( $anum ) . '.png' : '';
+							$aname   = (string) ( $r['symbol']['name'] ?? '' );
+							$anum    = $val;
+							$api_img = trim( (string) ( $r['symbol']['image'] ?? '' ) );
+							$aimg    = '' !== $api_img ? $api_img : ( '' !== $anum ? 'https://www.elarrejuntao.com/images/animalitos/' . rawurlencode( $anum ) . '.png' : '' );
 							$parsed_draw['animalito'] = array(
 								'number' => $anum,
 								'name'   => $aname,
@@ -542,9 +547,11 @@ final class SBP_Lottery_CPT {
 					'draw_date'    => $date,
 					'triple_a'     => '',
 					'triple_b'     => '',
-					'triple_signo' => array( 'number' => '', 'code' => '', 'name' => '', 'icon' => '' ),
-					'el_pegadito'  => '',
-					'animalito'    => array( 'number' => '', 'name' => '', 'image' => '' ),
+					'triple_signo'   => array( 'number' => '', 'code' => '', 'name' => '', 'icon' => '' ),
+					'el_arrimao'     => '',
+					'el_pegadito'    => '',
+					'animalito'      => array( 'number' => '', 'name' => '', 'image' => '' ),
+					'official_image' => '',
 				);
 			}
 		}

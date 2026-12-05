@@ -1047,6 +1047,7 @@ final class SBP_Social_Autoposter {
 		$tb    = (string) ( $slot['triple_b'] ?? '---' );
 		$ts_n  = (string) ( $slot['triple_signo']['number'] ?? '---' );
 		$ts_c  = (string) ( $slot['triple_signo']['code'] ?? '' );
+		$arr   = (string) ( $slot['el_arrimao'] ?? '---' );
 		$peg   = (string) ( $slot['el_pegadito'] ?? '---' );
 		$an_n  = (string) ( $slot['animalito']['number'] ?? '' );
 		$an_nm = (string) ( $slot['animalito']['name'] ?? '' );
@@ -1058,6 +1059,7 @@ final class SBP_Social_Autoposter {
 			"Triple A: {$ta}",
 			"Triple B: {$tb}",
 			'Triple + Signo: ' . trim( $ts_n . ' ' . $ts_c ),
+			"El Arrimao: {$arr}",
 			"El Pegadito: {$peg}",
 			'Animalito: ' . trim( $an_n . ( '' !== $an_nm ? " ({$an_nm})" : '' ) ),
 			'',
@@ -1223,7 +1225,8 @@ final class SBP_Social_Autoposter {
 		imagerectangle( $im, 16, 16, $w - 17, $h - 17, $gold );
 		imagerectangle( $im, 20, 20, $w - 21, $h - 21, $gold );
 
-		// Estampar logo oficial de El Arrejuntao a la izquierda.
+		// Estampar logo oficial de El Arrejuntao a la izquierda (con transparencia alfa).
+		imagealphablending( $im, true );
 		$logo_path = get_template_directory() . '/assets/images/logo-el-arrejuntao.png';
 		if ( file_exists( $logo_path ) ) {
 			$logo_raw = @file_get_contents( $logo_path );
@@ -1231,19 +1234,6 @@ final class SBP_Social_Autoposter {
 			if ( false !== $logo_im ) {
 				imagecopyresampled( $im, $logo_im, 54, 115, 0, 0, 240, 240, imagesx( $logo_im ), imagesy( $logo_im ) );
 				imagedestroy( $logo_im );
-			}
-		}
-
-		// Descargar y estampar el animalito oficial a la derecha.
-		$a_url = (string) ( $slot['animalito']['image'] ?? '' );
-		if ( '' !== $a_url && preg_match( '#^https?://#i', $a_url ) ) {
-			$ares = wp_remote_get( $a_url, array( 'timeout' => 8 ) );
-			if ( ! is_wp_error( $ares ) && 200 === (int) wp_remote_retrieve_response_code( $ares ) ) {
-				$aim = @imagecreatefromstring( (string) wp_remote_retrieve_body( $ares ) );
-				if ( false !== $aim ) {
-					imagecopyresampled( $im, $aim, 910, 240, 0, 0, 220, 220, imagesx( $aim ), imagesy( $aim ) );
-					imagedestroy( $aim );
-				}
 			}
 		}
 
@@ -1260,36 +1250,66 @@ final class SBP_Social_Autoposter {
 		};
 
 		// Encabezado oficial.
-		$draw_txt( 28, 340, 74, $gold, 'RESULTADOS OFICIALES — EL ARREJUNTAO' );
+		$draw_txt( 27, 336, 70, $gold, 'RESULTADOS OFICIALES — EL ARREJUNTAO' );
 		$sub = 'Sorteo N° ' . ( $slot['draw_number'] ?? '' ) . '  ·  ' . ( $slot['draw_time'] ?? '' ) . '  ·  ' . ( $slot['draw_date'] ?? '' );
-		$draw_txt( 18, 340, 112, $gold_soft, $sub, false );
+		$draw_txt( 17, 336, 106, $gold_soft, $sub, false );
 
-		// Cajas de resultados.
+		// Cajas de resultados (5 modalidades oficiales: Triple A, Triple B, Triple+Signo, El Arrimao y El Pegadito).
 		$boxes = array(
-			array( 340, 145, 585, 295, 'TRIPLE A', (string) ( $slot['triple_a'] ?? '---' ), $white ),
-			array( 610, 145, 865, 295, 'TRIPLE B', (string) ( $slot['triple_b'] ?? '---' ), $white ),
-			array( 340, 320, 585, 470, 'TRIPLE + SIGNO', trim( ( $slot['triple_signo']['number'] ?? '---' ) . ' ' . ( $slot['triple_signo']['code'] ?? '' ) ), $gold ),
-			array( 610, 320, 865, 470, 'EL PEGADITO', (string) ( $slot['el_pegadito'] ?? '---' ), $gold ),
+			array( 336, 134, 590, 250, 'TRIPLE A', (string) ( $slot['triple_a'] ?? '---' ), $white ),
+			array( 610, 134, 864, 250, 'TRIPLE B', (string) ( $slot['triple_b'] ?? '---' ), $white ),
+			array( 336, 268, 590, 384, 'TRIPLE + SIGNO', trim( ( $slot['triple_signo']['number'] ?? '---' ) . ' ' . ( $slot['triple_signo']['code'] ?? '' ) ), $gold ),
+			array( 610, 268, 864, 384, 'EL ARRIMAO', (string) ( $slot['el_arrimao'] ?? '---' ), $green ),
+			array( 336, 402, 864, 514, 'EL PEGADITO', (string) ( $slot['el_pegadito'] ?? '---' ), $gold ),
 		);
 
 		foreach ( $boxes as $b ) {
 			imagefilledrectangle( $im, $b[0], $b[1], $b[2], $b[3], $card_bg );
 			imagerectangle( $im, $b[0], $b[1], $b[2], $b[3], $gold );
-			$draw_txt( 15, $b[0] + 22, $b[1] + 38, $gold_soft, $b[4] );
-			$draw_txt( 34, $b[0] + 22, $b[1] + 108, $b[6], $b[5] );
+			$draw_txt( 14, $b[0] + 20, $b[1] + 32, $gold_soft, $b[4] );
+			$draw_txt( 32, $b[0] + 20, $b[1] + 92, $b[6], $b[5] );
 		}
 
-		// Caja Animalito a la derecha.
-		imagefilledrectangle( $im, 890, 145, 1150, 540, $card_dark );
-		imagerectangle( $im, 890, 145, 1150, 540, $gold );
-		$draw_txt( 16, 955, 185, $gold_soft, 'ANIMALITO' );
-		$draw_txt( 38, 975, 232, $green, (string) ( $slot['animalito']['number'] ?? '--' ) );
-		$draw_txt( 20, 935, 510, $white, (string) ( $slot['animalito']['name'] ?? '' ) );
+		// Caja Animalito a la derecha (se pinta el fondo ANTES de estampar la ilustración oficial del animalito).
+		imagefilledrectangle( $im, 888, 134, 1152, 514, $card_dark );
+		imagerectangle( $im, 888, 134, 1152, 514, $gold );
+		$draw_txt( 15, 960, 168, $gold_soft, 'ANIMALITO' );
+		$draw_txt( 34, 985, 214, $green, (string) ( $slot['animalito']['number'] ?? '--' ) );
+
+		// Descargar y estampar el animalito oficial ENCIMA del fondo de la caja.
+		$a_url = (string) ( $slot['animalito']['image'] ?? '' );
+		if ( '' !== $a_url && preg_match( '#^https?://#i', $a_url ) ) {
+			$ares = wp_remote_get(
+				$a_url,
+				array(
+					'timeout' => 10,
+					'headers' => array( 'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36' ),
+				)
+			);
+			if ( ! is_wp_error( $ares ) && 200 === (int) wp_remote_retrieve_response_code( $ares ) ) {
+				$aim = @imagecreatefromstring( (string) wp_remote_retrieve_body( $ares ) );
+				if ( false !== $aim ) {
+					$asw = imagesx( $aim );
+					$ash = imagesy( $aim );
+					$max_box = 215;
+					$scale   = min( $max_box / max( 1, $asw ), $max_box / max( 1, $ash ) );
+					$dw      = (int) round( $asw * $scale );
+					$dh      = (int) round( $ash * $scale );
+					$dx      = 888 + (int) round( ( 264 - $dw ) / 2 );
+					$dy      = 228 + (int) round( ( 225 - $dh ) / 2 );
+					imagecopyresampled( $im, $aim, $dx, $dy, 0, 0, $dw, $dh, $asw, $ash );
+					imagedestroy( $aim );
+				}
+			}
+		}
+
+		$aname_txt = (string) ( $slot['animalito']['name'] ?? '' );
+		$draw_txt( 21, 935, 492, $white, $aname_txt );
 
 		// Pie oficial.
 		$draw_txt( 16, 54, 415, $gold_soft, 'LOTERÍA DE COJEDES' );
 		$draw_txt( 14, 54, 445, $white, 'www.elarrejuntao.com', false );
-		$draw_txt( 15, 340, 540, $gold_soft, '@ElArrejuntao · Resultados verificados al instante', false );
+		$draw_txt( 15, 336, 566, $gold_soft, '@ElArrejuntao · Resultados oficiales verificados al instante', false );
 
 		$ok = (bool) @imagejpeg( $im, $file, 90 );
 		imagedestroy( $im );
@@ -2426,6 +2446,7 @@ final class SBP_Social_Autoposter {
 										Triple A: <strong><?php echo esc_html( (string) $slot['triple_a'] ); ?></strong> ·
 										Triple B: <strong><?php echo esc_html( (string) $slot['triple_b'] ); ?></strong> ·
 										Signo: <strong><?php echo esc_html( trim( (string) ( $slot['triple_signo']['number'] ?? '' ) . ' ' . (string) ( $slot['triple_signo']['code'] ?? '' ) ) ); ?></strong> ·
+										Arrimao: <strong><?php echo esc_html( (string) ( $slot['el_arrimao'] ?? '---' ) ); ?></strong> ·
 										Pegadito: <strong><?php echo esc_html( (string) $slot['el_pegadito'] ); ?></strong> ·
 										Animalito: <strong><?php echo esc_html( trim( (string) ( $slot['animalito']['number'] ?? '' ) . ' ' . (string) ( $slot['animalito']['name'] ?? '' ) ) ); ?></strong>
 									<?php else : ?>
