@@ -86,7 +86,7 @@ final class SBP_Social_Autoposter {
 			return;
 		}
 		// Las noticias importadas por RSS siguen el ritmo controlado del cron para no saturar las redes.
-		if ( '' !== (string) get_post_meta( (int) $post->ID, '_sbp_source_guid', true ) ) {
+		if ( '' !== (string) get_post_meta( (int) $post->ID, '_sbp_external_guid', true ) ) {
 			return;
 		}
 
@@ -465,9 +465,27 @@ final class SBP_Social_Autoposter {
 		$sport_slug = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? (string) $terms[0]->slug : 'deportes';
 		$sport_name = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? (string) $terms[0]->name : 'Deportes';
 
+		// 0. Filtro estricto de idioma: SOLO noticias en español para X e Instagram.
+		if ( ! self::is_spanish_headline( $post, $title_raw, $excerpt_raw ) ) {
+			return array(
+				'post_id'    => (int) $post->ID,
+				'title'      => $title_raw,
+				'permalink'  => (string) get_permalink( $post->ID ),
+				'image'      => self::get_post_image_url( (int) $post->ID ),
+				'sport_slug' => $sport_slug,
+				'sport_name' => $sport_name,
+				'score'      => 0,
+				'approved'   => false,
+				'verdict'    => 'DESCARTADO',
+				'tier'       => 'DESCARTADA',
+				'reasons'    => array( 'Bloqueada: no está en español' ),
+				'preview'    => self::format_tweet_text( $post ),
+			);
+		}
+
 		// 1. Redacción propia del administrador.
-		if ( '' === (string) get_post_meta( (int) $post->ID, '_sbp_source_guid', true ) ) {
-			$score    += 45;
+		if ( '' === (string) get_post_meta( (int) $post->ID, '_sbp_external_guid', true ) ) {
+			$score    += 35;
 			$reasons[] = 'Nota editorial propia';
 		}
 
@@ -543,16 +561,13 @@ final class SBP_Social_Autoposter {
 			$reasons[] = 'Impacto: ' . implode( ', ', $matched_impact );
 		}
 
-		// 5. Filtro anti-relleno, categorías menores y portugués crudo.
+		// 5. Filtro anti-relleno, categorías menores y guías TV.
 		$low_priority = array(
 			'hypermotion' => '2da división', 'segunda división' => '2da división', 'tercera división' => 'Categoría menor',
 			'filial' => 'Filial', 'juvenil' => 'Juvenil', 'sub-17' => 'Categoría menor', 'sub-19' => 'Categoría menor',
 			'insólito' => 'Relleno viral', 'curioso' => 'Relleno viral', 'rata' => 'No deportivo',
 			'dónde ver' => 'Guía TV', 'a qué hora juega' => 'Guía TV', 'horario y dónde ver' => 'Guía TV',
-			'minuto a minuto' => 'Directo texto', 'en directo:' => 'Directo texto',
-			'ao vivo' => 'Portugués crudo', 'campeonato inglês' => 'Portugués crudo', 'artilheiro' => 'Portugués crudo',
-			'rodadas' => 'Portugués crudo', 'muda postura' => 'Portugués crudo', 'termina ano' => 'Portugués crudo',
-			'ge.globo' => 'Portugués crudo', 'globoesporte.com' => 'Portugués crudo',
+			'horario del partido' => 'Guía TV', 'minuto a minuto' => 'Directo texto', 'en directo:' => 'Directo texto',
 		);
 		foreach ( $low_priority as $bad => $why ) {
 			if ( false !== mb_strpos( $haystack, $bad, 0, 'UTF-8' ) ) {
@@ -670,6 +685,41 @@ final class SBP_Social_Autoposter {
 	public static function score_post_importance( WP_Post $post, string $last_sport = '' ): int {
 		$eval = self::evaluate_post_for_social( $post, $last_sport, 0 );
 		return (int) $eval['score'];
+	}
+
+	/**
+	 * Verifica estrictamente que el titular esté en español (descarta portugués e inglés).
+	 */
+	public static function is_spanish_headline( WP_Post $post, string $title_raw, string $excerpt_raw ): bool {
+		$src_url  = mb_strtolower( (string) get_post_meta( (int) $post->ID, '_sbp_source_url', true ), 'UTF-8' );
+		$src_name = mb_strtolower( (string) get_post_meta( (int) $post->ID, '_sbp_source_name', true ), 'UTF-8' );
+		$src_all  = $src_url . ' ' . $src_name;
+
+		$non_es_sources = array( 'globo.com', 'globoesporte', 'ge.globo', 'lance.com.br', 'uol.com.br', 'espn.com.br', 'skysports.com', 'bbc.co.uk' );
+		foreach ( $non_es_sources as $bad_src ) {
+			if ( false !== strpos( $src_all, $bad_src ) ) {
+				return false;
+			}
+		}
+
+		// Caracteres exclusivos del portugués (nunca usados en titulares en español).
+		if ( preg_match( '/[ãõçêâôàÃÕÇÊÂÔÀ]/u', $title_raw ) ) {
+			return false;
+		}
+
+		// Palabras típicas de portugués en titulares deportivos.
+		if ( preg_match( '/\b(não|são|diz|após|pelo|pela|dos|das|num|numa|ninguém|técnico|goleiro|zagueiro|torcida|equipe|jogo|jogos|vitória|saídas|ao vivo|artilheiro|rodadas|brasileirão|campeonato inglês|muda postura|termina ano|também|você|treinador|atacante|jogador|clube|camisa|estádio|com o|para o|sobre o|contra o|do real|da copa)\b/iu', $title_raw ) ) {
+			return false;
+		}
+
+		// Detectar titulares únicamente en inglés.
+		$en_hits = preg_match_all( '/\b(the|with|after|from|against|wins|beats|scores|ahead|watch|highlights|report|signs|joins|returns)\b/i', $title_raw );
+		$es_hits = preg_match_all( '/\b(el|la|los|las|de|del|en|por|para|con|que|un|una|al|se|su|sus|como|más|pero|ante|tras|sobre)\b/iu', $title_raw );
+		if ( $en_hits >= 2 && 0 === $es_hits ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
