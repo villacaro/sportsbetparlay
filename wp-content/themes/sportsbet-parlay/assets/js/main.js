@@ -781,6 +781,25 @@
       }
     });
   });
+  // 8d. Pestañas interactivas de la sección Fórmula 1 — Temporada 2026.
+  document.querySelectorAll('[data-sbp-f1-hub]').forEach((hub) => {
+    const tabs = hub.querySelectorAll('[data-f1-tab]');
+    const panels = hub.querySelectorAll('[data-f1-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.getAttribute('data-f1-tab') || 'calendario';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute('data-f1-panel') !== key;
+        });
+      });
+    });
+  });
+
   // 8c. Sección interactiva de Pronósticos para Parley (filtros + calculadora combinada + copiar).
   document.querySelectorAll('[data-sbp-parlay-hub]').forEach((hub) => {
     const filterBtns = hub.querySelectorAll('[data-parlay-filter]');

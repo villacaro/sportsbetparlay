@@ -179,6 +179,12 @@ $format_meta = static function ( WP_Post $p ): string {
 			</div>
 		</div>
 
+		<?php
+		if ( 'formula-1' === $current_slug ) {
+			get_template_part( 'template-parts/f1-season-hub' );
+		}
+		?>
+
 		<?php if ( ! empty( $ordered_posts ) ) : ?>
 			<div class="sbp-discipline-layout">
 				<!-- Columna Principal: Feed Editorial Estilo ESPN (1 Nota Grande + Tarjetas Horizontales sin fotos repetidas) -->

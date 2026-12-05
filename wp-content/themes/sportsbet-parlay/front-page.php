@@ -28,6 +28,9 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 		// 3. Tablero de Resultados Oficiales por Liga (FIFA / Selecciones, LaLiga, Champions, Premier, MLB, NBA).
 		get_template_part( 'template-parts/league-results' );
 
+		// 3F1. Sección Destacada de Fórmula 1 — Temporada 2026 (Calendario, Clasificación en Vivo, Pilotos y Equipos).
+		get_template_part( 'template-parts/f1-season-hub' );
+
 		// 3A. Centro Deportivo En Vivo + Cabina de Comentaristas (justo debajo de Resultados Oficiales / FIFA).
 		get_template_part( 'template-parts/live-studio' );
 
