@@ -129,6 +129,10 @@ function sbp_get_editorial_image_url( int $post_id, string $sport_slug = '' ): s
 	if ( has_post_thumbnail( $post_id ) ) {
 		return (string) get_the_post_thumbnail_url( $post_id, 'large' );
 	}
+	$external_img = (string) get_post_meta( $post_id, '_sbp_external_image', true );
+	if ( '' !== $external_img ) {
+		return esc_url( $external_img );
+	}
 	if ( '' === $sport_slug ) {
 		$sport_slug = sbp_get_post_sport( $post_id )['slug'];
 	}

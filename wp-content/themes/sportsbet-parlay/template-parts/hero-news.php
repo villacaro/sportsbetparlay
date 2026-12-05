@@ -44,6 +44,10 @@ $resolve_hero_img = static function ( WP_Post $post, int $slot ) use ( $photo_po
 	if ( has_post_thumbnail( $post->ID ) ) {
 		return (string) get_the_post_thumbnail_url( $post->ID, 'large' );
 	}
+	$external_img = (string) get_post_meta( $post->ID, '_sbp_external_image', true );
+	if ( '' !== $external_img ) {
+		return esc_url( $external_img );
+	}
 	$base = get_template_directory_uri() . '/assets/images/';
 	if ( 0 === $slot ) {
 		return $base . 'hero-futbol-main.jpg';

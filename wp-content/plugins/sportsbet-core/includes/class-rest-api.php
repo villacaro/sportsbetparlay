@@ -112,6 +112,18 @@ final class SBP_REST_API {
 				'permission_callback' => '__return_true',
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/news/sync',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'trigger_news_sync' ),
+				'permission_callback' => static function (): bool {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -256,5 +268,10 @@ final class SBP_REST_API {
 		$response = new WP_REST_Response( $data, 200 );
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
 		return $response;
+	}
+
+	public static function trigger_news_sync(): WP_REST_Response {
+		$stats = SBP_News_Sync::run_sync( 4 );
+		return new WP_REST_Response( $stats, 200 );
 	}
 }

@@ -30,10 +30,11 @@ if ( ! defined( 'SBP_ENABLE_CASINO_MODULE' ) ) {
 require_once SBP_CORE_PATH . 'includes/class-roles.php';
 require_once SBP_CORE_PATH . 'includes/class-activator.php';
 
-// Módulos Fase 1A: Deportes, Marcadores y Cabina de Comentaristas en Vivo.
+// Módulos Fase 1A: Deportes, Marcadores, Noticias en Tiempo Real y Cabina de Comentaristas.
 require_once SBP_CORE_PATH . 'modules/sports/cpt-matches.php';
 require_once SBP_CORE_PATH . 'modules/sports/live-feed.php';
 require_once SBP_CORE_PATH . 'modules/sports/commentators.php';
+require_once SBP_CORE_PATH . 'modules/sports/news-sync.php';
 
 // Módulos Fase 1B: Billetera Única y Loterías.
 require_once SBP_CORE_PATH . 'modules/wallet/class-wallet.php';
@@ -82,6 +83,7 @@ final class SBP_Core {
 	 */
 	public function boot_modules(): void {
 		SBP_Sports_CPT::init();
+		SBP_News_Sync::init();
 		SBP_Lottery_CPT::init();
 		SBP_Payments::init();
 		SBP_Lottery_Admin::init();
