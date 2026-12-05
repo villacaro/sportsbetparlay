@@ -108,7 +108,74 @@ foreach ( $posts as $hp ) {
 		</div>
 
 		<aside class="sbp-sidebar-widgets">
-			<?php get_template_part( 'template-parts/standings-widget' ); ?>
+			<?php
+			get_template_part( 'template-parts/standings-widget' );
+
+			// Widget compacto "Lo Más Impactante en IA" para equilibrar la columna derecha del Hero.
+			$ai_candidates = get_posts(
+				array(
+					'post_type'      => 'post',
+					'post_status'    => 'publish',
+					'posts_per_page' => 16,
+					'post__not_in'   => $GLOBALS['sbp_shown_post_ids'],
+					'tax_query'      => array(
+						array(
+							'taxonomy' => 'deporte',
+							'field'    => 'slug',
+							'terms'    => array( 'tecnologia' ),
+						),
+					),
+					'orderby'        => 'date',
+					'order'          => 'DESC',
+				)
+			);
+
+			$ai_picked = array();
+			$ai_rest   = array();
+			foreach ( $ai_candidates as $cand ) {
+				$txt = strtolower( $cand->post_title . ' ' . $cand->post_excerpt );
+				if ( preg_match( '/(\bia\b|\bai\b|inteligencia artificial|openai|chatgpt|gemini|claude|nvidia|robot|algoritm|modelo)/i', $txt ) ) {
+					$ai_picked[] = $cand;
+				} else {
+					$ai_rest[] = $cand;
+				}
+			}
+			$ai_final = array_slice( array_merge( $ai_picked, $ai_rest ), 0, 3 );
+			if ( ! empty( $ai_final ) ) :
+				foreach ( $ai_final as $af ) {
+					$GLOBALS['sbp_shown_post_ids'][] = (int) $af->ID;
+				}
+				?>
+				<div class="sbp-card sbp-ai-hero-widget">
+					<div class="sbp-ai-hero-widget__head">
+						<div>
+							<span class="sbp-ai-kicker">IA · TENDENCIAS</span>
+							<h3>Lo Más Impactante en IA</h3>
+						</div>
+						<a href="<?php echo esc_url( home_url( '/noticias/tecnologia/' ) ); ?>">Ver más &rsaquo;</a>
+					</div>
+					<div class="sbp-ai-hero-widget__list">
+						<?php foreach ( $ai_final as $ai_post ) :
+							$ai_id  = (int) $ai_post->ID;
+							$ai_img = sbp_get_editorial_image_url( $ai_id, 'tecnologia' );
+							?>
+							<article class="sbp-ai-mini">
+								<a class="sbp-ai-mini__thumb" href="<?php echo esc_url( get_permalink( $ai_id ) ); ?>">
+									<img src="<?php echo esc_url( $ai_img ); ?>" alt="<?php echo esc_attr( get_the_title( $ai_id ) ); ?>" loading="lazy" />
+								</a>
+								<div class="sbp-ai-mini__body">
+									<h4>
+										<a href="<?php echo esc_url( get_permalink( $ai_id ) ); ?>">
+											<?php echo esc_html( get_the_title( $ai_id ) ); ?>
+										</a>
+									</h4>
+									<span>IA · <?php echo esc_html( get_the_date( 'd M', $ai_id ) ); ?></span>
+								</div>
+							</article>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			<?php endif; ?>
 		</aside>
 	</div>
 </section>
