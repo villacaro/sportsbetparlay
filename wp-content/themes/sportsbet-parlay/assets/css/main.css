@@ -3995,3 +3995,207 @@ body.sbp-no-scroll {
   font-size: 1.15rem;
   line-height: 1;
 }
+
+
+/* ==========================================================================
+   V3 UPGRADE: ESPN-Style Discipline Feed (archive.php / index.php)
+   1 Lead Card + Stacked Horizontal Cards (Strict Zero Duplicate Images)
+   ========================================================================== */
+.sbp-discipline-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sbp-discipline-liga {
+  color: var(--sbp-magenta);
+  font-weight: 700;
+  font-size: 0.9em;
+}
+
+.sbp-discipline-pills {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding-bottom: 4px;
+}
+
+.sbp-discipline-pills .sbp-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sbp-discipline-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .sbp-discipline-layout {
+    grid-template-columns: minmax(0, 1.8fr) 330px;
+  }
+}
+
+.sbp-espn-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Lead Featured Card */
+.sbp-espn-lead {
+  background: #FFFFFF;
+  border: 1px solid #E3E7F0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  transition: box-shadow 0.18s ease;
+}
+
+.sbp-espn-lead:hover {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09);
+}
+
+.sbp-espn-lead__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #111520;
+  overflow: hidden;
+}
+
+.sbp-espn-lead__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transition: transform 0.3s ease;
+}
+
+.sbp-espn-lead:hover .sbp-espn-lead__media img {
+  transform: scale(1.02);
+}
+
+.sbp-espn-lead__body {
+  padding: 20px 24px 22px;
+}
+
+.sbp-espn-lead__title {
+  margin: 0 0 10px;
+  font-size: clamp(1.32rem, 2.3vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.22;
+  color: #111827;
+  letter-spacing: -0.015em;
+}
+
+.sbp-espn-lead__title a:hover {
+  color: var(--sbp-magenta);
+}
+
+.sbp-espn-lead__excerpt {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: #4B5563;
+}
+
+/* Horizontal Story Cards below Lead */
+.sbp-espn-story {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: #FFFFFF;
+  border: 1px solid #E3E7F0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.sbp-espn-story:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+
+@media (min-width: 640px) {
+  .sbp-espn-story {
+    grid-template-columns: 270px 1fr;
+    min-height: 168px;
+  }
+}
+
+.sbp-espn-story--text {
+  grid-template-columns: 1fr;
+  min-height: auto;
+}
+
+.sbp-espn-story__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 168px;
+  aspect-ratio: 16 / 10;
+  background: #111520;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .sbp-espn-story__media {
+    aspect-ratio: auto;
+  }
+}
+
+.sbp-espn-story__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 0.28s ease;
+}
+
+.sbp-espn-story:hover .sbp-espn-story__media img {
+  transform: scale(1.03);
+}
+
+.sbp-espn-story__body {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sbp-espn-story__title {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.28;
+  color: #111827;
+  letter-spacing: -0.01em;
+}
+
+.sbp-espn-story__title a:hover {
+  color: var(--sbp-magenta);
+}
+
+.sbp-espn-story__excerpt {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: #4B5563;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sbp-espn-meta {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #8A94A6;
+}
+
+.sbp-espn-pagination {
+  margin-top: 10px;
+}

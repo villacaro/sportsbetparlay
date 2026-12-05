@@ -141,6 +141,7 @@ final class SBP_Sports_CPT {
 	public static function filter_sport_archive_to_news( WP_Query $query ): void {
 		if ( ! is_admin() && $query->is_main_query() && $query->is_tax( 'deporte' ) ) {
 			$query->set( 'post_type', 'post' );
+			$query->set( 'posts_per_page', 14 );
 		}
 	}
 
