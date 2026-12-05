@@ -30,11 +30,14 @@ final class SBP_Social_Autoposter {
 		add_action( 'admin_post_sbp_toggle_autopublish', array( __CLASS__, 'handle_toggle_autopublish' ) );
 		add_action( 'admin_post_sbp_x_oauth_start', array( __CLASS__, 'handle_x_oauth_start' ) );
 		add_action( 'admin_post_sbp_x_oauth_callback', array( __CLASS__, 'handle_x_oauth_callback' ) );
-		add_action( 'transition_post_status', array( __CLASS__, 'on_manual_post_publish' ), 20, 3 );
 
-		// Inyectar la foto HD externa (_sbp_external_image) en OpenGraph y Twitter Card de Rank Math.
-		add_filter( 'rank_math/opengraph/facebook/image', array( __CLASS__, 'filter_social_image' ) );
-		add_filter( 'rank_math/opengraph/twitter/image', array( __CLASS__, 'filter_social_image' ) );
+		// Inyectar la foto HD local/externa en OpenGraph y Twitter Card de Rank Math (summary_large_image).
+		add_filter( 'rank_math/opengraph/facebook/image', array( __CLASS__, 'filter_social_image' ), 20 );
+		add_filter( 'rank_math/opengraph/twitter/image', array( __CLASS__, 'filter_social_image' ), 20 );
+		add_filter( 'rank_math/opengraph/twitter/card', array( __CLASS__, 'filter_twitter_card_type' ), 20 );
+		add_filter( 'rank_math/opengraph/facebook/og_image_width', array( __CLASS__, 'filter_social_image_width' ), 20 );
+		add_filter( 'rank_math/opengraph/facebook/og_image_height', array( __CLASS__, 'filter_social_image_height' ), 20 );
+		add_filter( 'rank_math/opengraph/facebook/og_image_type', array( __CLASS__, 'filter_social_image_type' ), 20 );
 
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + 300, 'sbp_thirty_minutes', self::CRON_HOOK );
@@ -57,7 +60,12 @@ final class SBP_Social_Autoposter {
 
 	public static function filter_social_image( $image ) {
 		if ( is_singular( 'post' ) ) {
-			$ext = self::get_post_image_url( (int) get_the_ID() );
+			$post_id = (int) get_the_ID();
+			$local   = trim( (string) get_post_meta( $post_id, '_sbp_social_card_image', true ) );
+			if ( '' !== $local && preg_match( '#^https?://#i', $local ) ) {
+				return esc_url_raw( $local );
+			}
+			$ext = self::get_post_image_url( $post_id );
 			if ( '' !== $ext ) {
 				return esc_url_raw( $ext );
 			}
@@ -65,7 +73,39 @@ final class SBP_Social_Autoposter {
 		return $image;
 	}
 
+	public static function filter_twitter_card_type( $card ) {
+		if ( is_singular( 'post' ) ) {
+			return 'summary_large_image';
+		}
+		return $card;
+	}
+
+	public static function filter_social_image_width( $width ) {
+		if ( is_singular( 'post' ) && '' !== (string) get_post_meta( (int) get_the_ID(), '_sbp_social_card_image', true ) ) {
+			return '1200';
+		}
+		return $width;
+	}
+
+	public static function filter_social_image_height( $height ) {
+		if ( is_singular( 'post' ) && '' !== (string) get_post_meta( (int) get_the_ID(), '_sbp_social_card_image', true ) ) {
+			return '630';
+		}
+		return $height;
+	}
+
+	public static function filter_social_image_type( $type ) {
+		if ( is_singular( 'post' ) && '' !== (string) get_post_meta( (int) get_the_ID(), '_sbp_social_card_image', true ) ) {
+			return 'image/jpeg';
+		}
+		return $type;
+	}
+
 	public static function get_post_image_url( int $post_id ): string {
+		$local = trim( (string) get_post_meta( $post_id, '_sbp_social_card_image', true ) );
+		if ( '' !== $local && preg_match( '#^https?://#i', $local ) ) {
+			return $local;
+		}
 		$ext = trim( (string) get_post_meta( $post_id, '_sbp_external_image', true ) );
 		if ( '' !== $ext && preg_match( '#^https?://#i', $ext ) ) {
 			return $ext;
@@ -78,25 +118,114 @@ final class SBP_Social_Autoposter {
 	}
 
 	/**
-	 * Si el administrador publica una noticia manualmente en WordPress y Auto-Publicar está ACTIVO,
-	 * la envía automáticamente a X (tarjeta clickeable hacia la web) e Instagram.
+	 * Descarga y convierte la imagen de la noticia a JPEG 1200x630 alojado directamente en
+	 * sportsbetparlay.com/wp-content/uploads/sbp-social/ para que Twitterbot (X) y Meta
+	 * SIEMPRE carguen la foto grande sin bloqueos de hotlink ni rechazo de WebP.
 	 */
-	public static function on_manual_post_publish( string $new_status, string $old_status, WP_Post $post ): void {
-		if ( 'publish' !== $new_status || 'publish' === $old_status || 'post' !== $post->post_type ) {
-			return;
-		}
-		// Las noticias importadas por RSS siguen el ritmo controlado del cron para no saturar las redes.
-		if ( '' !== (string) get_post_meta( (int) $post->ID, '_sbp_external_guid', true ) ) {
-			return;
+	public static function ensure_local_social_image( int $post_id ): string {
+		$existing = trim( (string) get_post_meta( $post_id, '_sbp_social_card_image', true ) );
+		$uploads  = wp_upload_dir();
+		$dir      = trailingslashit( $uploads['basedir'] ) . 'sbp-social';
+		$base_url = trailingslashit( $uploads['baseurl'] ) . 'sbp-social';
+		$file     = $dir . '/card-' . $post_id . '.jpg';
+		$file_url = $base_url . '/card-' . $post_id . '.jpg';
+
+		if ( '' !== $existing && file_exists( $file ) && filesize( $file ) > 5000 ) {
+			return $file_url;
 		}
 
-		$cfg = self::get_settings();
-		if ( ! empty( $cfg['x_enabled'] ) && '' === (string) get_post_meta( (int) $post->ID, '_sbp_posted_x', true ) ) {
-			self::publish_to_x( $post, $cfg );
+		if ( ! is_dir( $dir ) ) {
+			wp_mkdir_p( $dir );
 		}
-		if ( ! empty( $cfg['ig_enabled'] ) && '' === (string) get_post_meta( (int) $post->ID, '_sbp_posted_ig', true ) && '' !== self::get_post_image_url( (int) $post->ID ) ) {
-			self::publish_to_instagram( $post, $cfg );
+
+		$src_url = trim( (string) get_post_meta( $post_id, '_sbp_external_image', true ) );
+		if ( '' === $src_url ) {
+			$thumb = get_the_post_thumbnail_url( $post_id, 'large' );
+			if ( is_string( $thumb ) ) {
+				$src_url = trim( $thumb );
+			}
 		}
+
+		$raw_bytes = '';
+		if ( '' !== $src_url && preg_match( '#^https?://#i', $src_url ) ) {
+			$resp = wp_remote_get(
+				$src_url,
+				array(
+					'timeout'     => 15,
+					'redirection' => 5,
+					'headers'     => array(
+						'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+						'Accept'     => 'image/jpeg,image/png,image/webp,image/*,*/*;q=0.8',
+					),
+				)
+			);
+			if ( ! is_wp_error( $resp ) && 200 === (int) wp_remote_retrieve_response_code( $resp ) ) {
+				$raw_bytes = (string) wp_remote_retrieve_body( $resp );
+			}
+		}
+
+		$saved = false;
+		if ( '' !== $raw_bytes && strlen( $raw_bytes ) > 2000 && function_exists( 'imagecreatefromstring' ) ) {
+			$im = @imagecreatefromstring( $raw_bytes );
+			if ( false !== $im ) {
+				$sw     = imagesx( $im );
+				$sh     = imagesy( $im );
+				$tw     = 1200;
+				$th     = 630;
+				$target = imagecreatetruecolor( $tw, $th );
+				$white  = imagecolorallocate( $target, 15, 23, 42 );
+				imagefill( $target, 0, 0, $white );
+
+				// Center-crop cover a 1200x630 exacto (relación 1.91:1 ideal para X summary_large_image).
+				$src_ratio = $sw / max( 1, $sh );
+				$dst_ratio = $tw / $th;
+				if ( $src_ratio > $dst_ratio ) {
+					$crop_h = $sh;
+					$crop_w = (int) round( $sh * $dst_ratio );
+					$crop_x = (int) round( ( $sw - $crop_w ) / 2 );
+					$crop_y = 0;
+				} else {
+					$crop_w = $sw;
+					$crop_h = (int) round( $sw / $dst_ratio );
+					$crop_x = 0;
+					$crop_y = (int) round( ( $sh - $crop_h ) / 3 ); // Encuadre ligeramente superior para rostros.
+				}
+
+				imagecopyresampled( $target, $im, 0, 0, $crop_x, $crop_y, $tw, $th, max( 1, $crop_w ), max( 1, $crop_h ) );
+				$saved = (bool) @imagejpeg( $target, $file, 88 );
+				imagedestroy( $target );
+				imagedestroy( $im );
+			}
+		}
+
+		// Respaldo garantizado: foto editorial local según deporte si el CDN externo bloqueó la descarga.
+		if ( ! $saved || ! file_exists( $file ) || filesize( $file ) < 5000 ) {
+			$terms    = wp_get_object_terms( $post_id, 'deporte' );
+			$slug     = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? (string) $terms[0]->slug : 'futbol';
+			$img_map  = array(
+				'beisbol'    => 'hero-beisbol.jpg',
+				'baloncesto' => 'hero-baloncesto.jpg',
+				'formula-1'  => 'hero-f1.jpg',
+				'tenis'      => 'hero-tenis.jpg',
+				'boxeo'      => 'hero-combate.jpg',
+				'mma-ufc'    => 'hero-combate.jpg',
+				'hipica'     => 'hero-hipica.jpg',
+			);
+			$fallback = get_template_directory() . '/assets/images/' . ( $img_map[ $slug ] ?? 'hero-futbol.jpg' );
+			if ( file_exists( $fallback ) ) {
+				@copy( $fallback, $file );
+				$saved = file_exists( $file ) && filesize( $file ) > 5000;
+			}
+		}
+
+		if ( $saved ) {
+			update_post_meta( $post_id, '_sbp_social_card_image', esc_url_raw( $file_url ) );
+			// Purgar caché de LiteSpeed para este post ANTES de tuitear, para que Twitterbot vea la foto al instante.
+			do_action( 'litespeed_purge_post', $post_id );
+			return $file_url;
+		}
+
+		return $src_url;
 	}
 
 	public static function get_oauth2_redirect_uri(): string {
@@ -708,7 +837,7 @@ final class SBP_Social_Autoposter {
 		}
 
 		// Palabras típicas de portugués en titulares deportivos.
-		if ( preg_match( '/\b(não|são|diz|após|pelo|pela|dos|das|num|numa|ninguém|técnico|goleiro|zagueiro|torcida|equipe|jogo|jogos|vitória|saídas|ao vivo|artilheiro|rodadas|brasileirão|campeonato inglês|muda postura|termina ano|também|você|treinador|atacante|jogador|clube|camisa|estádio|com o|para o|sobre o|contra o|do real|da copa)\b/iu', $title_raw ) ) {
+		if ( preg_match( '/\b(não|são|diz|após|pelo|pela|dos|das|num|numa|ninguém|técnico|goleiro|zagueiro|torcida|equipe|jogo|jogos|vitória|saídas|ao vivo|onde assistir|horário|artilheiro|rodadas|brasileirão|campeonato inglês|muda postura|termina ano|também|você|treinador|atacante|jogador|clube|camisa|estádio|eleito|melhor em campo|virada|reapresentação|define data|fica em|dono do|fala do|oficializa compra|com o|para o|sobre o|contra o|do real|da copa|na premier)\b/iu', $title_raw ) ) {
 			return false;
 		}
 
@@ -729,7 +858,12 @@ final class SBP_Social_Autoposter {
 	 * @return array<string, mixed>
 	 */
 	public static function publish_to_x( WP_Post $post, array $cfg ): array {
-		$endpoint   = 'https://api.x.com/2/tweets';
+		$endpoint = 'https://api.x.com/2/tweets';
+
+		// Garantizar imagen local 1200x630 JPEG en sportsbetparlay.com/wp-content/uploads/sbp-social/
+		// y purgar caché del artículo ANTES de tuitear para que X muestre siempre la foto en la tarjeta.
+		self::ensure_local_social_image( (int) $post->ID );
+
 		$tweet_text = self::format_tweet_text( $post );
 		$auth_hdr   = '';
 
@@ -822,7 +956,7 @@ final class SBP_Social_Autoposter {
 			return array( 'ok' => false, 'error' => $err );
 		}
 
-		$image_url = self::get_post_image_url( (int) $post->ID );
+		$image_url = self::ensure_local_social_image( (int) $post->ID );
 		if ( '' === $image_url ) {
 			$err = 'La noticia seleccionada no tiene fotografía compatible con Instagram.';
 			self::append_log( 'instagram', (int) $post->ID, $post->post_title, 'error', '', $err );
