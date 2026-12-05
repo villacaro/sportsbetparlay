@@ -44,6 +44,7 @@ get_header();
 
 				<aside class="sbp-sidebar-widgets">
 					<?php get_template_part( 'template-parts/standings-widget' ); ?>
+					<?php get_template_part( 'template-parts/sidebar-latest-promo' ); ?>
 				</aside>
 			</div>
 

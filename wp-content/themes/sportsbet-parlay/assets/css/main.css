@@ -4244,3 +4244,211 @@ h1, h2, h3, h4, h5, h6,
   font-weight: 800;
   letter-spacing: -0.02em;
 }
+
+
+/* ==========================================================================
+   V5 UPGRADE: Sidebar Widgets ("Últimas Noticias" + Banner Promocional Vertical)
+   ========================================================================== */
+.sbp-tech-sidebar-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (min-width: 1020px) {
+  .sbp-tech-sidebar-layout {
+    grid-template-columns: minmax(0, 1.85fr) 330px;
+  }
+}
+
+.sbp-side-widgets-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sbp-latest-widget {
+  background: #F4F5F8;
+  border: 1px solid #E5E8F0;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.sbp-latest-widget__head {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #DFE3EC;
+}
+
+.sbp-latest-widget__head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #141824;
+}
+
+.sbp-latest-widget__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sbp-latest-item {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.sbp-latest-item__thumb {
+  display: block;
+  width: 88px;
+  height: 68px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #141824;
+  flex-shrink: 0;
+}
+
+.sbp-latest-item__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.sbp-latest-item:hover .sbp-latest-item__thumb img {
+  transform: scale(1.05);
+}
+
+.sbp-latest-item__body h4 {
+  margin: 0 0 5px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #181C28;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sbp-latest-item__body h4 a:hover {
+  color: var(--sbp-magenta);
+}
+
+.sbp-latest-item__meta {
+  display: block;
+  font-size: 0.72rem;
+  color: #6B7280;
+  font-weight: 500;
+}
+
+/* Vertical Magazine Promo Banner Card */
+.sbp-promo-banner-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 24px 22px 20px;
+  background: linear-gradient(155deg, #2563EB 0%, #3B5BDB 45%, #5B21B6 100%);
+  color: #FFFFFF;
+  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sbp-promo-banner-card__orb {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.sbp-promo-banner-card__content {
+  position: relative;
+  z-index: 2;
+}
+
+.sbp-promo-banner-card__kicker {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 6px;
+}
+
+.sbp-promo-banner-card__content h3 {
+  margin: 0 0 8px;
+  font-size: 1.48rem;
+  font-weight: 800;
+  line-height: 1.18;
+  color: #FFFFFF;
+}
+
+.sbp-promo-banner-card__content p {
+  margin: 0 0 16px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.sbp-promo-banner-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #1D4ED8;
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.sbp-promo-banner-card__btn:hover {
+  transform: translateY(-2px);
+  background: #F8FAFC;
+}
+
+.sbp-promo-banner-card__mock {
+  position: relative;
+  z-index: 2;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 14px;
+  backdrop-filter: blur(8px);
+}
+
+.sbp-promo-banner-card__mock img {
+  height: 36px;
+  width: auto;
+  border-radius: 7px;
+  margin-bottom: 10px;
+}
+
+.sbp-promo-mock-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #E2E8F0;
+}
+
+.sbp-promo-mock-rows span {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sbp-promo-mock-rows strong {
+  color: #7DD3FC;
+}

@@ -220,9 +220,10 @@ $format_meta = static function ( WP_Post $p ): string {
 					</div>
 				</div>
 
-				<!-- Barra Lateral Derecha: Posiciones + Próximo Sorteo El Arrejuntao -->
+				<!-- Barra Lateral Derecha: Posiciones + Próximo Sorteo El Arrejuntao + Últimas Noticias y Banner -->
 				<aside class="sbp-sidebar-widgets">
 					<?php get_template_part( 'template-parts/standings-widget' ); ?>
+					<?php get_template_part( 'template-parts/sidebar-latest-promo' ); ?>
 				</aside>
 			</div>
 		<?php else : ?>
