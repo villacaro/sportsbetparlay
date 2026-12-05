@@ -1250,7 +1250,7 @@ final class SBP_Social_Autoposter {
 		};
 
 		// Encabezado oficial.
-		$draw_txt( 27, 336, 70, $gold, 'RESULTADOS OFICIALES — EL ARREJUNTAO' );
+		$draw_txt( 24, 336, 70, $gold, 'RESULTADOS OFICIALES — EL ARREJUNTAO' );
 		$sub = 'Sorteo N° ' . ( $slot['draw_number'] ?? '' ) . '  ·  ' . ( $slot['draw_time'] ?? '' ) . '  ·  ' . ( $slot['draw_date'] ?? '' );
 		$draw_txt( 17, 336, 106, $gold_soft, $sub, false );
 
