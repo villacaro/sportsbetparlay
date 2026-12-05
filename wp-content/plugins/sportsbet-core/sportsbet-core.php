@@ -72,6 +72,9 @@ require_once SBP_CORE_PATH . 'modules/lottery/admin-panel.php';
 require_once SBP_CORE_PATH . 'modules/casino/interface-provider.php';
 require_once SBP_CORE_PATH . 'modules/casino/cpt-games.php';
 
+// Módulo Social: Auto-publicador nativo X (Twitter API v2) e Instagram Graph API.
+require_once SBP_CORE_PATH . 'modules/social/class-social-autoposter.php';
+
 // API REST Interna (/wp-json/sbp/v1/...).
 require_once SBP_CORE_PATH . 'includes/class-rest-api.php';
 
@@ -109,6 +112,7 @@ final class SBP_Core {
 	public function boot_modules(): void {
 		SBP_Sports_CPT::init();
 		SBP_News_Sync::init();
+		SBP_Social_Autoposter::init();
 		SBP_Lottery_CPT::init();
 		SBP_Payments::init();
 		SBP_Lottery_Admin::init();
