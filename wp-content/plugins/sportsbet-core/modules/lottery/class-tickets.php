@@ -36,6 +36,13 @@ final class SBP_Lottery_Tickets {
 	public static function place_cart( int $user_id, array $items ) {
 		global $wpdb;
 
+		if ( function_exists( 'sbp_is_public_lottery_open' ) && ! sbp_is_public_lottery_open() && ! user_can( $user_id, 'manage_options' ) ) {
+			return new WP_Error(
+				'sbp_lottery_locked',
+				__( 'La taquilla de apuestas de El Arrejuntao está temporalmente en configuración oficial y no admite jugadas públicas todavía.', 'sportsbet-core' )
+			);
+		}
+
 		if ( $user_id <= 0 ) {
 			return new WP_Error( 'sbp_unauthenticated', __( 'Debes iniciar sesión para realizar jugadas.', 'sportsbet-core' ) );
 		}

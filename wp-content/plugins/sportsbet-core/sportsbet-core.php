@@ -21,9 +21,34 @@ define( 'SBP_CORE_FILE', __FILE__ );
 define( 'SBP_CORE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SBP_CORE_URL', plugin_dir_url( __FILE__ ) );
 
+// Feature flag Fase 1B: Taquilla pública de apuestas El Arrejuntao (bloqueada para el público hasta configuración final).
+if ( ! defined( 'SBP_ENABLE_PUBLIC_LOTTERY_BETTING' ) ) {
+	define( 'SBP_ENABLE_PUBLIC_LOTTERY_BETTING', false );
+}
+
 // Feature flag Fase 2: Casino Online desactivado por defecto.
 if ( ! defined( 'SBP_ENABLE_CASINO_MODULE' ) ) {
 	define( 'SBP_ENABLE_CASINO_MODULE', false );
+}
+
+/**
+ * Indica si las apuestas de lotería El Arrejuntao están abiertas al público general.
+ */
+function sbp_is_public_lottery_open(): bool {
+	if ( defined( 'SBP_ENABLE_PUBLIC_LOTTERY_BETTING' ) && SBP_ENABLE_PUBLIC_LOTTERY_BETTING ) {
+		return true;
+	}
+	return '1' === (string) get_option( 'sbp_public_lottery_enabled', '0' );
+}
+
+/**
+ * Permite operar la taquilla solo si está abierta al público o si el usuario es Administrador (modo configuración).
+ */
+function sbp_can_user_access_lottery_taquilla(): bool {
+	if ( sbp_is_public_lottery_open() ) {
+		return true;
+	}
+	return is_user_logged_in() && current_user_can( 'manage_options' );
 }
 
 // Carga de clases principales.

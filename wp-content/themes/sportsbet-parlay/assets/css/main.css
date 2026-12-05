@@ -4199,3 +4199,9 @@ body.sbp-no-scroll {
 .sbp-espn-pagination {
   margin-top: 10px;
 }
+
+
+/* Taquilla en modo solo lectura (resultados oficiales mientras apuestas están bloqueadas al público) */
+.sbp-taquilla__grid--readonly {
+  grid-template-columns: 1fr !important;
+}

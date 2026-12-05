@@ -51,16 +51,25 @@ $next_draw  = $open_draws[0] ?? null;
 		<?php ++$j; endforeach; ?>
 </div>
 
-<?php if ( $next_draw ) : ?>
+<?php
+$lottery_public_open = function_exists( 'sbp_is_public_lottery_open' ) && sbp_is_public_lottery_open();
+if ( $next_draw ) :
+	?>
 	<div class="sbp-card" style="background:#12151E;color:#fff;border-color:#2B334B;">
-		<span class="sbp-badge sbp-badge--magenta">EL ARREJUNTAO · PRÓXIMO SORTEO</span>
+		<span class="sbp-badge sbp-badge--magenta">
+			<?php echo $lottery_public_open ? 'EL ARREJUNTAO · PRÓXIMO SORTEO' : 'EL ARREJUNTAO · RESULTADOS OFICIALES'; ?>
+		</span>
 		<h3 style="margin:10px 0 4px;font-size:1.05rem;"><?php echo esc_html( $next_draw['title'] ); ?></h3>
-		<p style="margin:0 0 10px;font-size:0.84rem;color:#B4BDD6;">Triples · 77 Animalitos · El Pegadito (Lotería de Cojedes).</p>
-		<div class="sbp-mini-draw__countdown" style="margin-bottom:12px;" data-countdown="<?php echo esc_attr( (string) $next_draw['close_ts'] ); ?>">
-			Cierra: <?php echo esc_html( $next_draw['hora_cierre'] ); ?>
-		</div>
+		<p style="margin:0 0 10px;font-size:0.84rem;color:#B4BDD6;">
+			<?php echo $lottery_public_open ? 'Triples · 77 Animalitos · El Pegadito (Lotería de Cojedes).' : 'Resultados en vivo de los 5 sorteos diarios. Taquilla de apuestas en configuración.'; ?>
+		</p>
+		<?php if ( $lottery_public_open ) : ?>
+			<div class="sbp-mini-draw__countdown" style="margin-bottom:12px;" data-countdown="<?php echo esc_attr( (string) $next_draw['close_ts'] ); ?>">
+				Cierra: <?php echo esc_html( $next_draw['hora_cierre'] ); ?>
+			</div>
+		<?php endif; ?>
 		<a class="sbp-btn sbp-btn--primary sbp-btn--block" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
-			Jugar El Arrejuntao
+			<?php echo $lottery_public_open ? 'Jugar El Arrejuntao' : 'Ver Resultados Oficiales'; ?>
 		</a>
 	</div>
 <?php endif; ?>

@@ -21,31 +21,66 @@ $next_close_label = $next_draw ? (string) $next_draw['hora_label'] : '7:00 PM';
 $official_results = SBP_Lottery_CPT::get_official_arrejuntao_results();
 $animalitos       = SBP_Lottery_CPT::get_animalitos();
 $zodiac_signs     = SBP_Lottery_CPT::get_zodiac_signs();
-$is_logged_in     = is_user_logged_in();
-$wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id() ) : null;
+$is_logged_in       = is_user_logged_in();
+$wallet             = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id() ) : null;
+$public_betting_on  = function_exists( 'sbp_is_public_lottery_open' ) && sbp_is_public_lottery_open();
+$can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) && sbp_can_user_access_lottery_taquilla();
 ?>
 <section class="sbp-taquilla" data-sbp-taquilla>
+	<?php if ( ! $public_betting_on && $can_use_taquilla ) : ?>
+		<div class="sbp-alert" style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#FDE68A;margin-bottom:18px;">
+			<strong>MODO CONFIGURACIÓN (Solo visible para Administradores):</strong> Las apuestas de El Arrejuntao están <strong>bloqueadas para el público</strong>. Puedes probar y ajustar la taquilla en privado hasta habilitarla.
+		</div>
+	<?php endif; ?>
+
 	<div class="sbp-taquilla__header">
 		<div>
-			<span class="sbp-badge sbp-badge--magenta">TAQUILLA OFICIAL · LOTERÍA DE COJEDES</span>
-			<h1>EL ARREJUNTAO — APUESTAS EN LÍNEA</h1>
-			<p>Producto único autorizado. Selecciona una tarjeta para configurar tu jugada y recibe pagos automáticos en tu billetera única.</p>
-		</div>
-		<div class="sbp-taquilla__wallet-pill">
-			<?php if ( $is_logged_in && $wallet ) : ?>
-				<span>Saldo disponible</span>
-				<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?> <?php echo esc_html( $wallet['currency'] ); ?></strong>
-				<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--green">+ Recargar</a>
+			<span class="sbp-badge sbp-badge--magenta">LOTERÍA DE COJEDES · PRODUCTO OFICIAL</span>
+			<h1>EL ARREJUNTAO <?php echo $can_use_taquilla ? '— APUESTAS EN LÍNEA' : '— RESULTADOS OFICIALES'; ?></h1>
+			<?php if ( $can_use_taquilla ) : ?>
+				<p>Producto único autorizado. Selecciona una tarjeta para configurar tu jugada y recibe pagos automáticos en tu billetera única.</p>
 			<?php else : ?>
-				<span>¿Listo para jugar?</span>
-				<a href="<?php echo esc_url( wp_login_url( home_url( '/loterias/' ) ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--primary">Iniciar Sesión</a>
-				<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--ghost">Crear Cuenta (+18)</a>
+				<p>Consulta en tiempo real los resultados oficiales de los 5 sorteos diarios de <strong>El Arrejuntao</strong>. La taquilla de apuestas online se encuentra en configuración final.</p>
 			<?php endif; ?>
 		</div>
+		<?php if ( $can_use_taquilla ) : ?>
+			<div class="sbp-taquilla__wallet-pill">
+				<?php if ( $is_logged_in && $wallet ) : ?>
+					<span>Saldo disponible</span>
+					<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?> <?php echo esc_html( $wallet['currency'] ); ?></strong>
+					<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--green">+ Recargar</a>
+				<?php else : ?>
+					<span>¿Listo para jugar?</span>
+					<a href="<?php echo esc_url( wp_login_url( home_url( '/loterias/' ) ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--primary">Iniciar Sesión</a>
+					<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--ghost">Crear Cuenta (+18)</a>
+				<?php endif; ?>
+			</div>
+		<?php else : ?>
+			<div class="sbp-taquilla__wallet-pill" style="border-color:rgba(245,158,11,0.4);">
+				<span style="color:#FDE68A;font-weight:700;">Taquilla en Configuración</span>
+				<strong style="font-size:1rem;">Apuestas Próximamente</strong>
+			</div>
+		<?php endif; ?>
 	</div>
 
-	<div class="sbp-taquilla__grid">
+	<?php if ( ! $can_use_taquilla ) : ?>
+		<div class="sbp-bet-builder" style="margin-bottom:22px;border-color:rgba(200,29,119,0.45);">
+			<span class="sbp-badge sbp-badge--magenta">PRÓXIMA APERTURA · EL ARREJUNTAO</span>
+			<h2 class="sbp-dark-heading" style="margin:10px 0 8px;">Taquilla de Apuestas Online en Configuración Oficial</h2>
+			<p style="margin:0 0 12px;color:#C7CEE0;max-width:780px;">
+				Estamos finalizando la configuración de horarios, topes y modalidades oficiales de <strong>El Arrejuntao</strong> (El Pegadito, 77 Animalitos y Triple A, B, C y Triple con Signo) para garantizar una experiencia segura y transparente.
+				Mientras tanto, puedes consultar todos los <strong>resultados oficiales en vivo</strong> aquí abajo.
+			</p>
+			<div style="display:flex;flex-wrap:wrap;gap:10px;">
+				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.25);" href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">Ver Marcadores En Vivo</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.25);" href="<?php echo esc_url( home_url( '/' ) ); ?>">Volver a Noticias Deportivas</a>
+			</div>
+		</div>
+	<?php endif; ?>
+
+	<div class="<?php echo $can_use_taquilla ? 'sbp-taquilla__grid' : 'sbp-taquilla__grid sbp-taquilla__grid--readonly'; ?>">
 		<div class="sbp-taquilla__main">
+			<?php if ( $can_use_taquilla ) : ?>
 			<!-- Paso 1: 3 Cards Horizontales Clicables (Distribución exacta solicitada) -->
 			<h2 class="sbp-dark-heading">1. Elige tu Modalidad de El Arrejuntao</h2>
 			<div class="sbp-draws-grid">
@@ -218,9 +253,10 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 					</div>
 				</div>
 			</div>
+			<?php endif; ?>
 
 			<!-- Resultados Oficiales en Tiempo Real de El Arrejuntao (elarrejuntao.com / API Triple 7) -->
-			<div class="sbp-results-box" data-arrejuntao-results-box>
+			<div class="sbp-results-box" id="resultados-arrejuntao" data-arrejuntao-results-box>
 				<div class="sbp-results-head">
 					<div>
 						<span class="sbp-badge sbp-badge--green">● EN DIRECTO · ELARREJUNTAO.COM</span>
@@ -292,6 +328,7 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 			</div>
 		</div>
 
+		<?php if ( $can_use_taquilla ) : ?>
 		<!-- Ticket Slip Derecho -->
 		<aside class="sbp-ticket-slip" aria-label="Tu Ticket de El Arrejuntao">
 			<div class="sbp-ticket-slip__head">
@@ -323,5 +360,6 @@ $wallet           = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id(
 			<?php endif; ?>
 			<p class="sbp-slip-legal">Solo mayores de 18 años. Producto único autorizado: El Arrejuntao (Lotería de Cojedes).</p>
 		</aside>
+		<?php endif; ?>
 	</div>
 </section>

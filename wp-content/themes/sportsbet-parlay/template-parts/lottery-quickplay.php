@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) || ! class_exists( 'SBP_Lottery_CPT' ) ) {
 $open_draws       = SBP_Lottery_CPT::get_draws( 'abierto' );
 $next_draw        = $open_draws[0] ?? null;
 $official_results = SBP_Lottery_CPT::get_official_arrejuntao_results();
+$betting_open     = function_exists( 'sbp_is_public_lottery_open' ) && sbp_is_public_lottery_open();
 $latest_published = null;
 foreach ( array_reverse( $official_results['slots'] ) as $s ) {
 	if ( ! empty( $s['published'] ) ) {
@@ -36,39 +37,45 @@ foreach ( array_reverse( $official_results['slots'] ) as $s ) {
 				</p>
 			</div>
 			<a class="sbp-btn sbp-btn--green" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
-				Jugar El Arrejuntao →
+				<?php echo $betting_open ? 'Jugar El Arrejuntao →' : 'Ver Resultados Oficiales →'; ?>
 			</a>
 		</div>
+
+		<?php if ( ! $betting_open ) : ?>
+			<div style="margin:12px 0 6px;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#FDE68A;font-size:0.84rem;font-weight:600;">
+				Taquilla de apuestas online temporalmente en configuración oficial. Consulta los resultados oficiales al instante.
+			</div>
+		<?php endif; ?>
 
 		<div class="sbp-lottery-banner__grid">
 			<div class="sbp-mini-draw">
 				<div class="sbp-mini-draw__top">
 					<span class="sbp-tag">TRIPLES</span>
-					<span class="sbp-mult">Hasta 6.000x</span>
+					<span class="sbp-mult"><?php echo $betting_open ? 'Hasta 6.000x' : 'Próximamente'; ?></span>
 				</div>
 				<h3>Triples El Arrejuntao</h3>
-				<p style="margin:0;font-size:0.84rem;color:#B4BDD6;">Triple A, Triple B (600x) y Triple + Signo Zodiacal (6.000x).</p>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">Jugar Triples</a>
+				<p style="margin:0;font-size:0.84rem;color:#B4BDD6;">Triple A, Triple B, Triple C y Triple + Signo Zodiacal.</p>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>"><?php echo $betting_open ? 'Jugar Triples' : 'Ver Resultados'; ?></a>
 			</div>
 
 			<div class="sbp-mini-draw">
 				<div class="sbp-mini-draw__top">
 					<span class="sbp-tag">77 ANIMALITOS</span>
-					<span class="sbp-mult">Paga 60x</span>
+					<span class="sbp-mult"><?php echo $betting_open ? 'Paga 60x' : 'Próximamente'; ?></span>
 				</div>
 				<h3>Animalitos (77 Figuras)</h3>
 				<p style="margin:0;font-size:0.84rem;color:#B4BDD6;">Tabla completa de 77 animalitos del 0 (Delfín) y 00 (Ballena) hasta el 75 (Guácharo).</p>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--green" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">Jugar Animalitos</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--green" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>"><?php echo $betting_open ? 'Jugar Animalitos' : 'Ver Resultados'; ?></a>
 			</div>
 
 			<div class="sbp-mini-draw">
 				<div class="sbp-mini-draw__top">
 					<span class="sbp-tag">EL PEGADITO</span>
-					<span class="sbp-mult">Paga 6.000x</span>
+					<span class="sbp-mult"><?php echo $betting_open ? 'Paga 6.000x' : 'Próximamente'; ?></span>
 				</div>
 				<h3>El Pegadito</h3>
-				<p style="margin:0;font-size:0.84rem;color:#B4BDD6;">Modalidad especial El Pegadito con pago directo a tu billetera única.</p>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">Jugar Pegadito</a>
+				<p style="margin:0;font-size:0.84rem;color:#B4BDD6;">Modalidad oficial El Pegadito de la Lotería de Cojedes.</p>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>"><?php echo $betting_open ? 'Jugar Pegadito' : 'Ver Resultados'; ?></a>
 			</div>
 		</div>
 

@@ -184,6 +184,15 @@ final class SBP_REST_API {
 	}
 
 	public static function create_tickets( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! function_exists( 'sbp_can_user_access_lottery_taquilla' ) || ! sbp_can_user_access_lottery_taquilla() ) {
+			return new WP_REST_Response(
+				array(
+					'message' => 'La taquilla de apuestas de El Arrejuntao se encuentra temporalmente en configuración oficial. Muy pronto estará habilitada para el público.',
+				),
+				503
+			);
+		}
+
 		$params = $request->get_json_params();
 		$items  = isset( $params['items'] ) && is_array( $params['items'] ) ? $params['items'] : array();
 
