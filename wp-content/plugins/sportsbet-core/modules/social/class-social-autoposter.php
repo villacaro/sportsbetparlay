@@ -609,7 +609,7 @@ final class SBP_Social_Autoposter {
 			'Animalito: ' . trim( $an_n . ( '' !== $an_nm ? " ({$an_nm})" : '' ) ),
 			'',
 			'#ElArrejuntao #Resultados #LoteriaDeCojedes',
-			home_url( '/loterias/' ),
+			'https://www.elarrejuntao.com/#resultados',
 		);
 		$text = implode( "\n", $lines );
 
@@ -835,7 +835,7 @@ final class SBP_Social_Autoposter {
 
 		// Pie oficial.
 		$draw_txt( 16, 54, 415, $gold_soft, 'LOTERÍA DE COJEDES' );
-		$draw_txt( 14, 54, 445, $white, 'sportsbetparlay.com/loterias', false );
+		$draw_txt( 14, 54, 445, $white, 'www.elarrejuntao.com', false );
 		$draw_txt( 15, 340, 540, $gold_soft, '@ElArrejuntao · Resultados verificados al instante', false );
 
 		$ok = (bool) @imagejpeg( $im, $file, 90 );
