@@ -6104,3 +6104,104 @@ aside {
     word-break: break-word;
   }
 }
+
+/* ---------- Agenda Destacada del Domingo (Portada Superior) ---------- */
+.sbp-agenda-section {
+  padding-top: 8px;
+  padding-bottom: 14px;
+}
+
+.sbp-agenda-card {
+  background: var(--sbp-white);
+  border: 1px solid var(--sbp-border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--sbp-shadow);
+}
+
+.sbp-agenda-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sbp-agenda-title {
+  margin: 6px 0 0;
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  font-weight: 800;
+  color: var(--sbp-ink);
+  line-height: 1.2;
+}
+
+.sbp-agenda-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sbp-agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1120px) {
+  .sbp-agenda-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .sbp-agenda-card {
+    padding: 14px;
+  }
+  .sbp-agenda-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.sbp-agenda-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #F8FAFC;
+  border: 1px solid var(--sbp-border);
+  border-radius: 12px;
+  padding: 13px;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sbp-agenda-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--sbp-magenta);
+  box-shadow: 0 8px 20px rgba(18, 21, 30, 0.08);
+}
+
+.sbp-agenda-item__tag {
+  align-self: flex-start;
+  color: #FFFFFF;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.sbp-agenda-item__title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--sbp-ink);
+}
+
+.sbp-agenda-item__desc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--sbp-muted);
+}

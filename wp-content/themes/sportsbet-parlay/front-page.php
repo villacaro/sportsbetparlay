@@ -13,7 +13,13 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 <main class="sbp-main">
 	<div class="sbp-container">
 		<?php
-		// 1. Bloque Hero Principal (Fútbol / Destacadas: 1 grande + 3 debajo + Sidebar Posiciones & El Arrejuntao).
+		// 0A. Sección Destacada de Fórmula 1 — Temporada 2026 (GP de Abu Dabi al inicio de la portada).
+		get_template_part( 'template-parts/f1-season-hub' );
+
+		// 0B. Agenda Destacada del Domingo 6 de Diciembre 2026 (F1, Derbis Europeos, LVBP, NFL Semana 13, Valencia & Pekín).
+		get_template_part( 'template-parts/sunday-agenda' );
+
+		// 1. Bloque Hero Principal (Destacadas del día: 1 grande + 6 debajo + Sidebar Posiciones, El Arrejuntao e IA).
 		get_template_part( 'template-parts/hero-news' );
 
 		// 1B. Sección Especial de Fútbol estilo Revista (2 apiladas izquierda + 1 destacada derecha + 3 miniaturas abajo).
@@ -27,9 +33,6 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 
 		// 3. Tablero de Resultados Oficiales por Liga (FIFA / Selecciones, LaLiga, Champions, Premier, MLB, NBA).
 		get_template_part( 'template-parts/league-results' );
-
-		// 3F1. Sección Destacada de Fórmula 1 — Temporada 2026 (Calendario, Clasificación en Vivo, Pilotos y Equipos).
-		get_template_part( 'template-parts/f1-season-hub' );
 
 		// 3A. Centro Deportivo En Vivo + Cabina de Comentaristas (justo debajo de Resultados Oficiales / FIFA).
 		get_template_part( 'template-parts/live-studio' );

@@ -240,15 +240,15 @@ final class SBP_Social_Autoposter {
 			$terms    = wp_get_object_terms( $post_id, 'deporte' );
 			$slug     = ( ! is_wp_error( $terms ) && ! empty( $terms ) ) ? (string) $terms[0]->slug : 'futbol';
 			$img_map  = array(
-				'beisbol'    => 'hero-beisbol.jpg',
-				'baloncesto' => 'hero-baloncesto.jpg',
-				'formula-1'  => 'hero-f1.jpg',
-				'tenis'      => 'hero-tenis.jpg',
-				'boxeo'      => 'hero-combate.jpg',
-				'mma-ufc'    => 'hero-combate.jpg',
-				'hipica'     => 'hero-hipica.jpg',
+				'beisbol'    => 'hero-beisbol-sub.jpg',
+				'baloncesto' => 'hero-baloncesto-sub.jpg',
+				'formula-1'  => 'hero-f1-sub.jpg',
+				'tenis'      => 'hero-tenis-sub.jpg',
+				'boxeo'      => 'hero-combate-sub.jpg',
+				'mma-ufc'    => 'hero-combate-sub.jpg',
+				'hipica'     => 'hero-hipica-sub.jpg',
 			);
-			$fallback = get_template_directory() . '/assets/images/' . ( $img_map[ $slug ] ?? 'hero-futbol.jpg' );
+			$fallback = get_template_directory() . '/assets/images/' . ( $img_map[ $slug ] ?? 'hero-futbol-sub.jpg' );
 			if ( file_exists( $fallback ) ) {
 				@copy( $fallback, $file );
 				$saved = file_exists( $file ) && filesize( $file ) > 5000;
@@ -790,14 +790,15 @@ final class SBP_Social_Autoposter {
 		// Construir banco amplio de fondos (fotos editoriales locales + últimas fotos HD de noticias del deporte).
 		$theme_dir = get_template_directory() . '/assets/images/';
 		$bg_pool   = array(
-			$theme_dir . 'hero-futbol.jpg',
+			$theme_dir . 'hero-futbol-main.jpg',
+			$theme_dir . 'hero-futbol-sub.jpg',
 			$theme_dir . 'hero-vinotinto.jpg',
-			$theme_dir . 'hero-beisbol.jpg',
-			$theme_dir . 'hero-baloncesto.jpg',
-			$theme_dir . 'hero-f1.jpg',
-			$theme_dir . 'hero-tenis.jpg',
-			$theme_dir . 'hero-combate.jpg',
-			$theme_dir . 'hero-hipica.jpg',
+			$theme_dir . 'hero-beisbol-sub.jpg',
+			$theme_dir . 'hero-baloncesto-sub.jpg',
+			$theme_dir . 'hero-f1-sub.jpg',
+			$theme_dir . 'hero-tenis-sub.jpg',
+			$theme_dir . 'hero-combate-sub.jpg',
+			$theme_dir . 'hero-hipica-sub.jpg',
 		);
 
 		// Añadir hasta 10 fotos reales recientes del portal (para que la variedad sea prácticamente infinita).
