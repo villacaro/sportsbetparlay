@@ -11332,22 +11332,285 @@ html[data-sbp-theme="dark"] .sbp-cas-modal__dialog {
 }
 
 .sbp-cvip-ar-panel__frame {
-  background: var(--sbp-bg);
-  color: var(--sbp-ink);
+  background: #1C1334;
+  color: #F8FAFC;
   border-radius: 20px;
-  padding: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--sbp-font-sans);
+  box-shadow: 0 18px 42px rgba(6, 3, 16, 0.42);
+}
+
+.sbp-cvip-ar-panel__frame * {
+  font-family: var(--sbp-font-sans);
 }
 
 .sbp-cvip-ar-panel__frame .sbp-taquilla {
   padding: 0;
-  background: transparent;
-  box-shadow: none;
+  background: transparent !important;
+  color: #F8FAFC !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+/* Ocultar alerta duplicada de modo config dentro del Casino (ya aparece arriba) */
+.sbp-cvip-ar-panel__frame .sbp-notice-amber {
+  display: none !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-taquilla__header h1,
+.sbp-cvip-ar-panel__frame .sbp-dark-heading,
+.sbp-cvip-ar-panel__frame .sbp-ticket-slip__head h3,
+.sbp-cvip-ar-panel__frame .sbp-ar-head__title h2 {
+  color: #FFFFFF !important;
+  font-family: var(--sbp-font-sans) !important;
+  letter-spacing: -0.015em;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-taquilla__header p,
+.sbp-cvip-ar-panel__frame .sbp-muted,
+.sbp-cvip-ar-panel__frame .sbp-slip-legal,
+.sbp-cvip-ar-panel__frame .sbp-draw-card p {
+  color: #B8AED2 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-taquilla__wallet-pill {
+  background: #2B224C !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #F8FAFC !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-taquilla__wallet-pill span {
+  color: #B8AED2 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-taquilla__wallet-pill strong {
+  color: #A3E635 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-taquilla__wallet-pill .sbp-btn--green {
+  background: linear-gradient(135deg, #84CC16 0%, #65A30D 100%) !important;
+  border-color: transparent !important;
+  color: #0B1206 !important;
+  font-weight: 900;
+}
+
+/* Tarjetas de Selección de Juego */
+.sbp-cvip-ar-panel__frame .sbp-draw-card {
+  background: #261D45 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+  box-shadow: none !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-draw-card:hover {
+  background: #302557 !important;
+  border-color: rgba(163, 230, 53, 0.45) !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-draw-card.is-selected {
+  background: linear-gradient(145deg, rgba(132, 204, 22, 0.16) 0%, rgba(124, 58, 237, 0.24) 100%) !important;
+  border: 1.5px solid #A3E635 !important;
+  box-shadow: 0 10px 24px rgba(132, 204, 22, 0.18) !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-draw-card h3 {
+  color: #FFFFFF !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-tag {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #E2E8F0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-mult {
+  color: #A3E635 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-draw-card__timer {
+  color: #F472B6 !important;
+}
+
+/* Configurador de Jugada y Ticket Slip */
+.sbp-cvip-ar-panel__frame .sbp-bet-builder,
+.sbp-cvip-ar-panel__frame .sbp-ticket-slip,
+.sbp-cvip-ar-panel__frame .sbp-arrejuntao-results {
+  background: #231942 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+  box-shadow: none !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-bet-builder label,
+.sbp-cvip-ar-panel__frame .sbp-quick-picks span,
+.sbp-cvip-ar-panel__frame .sbp-summary-line span,
+.sbp-cvip-ar-panel__frame .sbp-payer-extract-box__title {
+  color: #CBD5E1 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-summary-line strong {
+  color: #FFFFFF !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-summary-line strong.sbp-text-green,
+.sbp-cvip-ar-panel__frame .sbp-text-green {
+  color: #A3E635 !important;
+}
+
+/* Inputs y Selects oscuros */
+.sbp-cvip-ar-panel__frame input[type="text"],
+.sbp-cvip-ar-panel__frame input[type="number"],
+.sbp-cvip-ar-panel__frame input[type="tel"],
+.sbp-cvip-ar-panel__frame input[type="search"],
+.sbp-cvip-ar-panel__frame select,
+.sbp-cvip-ar-panel__frame .sbp-ar-search-box {
+  background: #17102C !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+
+.sbp-cvip-ar-panel__frame input::placeholder {
+  color: #8B7EB0 !important;
+}
+
+/* Chips de Horarios y Modalidades */
+.sbp-cvip-ar-panel__frame .sbp-chip,
+.sbp-cvip-ar-panel__frame .sbp-mod-toggle,
+.sbp-cvip-ar-panel__frame .sbp-ar-preset,
+.sbp-cvip-ar-panel__frame .sbp-ar-date-nav__arrow,
+.sbp-cvip-ar-panel__frame .sbp-ar-date-nav__center {
+  background: #2B224C !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #E2E8F0 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-chip:hover,
+.sbp-cvip-ar-panel__frame .sbp-mod-toggle:hover {
+  border-color: rgba(163, 230, 53, 0.5) !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-chip--accent,
+.sbp-cvip-ar-panel__frame .sbp-mod-toggle.is-active,
+.sbp-cvip-ar-panel__frame .sbp-ar-preset.is-active {
+  background: linear-gradient(90deg, #84CC16 0%, #4D9F2B 100%) !important;
+  border-color: #A3E635 !important;
+  color: #0B1206 !important;
+  font-weight: 800;
+}
+
+/* Grilla de 77 Animalitos en Estilo Casino VIP */
+.sbp-cvip-ar-panel__frame .sbp-animal-btn {
+  background: #2B224C !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-animal-btn:hover {
+  background: #362B5E !important;
+  border-color: rgba(163, 230, 53, 0.55) !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-animal-btn.is-active {
+  background: linear-gradient(135deg, rgba(132, 204, 22, 0.24) 0%, rgba(124, 58, 237, 0.34) 100%) !important;
+  border: 1.5px solid #A3E635 !important;
+  box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.2) !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-animal-btn__num {
+  color: #A3E635 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-animal-btn__name {
+  color: #FFFFFF !important;
+}
+
+/* Resumen de Compra Animalitos */
+.sbp-cvip-ar-panel__frame .sbp-animal-summary,
+.sbp-cvip-ar-panel__frame .sbp-animal-summary__card {
+  background: #17102C !important;
+  border-color: rgba(163, 230, 53, 0.28) !important;
+  color: #FFFFFF !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-animal-summary__preset,
+.sbp-cvip-ar-panel__frame .sbp-animal-summary__step {
+  background: #2B224C !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-animal-summary__preset.is-active {
+  background: #84CC16 !important;
+  color: #0B1206 !important;
+  border-color: #A3E635 !important;
+}
+
+/* Ticket Slip Items y Botones Principales */
+.sbp-cvip-ar-panel__frame .sbp-cart-td-head,
+.sbp-cvip-ar-panel__frame .sbp-cart-td-row,
+.sbp-cvip-ar-panel__frame .sbp-payer-extract-box {
+  background: #17102C !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-cart-td-sub {
+  color: #A3E635 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-btn--green,
+.sbp-cvip-ar-panel__frame .sbp-btn--primary {
+  background: linear-gradient(135deg, #84CC16 0%, #65A30D 100%) !important;
+  border-color: transparent !important;
+  color: #0B1206 !important;
+  font-weight: 900 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-btn--outline {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #E2E8F0 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-btn--outline:hover {
+  border-color: #A3E635 !important;
+  color: #A3E635 !important;
+}
+
+/* Tarjetas de Resultados Oficiales dentro del Casino */
+.sbp-cvip-ar-panel__frame .sbp-ar-card {
+  background: #2B224C !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-ar-stat,
+.sbp-cvip-ar-panel__frame .sbp-ar-animal {
+  background: #1C1334 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-ar-stat strong,
+.sbp-cvip-ar-panel__frame .sbp-ar-animal strong {
+  color: #A3E635 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-ar-stat span,
+.sbp-cvip-ar-panel__frame .sbp-ar-animal small {
+  color: #B8AED2 !important;
+}
+
+.sbp-cvip-ar-panel__frame .sbp-ar-cal-popover {
+  background: #1C1334 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #FFFFFF !important;
 }
 
 @media (max-width: 720px) {
   .sbp-cvip-ar-panel__frame {
-    padding: 10px;
+    padding: 12px;
     border-radius: 14px;
   }
 }
