@@ -47,8 +47,8 @@ final class SBP_Lottery_Tickets {
 			return new WP_Error( 'sbp_unauthenticated', __( 'Debes iniciar sesión para realizar jugadas.', 'sportsbet-core' ) );
 		}
 
-		if ( empty( $items ) || count( $items ) > 20 ) {
-			return new WP_Error( 'sbp_invalid_cart', __( 'El carrito debe contener entre 1 y 20 jugadas.', 'sportsbet-core' ) );
+		if ( empty( $items ) || count( $items ) > 100 ) {
+			return new WP_Error( 'sbp_invalid_cart', __( 'El ticket debe contener entre 1 y 100 jugadas.', 'sportsbet-core' ) );
 		}
 
 		$validated  = array();
@@ -100,10 +100,13 @@ final class SBP_Lottery_Tickets {
 
 			$multiplier       = (float) $modalities[ $bet_type ]['multiplier'];
 			$potential_payout = round( $stake * $multiplier, 2 );
+			$hora_label       = (string) get_post_meta( $draw_id, '_sbp_hora_sorteo', true ) ?: '11:00 PM';
 
 			$validated[] = array(
 				'draw_id'          => $draw_id,
 				'draw_title'       => $draw->post_title . ' · ' . $modalities[ $bet_type ]['label'],
+				'modality_label'   => (string) $modalities[ $bet_type ]['label'],
+				'hora_label'       => $hora_label,
 				'bet_type'         => $bet_type,
 				'selection'        => $selection,
 				'stake'            => $stake,
@@ -162,6 +165,8 @@ final class SBP_Lottery_Tickets {
 				'ticket_code'      => $code,
 				'draw_id'          => $v['draw_id'],
 				'draw_title'       => $v['draw_title'],
+				'modality_label'   => $v['modality_label'],
+				'hora_label'       => $v['hora_label'],
 				'bet_type'         => $v['bet_type'],
 				'selection'        => $v['selection'],
 				'stake'            => $v['stake'],

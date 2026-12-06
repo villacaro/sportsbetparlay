@@ -312,23 +312,26 @@ final class SBP_Lottery_Invoices {
 		$line_items   = array();
 		$ticket_codes = array();
 		foreach ( $created_tickets as $t ) {
-			$stake_usd = round( (float) ( $t['stake'] ?? 0 ), 2 );
-			$stake_bs  = round( $stake_usd * $rate, 2 );
-			$code      = (string) ( $t['ticket_code'] ?? '' );
+			$stake_usd      = round( (float) ( $t['stake'] ?? 0 ), 2 );
+			$stake_bs       = round( $stake_usd * $rate, 2 );
+			$code           = (string) ( $t['ticket_code'] ?? '' );
+			$modality_label = (string) ( $t['modality_label'] ?? ( $t['draw_title'] ?? 'El Arrejuntao' ) );
+			$hora_label     = (string) ( $t['hora_label'] ?? '11:00 PM' );
+			$selection      = (string) ( $t['selection'] ?? '' );
 			if ( '' !== $code ) {
 				$ticket_codes[] = $code;
 			}
-			$draw_title = (string) ( $t['draw_title'] ?? 'EL ARREJUNTAO' );
-			$selection  = (string) ( $t['selection'] ?? '' );
 
 			$line_items[] = array(
-				'qty'           => 1,
-				'ticket_code'   => $code,
-				'concept'       => sprintf( 'EL ARREJUNTAO - %s (%s)', $selection, $draw_title ),
-				'selection'     => $selection,
-				'stake_usd'     => $stake_usd,
-				'potential_usd' => round( (float) ( $t['potential_payout'] ?? 0 ), 2 ),
-				'amount_bs'     => $stake_bs,
+				'qty'            => 1,
+				'ticket_code'    => $code,
+				'modality_label' => $modality_label,
+				'hora_label'     => $hora_label,
+				'selection'      => $selection,
+				'concept'        => sprintf( '%s — %s (%s)', $modality_label, $selection, $hora_label ),
+				'stake_usd'      => $stake_usd,
+				'potential_usd'  => round( (float) ( $t['potential_payout'] ?? 0 ), 2 ),
+				'amount_bs'      => $stake_bs,
 			);
 		}
 
@@ -495,16 +498,20 @@ final class SBP_Lottery_Invoices {
 				'client_ip'        => 'Verificada',
 				'conalot_hash'     => '4E91-B72A-990C-118D-TR7',
 				'items'            => array(
-					array(
-						'qty'       => 1,
-						'concept'   => 'EL ARREJUNTAO - Jugada Combinada 04-22 (Sorteo 04:00 PM)',
-						'amount_bs' => 250.00,
-					),
+					array( 'qty' => 1, 'modality_label' => 'Terminal A El Arrejuntao', 'selection' => '23', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'Terminal B El Arrejuntao', 'selection' => '23', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'Triple C El Arrejuntao', 'selection' => '823', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'Terminal C El Arrejuntao', 'selection' => '23', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'Triple A El Arrejuntao', 'selection' => '823', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'Triple B El Arrejuntao', 'selection' => '823', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'Triple Con Signo El Arrejuntao', 'selection' => '823', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'El Arrimao El Arrejuntao', 'selection' => '5823', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
+					array( 'qty' => 1, 'modality_label' => 'El Pegadito El Arrejuntao', 'selection' => '25823', 'hora_label' => '11:00 PM', 'amount_bs' => 50.00 ),
 				),
 				'currency'         => 'Bs.',
 				'exchange_rate'    => (float) $cfg['exchange_rate'],
-				'subtotal'         => 250.00,
-				'total'            => 250.00,
+				'subtotal'         => 450.00,
+				'total'            => 450.00,
 				'tax_note'         => 'Monto Exento / No Sujeto a IVA (E):',
 				'issuer'           => $cfg,
 			);
@@ -675,6 +682,52 @@ final class SBP_Lottery_Invoices {
 	}
 
 	/**
+	 * Formatea monto estilo taquilla (50.00 / 450.00).
+	 */
+	public static function format_ticket_bs( float $amount ): string {
+		return number_format( $amount, 2, '.', ',' );
+	}
+
+	/**
+	 * Agrupa jugadas por (modalidad + horario + monto unitario) para el formato oficial:
+	 *   Triple A El Arrejuntao                      Bs 150.00
+	 *   823, 742, 015 (11:00 PM) (× Bs 50.00   3 jugadas)
+	 *
+	 * @param array<int, array<string, mixed>> $items Lista de jugadas crudas.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function group_ticket_detail_rows( array $items ): array {
+		$groups = array();
+		foreach ( $items as $it ) {
+			$mod   = trim( (string) ( $it['modality_label'] ?? '' ) );
+			$sel   = trim( (string) ( $it['selection'] ?? '' ) );
+			$hora  = trim( (string) ( $it['hora_label'] ?? '' ) );
+			$unit  = round( (float) ( $it['amount_bs'] ?? 0 ), 2 );
+
+			if ( '' === $mod ) {
+				$mod = (string) ( $it['concept'] ?? 'El Arrejuntao' );
+			}
+			$key = $mod . '|' . $hora . '|' . number_format( $unit, 2, '.', '' );
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = array(
+					'modality_label' => $mod,
+					'hora_label'     => $hora,
+					'unit_bs'        => $unit,
+					'selections'     => array(),
+					'count'          => 0,
+					'total_bs'       => 0.0,
+				);
+			}
+			if ( '' !== $sel ) {
+				$groups[ $key ]['selections'][] = $sel;
+			}
+			++$groups[ $key ]['count'];
+			$groups[ $key ]['total_bs'] = round( $groups[ $key ]['total_bs'] + $unit, 2 );
+		}
+		return array_values( $groups );
+	}
+
+	/**
 	 * Genera un SVG determinístico tipo código QR de verificación fiscal basado en el hash del documento.
 	 */
 	private static function render_qr_svg( string $payload ): string {
@@ -784,36 +837,44 @@ final class SBP_Lottery_Invoices {
 
 				<hr class="sbp-fiscal-doc__rule" />
 
-				<div class="sbp-fiscal-doc__items">
-					<div class="sbp-fiscal-doc__web-row sbp-fiscal-doc__items-head">
-						<strong>CANT.</strong>
-						<strong>DETALLE DE APUESTA ELECTRÓNICA</strong>
-						<strong class="sbp-fiscal-doc__amt">TOTAL (Bs.)</strong>
+				<div class="sbp-fiscal-doc__ticket-detail">
+					<div class="sbp-fiscal-doc__td-head">
+						<strong>TICKET DETALLE</strong>
+						<strong>MONTO</strong>
 					</div>
-					<?php foreach ( $items as $it ) : ?>
-						<div class="sbp-fiscal-doc__web-row sbp-fiscal-doc__item-row">
-							<span><?php echo esc_html( (string) ( $it['qty'] ?? 1 ) ); ?></span>
-							<span>
-								<?php echo esc_html( (string) ( $it['concept'] ?? '' ) ); ?>
-								<?php if ( ! empty( $it['potential_usd'] ) ) : ?>
-									<small class="sbp-fiscal-doc__subnote">Ticket: <?php echo esc_html( (string) ( $it['ticket_code'] ?? '' ) ); ?> · Apuesta: $<?php echo esc_html( number_format( (float) ( $it['stake_usd'] ?? 0 ), 2 ) ); ?> USD · Premio máx.: $<?php echo esc_html( number_format( (float) $it['potential_usd'], 2 ) ); ?> USD</small>
-								<?php endif; ?>
-							</span>
-							<span class="sbp-fiscal-doc__amt"><?php echo esc_html( self::format_bs( (float) ( $it['amount_bs'] ?? 0 ) ) ); ?></span>
+					<?php foreach ( self::group_ticket_detail_rows( $items ) as $grp ) : ?>
+						<div class="sbp-fiscal-doc__td-item">
+							<div class="sbp-fiscal-doc__td-top">
+								<strong><?php echo esc_html( (string) $grp['modality_label'] ); ?></strong>
+								<strong class="sbp-fiscal-doc__amt">Bs <?php echo esc_html( self::format_ticket_bs( (float) $grp['total_bs'] ) ); ?></strong>
+							</div>
+							<div class="sbp-fiscal-doc__td-sub">
+								<?php
+								$nums_txt = ! empty( $grp['selections'] ) ? implode( ', ', $grp['selections'] ) : 'Jugada';
+								$hr_txt   = '' !== $grp['hora_label'] ? ' (' . $grp['hora_label'] . ')' : '';
+								echo esc_html(
+									sprintf(
+										'%s%s (× Bs %s   %d jugadas)',
+										$nums_txt,
+										$hr_txt,
+										self::format_ticket_bs( (float) $grp['unit_bs'] ),
+										(int) $grp['count']
+									)
+								);
+								?>
+							</div>
 						</div>
 					<?php endforeach; ?>
+					<div class="sbp-fiscal-doc__td-total">
+						<strong>TOTAL A PAGAR:</strong>
+						<strong class="sbp-fiscal-doc__amt">Bs <?php echo esc_html( self::format_ticket_bs( (float) ( $doc['total'] ?? 0 ) ) ); ?></strong>
+					</div>
 				</div>
 
-				<hr class="sbp-fiscal-doc__rule" />
-
-				<div class="sbp-fiscal-doc__totals">
+				<div class="sbp-fiscal-doc__totals" style="margin-top:8px;">
 					<div class="sbp-fiscal-doc__pair">
 						<span>Monto Exento / No Sujeto a IVA (E):</span>
 						<span class="sbp-fiscal-doc__amt">Bs. <?php echo esc_html( $sub ); ?></span>
-					</div>
-					<div class="sbp-fiscal-doc__pair sbp-fiscal-doc__grand">
-						<strong>TOTAL DEBITADO Y FACTURADO:</strong>
-						<strong class="sbp-fiscal-doc__amt">Bs. <?php echo esc_html( $tot ); ?></strong>
 					</div>
 					<?php if ( ! empty( $doc['total_usd'] ) ) : ?>
 						<div class="sbp-fiscal-doc__pair sbp-fiscal-doc__usdref">
@@ -962,14 +1023,17 @@ final class SBP_Lottery_Invoices {
 				'Nombre y Apellido: ' . ( $doc['acquirer_name'] ?? '' ) . ' | C.I. / RIF: ' . ( $doc['acquirer_rif'] ?? '' ),
 				'Correo de Envío: ' . ( $doc['player_email'] ?? '' ) . ' | Método Pago: ' . ( $doc['payment_method'] ?? '' ),
 				$sep,
-				'CANT.  DETALLE DE APUESTA ELECTRÓNICA — TOTAL (Bs.)',
+				'TICKET DETALLE                                         MONTO',
 			);
-			foreach ( (array) ( $doc['items'] ?? array() ) as $it ) {
-				$lines[] = ( $it['qty'] ?? 1 ) . '  ' . ( $it['concept'] ?? '' ) . ' — Bs. ' . self::format_bs( (float) ( $it['amount_bs'] ?? 0 ) );
+			foreach ( self::group_ticket_detail_rows( (array) ( $doc['items'] ?? array() ) ) as $grp ) {
+				$nums_txt = ! empty( $grp['selections'] ) ? implode( ', ', $grp['selections'] ) : 'Jugada';
+				$hr_txt   = '' !== $grp['hora_label'] ? ' (' . $grp['hora_label'] . ')' : '';
+				$lines[]  = $grp['modality_label'] . '   Bs ' . self::format_ticket_bs( (float) $grp['total_bs'] );
+				$lines[]  = sprintf( '%s%s (× Bs %s   %d jugadas)', $nums_txt, $hr_txt, self::format_ticket_bs( (float) $grp['unit_bs'] ), (int) $grp['count'] );
 			}
 			$lines[] = $sep;
+			$lines[] = 'TOTAL A PAGAR: Bs ' . self::format_ticket_bs( (float) ( $doc['total'] ?? 0 ) );
 			$lines[] = 'Monto Exento / No Sujeto a IVA (E): Bs. ' . self::format_bs( (float) ( $doc['subtotal'] ?? 0 ) );
-			$lines[] = 'TOTAL DEBITADO Y FACTURADO: Bs. ' . self::format_bs( (float) ( $doc['total'] ?? 0 ) );
 			$lines[] = $sep;
 			$lines[] = '* Comprobante digital generado según ' . $issuer['snat_providencia'] . '. Imprenta Digital: ' . $issuer['digital_printer_info'] . '. [CÓDIGO QR VERIFICACIÓN]';
 			return implode( "\n", $lines );

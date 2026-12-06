@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SBP_THEME_VERSION', '2.11.0' );
+define( 'SBP_THEME_VERSION', '2.12.0' );
 
 /**
  * Desactiva los scripts/SVG Twemoji de WordPress para mantener tipografía editorial limpia.

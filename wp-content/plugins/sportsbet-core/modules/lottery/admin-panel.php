@@ -323,6 +323,12 @@ final class SBP_Lottery_Admin {
 				.sbp-fiscal-doc__hash { margin-top: 4px; word-break: break-word; }
 				.sbp-fiscal-doc__web-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
 				.sbp-fiscal-doc__web-footer { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+				.sbp-fiscal-doc__ticket-detail { margin: 4px 0; }
+				.sbp-fiscal-doc__td-head { display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 2px solid #0F172A; margin-bottom: 8px; font-weight: 800; }
+				.sbp-fiscal-doc__td-item { padding: 7px 0; border-bottom: 1px dashed #CBD5E1; }
+				.sbp-fiscal-doc__td-top { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; color: #0F172A; }
+				.sbp-fiscal-doc__td-sub { color: #2563EB; font-size: 12.5px; margin-top: 2px; }
+				.sbp-fiscal-doc__td-total { display: flex; justify-content: space-between; padding-top: 8px; margin-top: 4px; border-top: 2px solid #0F172A; font-size: 15px; font-weight: 800; color: #0F172A; }
 				.sbp-inv-grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
 				@media (min-width: 1120px) { .sbp-inv-grid { grid-template-columns: 1.3fr 1fr; align-items: start; } }
 				.sbp-inv-card { background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 18px; }

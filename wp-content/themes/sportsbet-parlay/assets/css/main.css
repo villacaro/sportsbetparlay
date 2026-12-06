@@ -7719,6 +7719,171 @@ html[data-sbp-theme="dark"] .sbp-payer-extract-box select {
   gap: 6px;
 }
 
+/* Multi-Modalidad Selector y Formato Oficial TICKET DETALLE | MONTO */
+.sbp-mod-selector {
+  margin-bottom: 14px;
+}
+
+.sbp-mod-selector__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: var(--sbp-muted);
+}
+
+.sbp-mod-selector__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sbp-chip--sm {
+  padding: 4px 9px;
+  font-size: 0.74rem;
+}
+
+.sbp-mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 7px;
+}
+
+.sbp-mod-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--sbp-border);
+  background: var(--sbp-white);
+  color: var(--sbp-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.sbp-mod-pill small {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--sbp-muted);
+}
+
+.sbp-mod-pill.is-active {
+  border-color: var(--sbp-magenta);
+  background: rgba(200, 29, 119, 0.1);
+  color: #9D174D;
+}
+
+.sbp-mod-pill.is-active small {
+  color: var(--sbp-magenta);
+}
+
+html[data-sbp-theme="dark"] .sbp-mod-pill {
+  background: var(--sbp-dark);
+  border-color: var(--sbp-dark-border);
+  color: #E2E8F0;
+}
+
+html[data-sbp-theme="dark"] .sbp-mod-pill.is-active {
+  background: rgba(200, 29, 119, 0.24);
+  border-color: var(--sbp-magenta);
+  color: #FFFFFF;
+}
+
+.sbp-field-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.74rem;
+  color: var(--sbp-muted);
+  line-height: 1.35;
+}
+
+.sbp-live-calc-pill {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0F9D58;
+}
+
+/* TICKET DETALLE | MONTO dentro de Factura Electrónica y Carrito En Vivo */
+.sbp-fiscal-doc__ticket-detail,
+.sbp-td-slip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.sbp-td-slip {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1.5px dashed #94A3B8;
+  border-radius: 10px;
+  padding: 12px 13px;
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.sbp-fiscal-doc__td-head,
+.sbp-td-slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #0F172A;
+  margin-bottom: 6px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sbp-fiscal-doc__td-item,
+.sbp-td-slip-item {
+  padding: 7px 0;
+  border-bottom: 1px dashed #CBD5E1;
+}
+
+.sbp-fiscal-doc__td-top,
+.sbp-td-slip-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.sbp-td-slip-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sbp-fiscal-doc__td-sub,
+.sbp-td-slip-sub {
+  color: #2563EB;
+  font-size: 0.76rem;
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.sbp-fiscal-doc__td-total,
+.sbp-td-slip-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 2px solid #0F172A;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
 @media (max-width: 600px) {
   .sbp-fiscal-doc {
     padding: 14px 12px;

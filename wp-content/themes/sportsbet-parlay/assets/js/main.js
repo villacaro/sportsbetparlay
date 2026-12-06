@@ -261,89 +261,281 @@
   updateCountdowns();
   setInterval(updateCountdowns, 1000);
 
-  // 5. Taquilla Oficial de EL ARREJUNTAO (`/loterias/` — 3 Cards superiores clicables que abren el configurador).
+  // 5. Taquilla Oficial de EL ARREJUNTAO (`/loterias/` — Multi-Número, Multi-Modalidad y Multi-Horario).
   const taquilla = document.querySelector('[data-sbp-taquilla]');
   if (taquilla) {
     const productCards = taquilla.querySelectorAll('[data-product-card]');
     const modePanels = taquilla.querySelectorAll('[data-mode-panel]');
     const builderHeading = taquilla.querySelector('[data-builder-heading]');
-    const drawButtons = taquilla.querySelectorAll('[data-draw-select]');
+    const drawButtons = Array.from(taquilla.querySelectorAll('[data-draw-select]'));
+    const drawAllBtn = taquilla.querySelector('[data-draw-all]');
     const cartItemsEl = taquilla.querySelector('[data-cart-items]');
     const cartCountEl = taquilla.querySelector('[data-cart-count]');
     const cartTotalEl = taquilla.querySelector('[data-cart-total]');
     const cartPayoutEl = taquilla.querySelector('[data-cart-payout]');
     const submitBtn = taquilla.querySelector('[data-submit-cart]');
     const feedbackEl = taquilla.querySelector('[data-cart-feedback]');
+    const exchangeRate = Math.max(1, parseFloat(taquilla.getAttribute('data-exchange-rate') || '50'));
 
-    let selectedDraw = null;
+    const selectedDraws = new Map();
     const cart = [];
 
     const headingMap = {
-      pegadito: '2. Configura tu Jugada — El Pegadito',
-      animalitos: '2. Configura tu Jugada — Animalito El Arrejuntao (77)',
-      triples: '2. Configura tu Jugada — Triple A, B, C y Triple con Signo',
+      combinadas: '2. Configura tus Números y Modalidades',
+      animalitos: '2. Selecciona uno o varios Animalitos (77 Figuras)',
+      completa9: '2. Jugada Completa — 9 Modalidades a la vez',
     };
+
+    const modToggleBtns = Array.from(taquilla.querySelectorAll('[data-mod-toggle]'));
+    const modPresetBtns = Array.from(taquilla.querySelectorAll('[data-mod-preset]'));
+    const zodiacWrap = taquilla.querySelector('[data-zodiac-wrap]');
+    const zodiacSelect = taquilla.querySelector('#sbp-zodiac-select');
+    const multiNumInput = taquilla.querySelector('#sbp-multi-numbers');
+    const multiStakeInput = taquilla.querySelector('#sbp-multi-stake');
+    const multiPreviewEl = taquilla.querySelector('[data-multi-preview]');
+    const addMultiBtn = taquilla.querySelector('[data-add-multi]');
+
+    function formatBs(amount) {
+      return Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getActiveModalities() {
+      return modToggleBtns
+        .filter((b) => b.classList.contains('is-active'))
+        .map((b) => ({
+          key: b.getAttribute('data-mod-toggle') || '',
+          digits: parseInt(b.getAttribute('data-digits') || '3', 10),
+          mult: parseFloat(b.getAttribute('data-mult') || '600'),
+          label: b.getAttribute('data-label') || 'El Arrejuntao',
+        }));
+    }
+
+    function syncZodiacVisibility() {
+      if (!zodiacWrap) return;
+      const hasSigno = modToggleBtns.some((b) => b.getAttribute('data-mod-toggle') === 'triple_signo' && b.classList.contains('is-active'));
+      zodiacWrap.hidden = !hasSigno;
+    }
+
+    function applyModPreset(preset) {
+      modToggleBtns.forEach((b) => {
+        const k = b.getAttribute('data-mod-toggle') || '';
+        if (preset === 'all') b.classList.add('is-active');
+        else if (preset === 'triples') b.classList.toggle('is-active', k.startsWith('triple_'));
+        else if (preset === 'terminales') b.classList.toggle('is-active', k.startsWith('terminal_'));
+        else if (preset === 'clear') b.classList.remove('is-active');
+      });
+      syncZodiacVisibility();
+      updateMultiPreview();
+    }
 
     function openProductCard(key) {
       productCards.forEach((c) => c.classList.toggle('is-selected', c.getAttribute('data-product-card') === key));
+      const panelKey = key === 'animalitos' ? 'animalitos' : 'combinadas';
       modePanels.forEach((p) => {
-        p.hidden = p.getAttribute('data-mode-panel') !== key;
+        p.hidden = p.getAttribute('data-mode-panel') !== panelKey;
       });
       if (builderHeading && headingMap[key]) {
         builderHeading.textContent = headingMap[key];
+      }
+      if (key === 'completa9') {
+        applyModPreset('all');
+        if (multiNumInput) multiNumInput.focus();
       }
     }
 
     productCards.forEach((card) => {
       card.addEventListener('click', () => {
-        const key = card.getAttribute('data-product-card') || 'animalitos';
-        openProductCard(key);
+        openProductCard(card.getAttribute('data-product-card') || 'combinadas');
       });
     });
 
-    function selectDraw(btn) {
-      if (!btn) return;
-      drawButtons.forEach((b) => b.classList.toggle('sbp-chip--accent', b === btn));
-      selectedDraw = {
-        id: parseInt(btn.getAttribute('data-draw-id') || '0', 10),
-        title: btn.getAttribute('data-draw-title') || 'El Arrejuntao',
-      };
+    // Multi-select de Horarios.
+    function syncDrawButtons() {
+      drawButtons.forEach((b) => {
+        const id = parseInt(b.getAttribute('data-draw-id') || '0', 10);
+        b.classList.toggle('sbp-chip--accent', selectedDraws.has(id));
+      });
+      if (drawAllBtn) {
+        drawAllBtn.classList.toggle('sbp-chip--accent', drawButtons.length > 0 && selectedDraws.size === drawButtons.length);
+      }
+      updateMultiPreview();
     }
 
-    drawButtons.forEach((btn) => btn.addEventListener('click', () => selectDraw(btn)));
-    if (drawButtons.length > 0) selectDraw(drawButtons[0]);
+    function toggleDraw(btn) {
+      if (!btn) return;
+      const id = parseInt(btn.getAttribute('data-draw-id') || '0', 10);
+      if (selectedDraws.has(id)) {
+        if (selectedDraws.size > 1) selectedDraws.delete(id);
+      } else {
+        selectedDraws.set(id, {
+          id,
+          title: btn.getAttribute('data-draw-title') || 'El Arrejuntao',
+          hora: btn.getAttribute('data-draw-hora') || btn.textContent.trim(),
+        });
+      }
+      syncDrawButtons();
+    }
+
+    drawButtons.forEach((btn) => btn.addEventListener('click', () => toggleDraw(btn)));
+    if (drawButtons.length > 0) toggleDraw(drawButtons[0]);
+
+    if (drawAllBtn) {
+      drawAllBtn.addEventListener('click', () => {
+        if (selectedDraws.size === drawButtons.length && drawButtons.length > 0) {
+          selectedDraws.clear();
+          toggleDraw(drawButtons[0]);
+        } else {
+          drawButtons.forEach((b) => {
+            const id = parseInt(b.getAttribute('data-draw-id') || '0', 10);
+            selectedDraws.set(id, {
+              id,
+              title: b.getAttribute('data-draw-title') || 'El Arrejuntao',
+              hora: b.getAttribute('data-draw-hora') || b.textContent.trim(),
+            });
+          });
+          syncDrawButtons();
+        }
+      });
+    }
 
     function showFeedback(html) {
       if (feedbackEl) feedbackEl.innerHTML = html;
     }
 
+    // Parseo multi-número (acepta comas, espacios, guiones o saltos de línea).
+    function parseMultiNumbers(raw) {
+      return String(raw || '')
+        .split(/[\s,;|/\n]+/)
+        .map((s) => s.replace(/\D/g, ''))
+        .filter((s) => s.length >= 2);
+    }
+
+    function buildMultiEntries() {
+      const nums = parseMultiNumbers(multiNumInput?.value || '');
+      const mods = getActiveModalities();
+      const draws = Array.from(selectedDraws.values());
+      const stake = parseFloat(multiStakeInput?.value || '0');
+      const signVal = (zodiacSelect?.value || '').trim();
+      const entries = [];
+
+      if (nums.length === 0 || mods.length === 0 || draws.length === 0 || isNaN(stake) || stake < 1) {
+        return entries;
+      }
+
+      draws.forEach((dr) => {
+        mods.forEach((m) => {
+          nums.forEach((rawNum) => {
+            if (rawNum.length < m.digits) return;
+            const sliced = rawNum.slice(-m.digits);
+            const sel = (m.key === 'triple_signo' && signVal) ? `${sliced} - ${signVal}` : sliced;
+            entries.push({
+              draw_id: dr.id,
+              drawTitle: dr.title,
+              horaLabel: dr.hora,
+              bet_type: m.key,
+              modalityLabel: m.label,
+              selection: sel,
+              stake,
+              payout: stake * m.mult,
+            });
+          });
+        });
+      });
+
+      return entries;
+    }
+
+    function updateMultiPreview() {
+      if (!multiPreviewEl) return;
+      const entries = buildMultiEntries();
+      if (entries.length === 0) {
+        multiPreviewEl.textContent = '';
+        return;
+      }
+      const totUsd = entries.reduce((a, e) => a + e.stake, 0);
+      const totBs = totUsd * exchangeRate;
+      multiPreviewEl.textContent = `${entries.length} ${entries.length === 1 ? 'jugada' : 'jugadas'} · Bs ${formatBs(totBs)} ($${totUsd.toFixed(2)})`;
+    }
+
+    modToggleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('is-active');
+        syncZodiacVisibility();
+        updateMultiPreview();
+      });
+    });
+
+    modPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyModPreset(btn.getAttribute('data-mod-preset') || 'all'));
+    });
+
+    if (multiNumInput) multiNumInput.addEventListener('input', updateMultiPreview);
+    if (multiStakeInput) multiStakeInput.addEventListener('input', updateMultiPreview);
+    if (zodiacSelect) zodiacSelect.addEventListener('change', updateMultiPreview);
+
     function renderCart() {
       if (!cartItemsEl) return;
       if (cart.length === 0) {
-        cartItemsEl.innerHTML = '<p class="sbp-muted">Agrega jugadas de Triples, Animalitos (77) o El Pegadito para armar tu comprobante oficial.</p>';
+        cartItemsEl.innerHTML = '<p class="sbp-muted">Agrega uno o varios números y modalidades para ver aquí tu <strong>TICKET DETALLE</strong> oficial.</p>';
       } else {
-        cartItemsEl.innerHTML = cart.map((item, idx) => `
-          <div class="sbp-cart-row">
-            <div>
-              <strong>${item.selection}</strong>
-              <div style="font-size:0.74rem;color:#FF92CC;font-weight:700;">${item.modalityLabel}</div>
-              <div style="font-size:0.72rem;color:#9DA6BF;">${item.drawTitle}</div>
+        // Agrupar por (modalidad + horario + monto) idéntico al formato oficial de taquilla.
+        const groupMap = new Map();
+        cart.forEach((item, idx) => {
+          const unitBs = item.stake * exchangeRate;
+          const gKey = `${item.modalityLabel}|${item.horaLabel}|${unitBs.toFixed(2)}`;
+          if (!groupMap.has(gKey)) {
+            groupMap.set(gKey, {
+              modalityLabel: item.modalityLabel,
+              horaLabel: item.horaLabel,
+              unitBs,
+              selections: [],
+              indices: [],
+              totalBs: 0,
+            });
+          }
+          const g = groupMap.get(gKey);
+          g.selections.push(item.selection);
+          g.indices.push(idx);
+          g.totalBs += unitBs;
+        });
+
+        const rowsHtml = Array.from(groupMap.values()).map((g) => `
+          <div class="sbp-td-slip-item">
+            <div class="sbp-td-slip-top">
+              <strong>${g.modalityLabel}</strong>
+              <span class="sbp-td-slip-right">
+                <strong>Bs ${formatBs(g.totalBs)}</strong>
+                <button type="button" class="sbp-cart-row__remove" data-remove-group="${g.indices.join(',')}" aria-label="Quitar grupo">✕</button>
+              </span>
             </div>
-            <div style="text-align:right;">
-              <div><strong>$${item.stake.toFixed(2)}</strong></div>
-              <div style="font-size:0.74rem;color:#2BE085;">Gana $${item.payout.toFixed(2)}</div>
+            <div class="sbp-td-slip-sub">
+              ${g.selections.join(', ')} (${g.horaLabel}) (× Bs ${formatBs(g.unitBs)} &nbsp; ${g.selections.length} jugadas)
             </div>
-            <button type="button" class="sbp-cart-row__remove" data-remove-idx="${idx}" aria-label="Quitar">✕</button>
           </div>
         `).join('');
 
-        cartItemsEl.querySelectorAll('[data-remove-idx]').forEach((rm) => {
+        const totalBsAll = cart.reduce((acc, i) => acc + (i.stake * exchangeRate), 0);
+        cartItemsEl.innerHTML = `
+          <div class="sbp-td-slip">
+            <div class="sbp-td-slip-head">
+              <strong>TICKET DETALLE</strong>
+              <strong>MONTO</strong>
+            </div>
+            ${rowsHtml}
+            <div class="sbp-td-slip-total">
+              <strong>TOTAL A PAGAR:</strong>
+              <strong>Bs ${formatBs(totalBsAll)}</strong>
+            </div>
+          </div>
+        `;
+
+        cartItemsEl.querySelectorAll('[data-remove-group]').forEach((rm) => {
           rm.addEventListener('click', () => {
-            const idx = parseInt(rm.getAttribute('data-remove-idx') || '-1', 10);
-            if (idx >= 0) {
-              cart.splice(idx, 1);
-              renderCart();
+            const toRemove = new Set((rm.getAttribute('data-remove-group') || '').split(',').map((n) => parseInt(n, 10)));
+            for (let i = cart.length - 1; i >= 0; i--) {
+              if (toRemove.has(i)) cart.splice(i, 1);
             }
+            renderCart();
           });
         });
       }
@@ -351,7 +543,7 @@
       const total = cart.reduce((acc, i) => acc + i.stake, 0);
       const payout = cart.reduce((acc, i) => acc + i.payout, 0);
       if (cartCountEl) cartCountEl.textContent = `${cart.length} ${cart.length === 1 ? 'jugada' : 'jugadas'}`;
-      if (cartTotalEl) cartTotalEl.textContent = `$${total.toFixed(2)}`;
+      if (cartTotalEl) cartTotalEl.textContent = `Bs ${formatBs(total * exchangeRate)} ($${total.toFixed(2)})`;
       if (cartPayoutEl) cartPayoutEl.textContent = `$${payout.toFixed(2)}`;
       if (submitBtn) submitBtn.disabled = cart.length === 0;
     }
@@ -360,88 +552,95 @@
     taquilla.querySelectorAll('[data-set-input]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = taquilla.querySelector(btn.getAttribute('data-set-input') || '');
-        if (target) target.value = btn.getAttribute('data-val') || '5';
+        if (target) {
+          target.value = btn.getAttribute('data-val') || '1';
+          updateMultiPreview();
+        }
       });
     });
 
     taquilla.querySelectorAll('[data-rnd-digits]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const len = parseInt(btn.getAttribute('data-rnd-digits') || '3', 10);
+        const len = parseInt(btn.getAttribute('data-rnd-digits') || '5', 10);
         const target = taquilla.querySelector(btn.getAttribute('data-target') || '');
         if (target) {
           const max = Math.pow(10, len);
-          target.value = String(Math.floor(Math.random() * max)).padStart(len, '0');
+          const rnd = String(Math.floor(Math.random() * max)).padStart(len, '0');
+          target.value = target.value.trim() ? `${target.value.trim()}, ${rnd}` : rnd;
+          updateMultiPreview();
         }
       });
     });
 
-    // CARD 1: Triples (Triple A, Triple B, Triple + Signo).
-    let tripleMode = 'triple_a';
-    let tripleMult = 600;
-    const tripleModeBtns = taquilla.querySelectorAll('[data-triple-mode]');
-    const tripleBadge = taquilla.querySelector('[data-triple-mult-badge]');
-    const zodiacWrap = taquilla.querySelector('[data-zodiac-wrap]');
-    const tripleInput = taquilla.querySelector('#sbp-triple-input');
-    const zodiacSelect = taquilla.querySelector('#sbp-zodiac-select');
-    const tripleStake = taquilla.querySelector('#sbp-triple-stake');
-    const addTripleBtn = taquilla.querySelector('[data-add-triple]');
-
-    tripleModeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        tripleMode = btn.getAttribute('data-triple-mode') || 'triple_a';
-        tripleMult = parseFloat(btn.getAttribute('data-triple-mult') || '600');
-        tripleModeBtns.forEach((b) => b.classList.toggle('sbp-chip--accent', b === btn));
-        if (tripleBadge) tripleBadge.textContent = `Paga ${tripleMult.toLocaleString('es-VE')}x`;
-        if (zodiacWrap) zodiacWrap.hidden = tripleMode !== 'triple_signo';
-      });
-    });
-
-    if (addTripleBtn) {
-      addTripleBtn.addEventListener('click', () => {
-        if (!selectedDraw) return;
-        const digits = (tripleInput?.value || '').replace(/\D/g, '');
-        const stake = parseFloat(tripleStake?.value || '0');
-        if (digits.length !== 3) {
-          showFeedback('<div class="sbp-alert sbp-alert--error">Ingresa exactamente 3 dígitos para tu Triple (000 al 999).</div>');
+    // Botón Añadir Multi-Número y Multi-Modalidad.
+    if (addMultiBtn) {
+      addMultiBtn.addEventListener('click', () => {
+        const nums = parseMultiNumbers(multiNumInput?.value || '');
+        const mods = getActiveModalities();
+        const stake = parseFloat(multiStakeInput?.value || '0');
+        if (nums.length === 0) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">Ingresa al menos un número válido (ej. 25823 o varios separados por coma: 823, 742, 015).</div>');
+          return;
+        }
+        if (mods.length === 0) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">Selecciona al menos una modalidad arriba (Terminal, Triple, Arrimao o Pegadito).</div>');
           return;
         }
         if (isNaN(stake) || stake < 1) {
-          showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
+          showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo por jugada es $1.00 USD.</div>');
           return;
         }
-        const labelMap = { triple_a: 'Triple A', triple_b: 'Triple B', triple_c: 'Triple C', triple_signo: 'Triple + Signo' };
-        const selection = tripleMode === 'triple_signo'
-          ? `${digits} - ${zodiacSelect?.value || 'Aries'}`
-          : digits;
+        const entries = buildMultiEntries();
+        if (entries.length === 0) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">Tus números tienen menos dígitos que las modalidades seleccionadas (ej. 2D Terminal, 3D Triple, 4D Arrimao, 5D Pegadito).</div>');
+          return;
+        }
+        if (cart.length + entries.length > 100) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">El máximo por ticket es de 100 jugadas simultáneas.</div>');
+          return;
+        }
         showFeedback('');
-        cart.push({
-          draw_id: selectedDraw.id,
-          drawTitle: selectedDraw.title,
-          bet_type: tripleMode,
-          modalityLabel: labelMap[tripleMode] || 'Triple',
-          selection,
-          stake,
-          payout: stake * tripleMult,
-        });
-        if (tripleInput) tripleInput.value = '';
+        entries.forEach((e) => cart.push(e));
+        if (multiNumInput) multiNumInput.value = '';
+        updateMultiPreview();
         renderCart();
       });
     }
 
-    // CARD 2: 77 Animalitos (con buscador instantáneo).
+    // PANEL B: 77 Animalitos (Multi-Selección simultánea).
     const animalSelected = taquilla.querySelector('#sbp-animal-selected');
     const animalSearch = taquilla.querySelector('#sbp-animal-search');
     const animalStake = taquilla.querySelector('#sbp-animal-stake');
     const animalBtns = Array.from(taquilla.querySelectorAll('[data-pick-animal]'));
     const rndAnimalBtn = taquilla.querySelector('[data-rnd-animal]');
+    const clearAnimalsBtn = taquilla.querySelector('[data-clear-animals]');
+    const animalCountEl = taquilla.querySelector('[data-animal-sel-count]');
     const addAnimalBtn = taquilla.querySelector('[data-add-animal]');
+    const selectedAnimals = new Set();
 
-    function pickAnimalButton(btn) {
-      animalBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      if (animalSelected) animalSelected.value = btn.getAttribute('data-pick-animal') || '';
+    function syncAnimalsUI() {
+      animalBtns.forEach((b) => b.classList.toggle('is-active', selectedAnimals.has(b.getAttribute('data-pick-animal') || '')));
+      const list = Array.from(selectedAnimals);
+      if (animalSelected) animalSelected.value = list.join(', ');
+      if (animalCountEl) animalCountEl.textContent = `${list.length} ${list.length === 1 ? 'seleccionado' : 'seleccionados'}`;
     }
 
-    animalBtns.forEach((btn) => btn.addEventListener('click', () => pickAnimalButton(btn)));
+    animalBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-pick-animal') || '';
+        if (!val) return;
+        if (selectedAnimals.has(val)) selectedAnimals.delete(val);
+        else selectedAnimals.add(val);
+        syncAnimalsUI();
+      });
+    });
+
+    if (clearAnimalsBtn) {
+      clearAnimalsBtn.addEventListener('click', () => {
+        selectedAnimals.clear();
+        syncAnimalsUI();
+      });
+    }
 
     if (animalSearch) {
       animalSearch.addEventListener('input', () => {
@@ -455,70 +654,54 @@
 
     if (rndAnimalBtn && animalBtns.length > 0) {
       rndAnimalBtn.addEventListener('click', () => {
-        const rnd = animalBtns[Math.floor(Math.random() * animalBtns.length)];
-        pickAnimalButton(rnd);
+        const pool = animalBtns.filter((b) => !selectedAnimals.has(b.getAttribute('data-pick-animal') || ''));
+        if (pool.length === 0) return;
+        const rnd = pool[Math.floor(Math.random() * pool.length)];
+        selectedAnimals.add(rnd.getAttribute('data-pick-animal') || '');
+        syncAnimalsUI();
       });
     }
 
     if (addAnimalBtn) {
       addAnimalBtn.addEventListener('click', () => {
-        if (!selectedDraw) return;
-        const sel = (animalSelected?.value || '').trim();
+        const list = Array.from(selectedAnimals);
+        const draws = Array.from(selectedDraws.values());
         const stake = parseFloat(animalStake?.value || '0');
-        if (!sel) {
-          showFeedback('<div class="sbp-alert sbp-alert--error">Selecciona primero uno de los 77 animalitos.</div>');
+        if (list.length === 0) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">Selecciona uno o varios animalitos de la tabla.</div>');
           return;
         }
         if (isNaN(stake) || stake < 1) {
           showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
           return;
         }
+        if (cart.length + (list.length * draws.length) > 100) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">El máximo por ticket es de 100 jugadas simultáneas.</div>');
+          return;
+        }
         showFeedback('');
-        cart.push({
-          draw_id: selectedDraw.id,
-          drawTitle: selectedDraw.title,
-          bet_type: 'arrejuntado_animal',
-          modalityLabel: 'Animalitos (77)',
-          selection: sel,
-          stake,
-          payout: stake * 60,
+        draws.forEach((dr) => {
+          list.forEach((sel) => {
+            cart.push({
+              draw_id: dr.id,
+              drawTitle: dr.title,
+              horaLabel: dr.hora,
+              bet_type: 'arrejuntado_animal',
+              modalityLabel: 'Animalito El Arrejuntao',
+              selection: sel,
+              stake,
+              payout: stake * 60,
+            });
+          });
         });
+        selectedAnimals.clear();
+        syncAnimalsUI();
         renderCart();
       });
     }
 
-    // CARD 3: El Pegadito.
-    const pegaditoInput = taquilla.querySelector('#sbp-pegadito-input');
-    const pegaditoStake = taquilla.querySelector('#sbp-pegadito-stake');
-    const addPegaditoBtn = taquilla.querySelector('[data-add-pegadito]');
-
-    if (addPegaditoBtn) {
-      addPegaditoBtn.addEventListener('click', () => {
-        if (!selectedDraw) return;
-        const num = (pegaditoInput?.value || '').replace(/\D/g, '');
-        const stake = parseFloat(pegaditoStake?.value || '0');
-        if (num.length < 3 || num.length > 6) {
-          showFeedback('<div class="sbp-alert sbp-alert--error">Ingresa un número válido para El Pegadito (3 a 6 dígitos).</div>');
-          return;
-        }
-        if (isNaN(stake) || stake < 1) {
-          showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
-          return;
-        }
-        showFeedback('');
-        cart.push({
-          draw_id: selectedDraw.id,
-          drawTitle: selectedDraw.title,
-          bet_type: 'el_pegadito',
-          modalityLabel: 'El Pegadito',
-          selection: num,
-          stake,
-          payout: stake * 6000,
-        });
-        if (pegaditoInput) pegaditoInput.value = '';
-        renderCart();
-      });
-    }
+    syncZodiacVisibility();
+    updateMultiPreview();
 
     // Confirmar y emitir ticket vía REST API.
     if (submitBtn) {
