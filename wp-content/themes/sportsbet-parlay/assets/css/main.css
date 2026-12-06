@@ -6627,6 +6627,17 @@ aside {
   grid-template-columns: minmax(0, 1fr);
 }
 
+@media (min-width: 980px) {
+  .sbp-taquilla__grid:not(.sbp-taquilla__grid--readonly) {
+    grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+    align-items: start;
+  }
+  .sbp-taquilla__grid:not(.sbp-taquilla__grid--readonly) .sbp-ticket-slip {
+    position: sticky;
+    top: 86px;
+  }
+}
+
 @media (max-width: 767px) {
   .sbp-taquilla {
     padding: 14px 12px;
