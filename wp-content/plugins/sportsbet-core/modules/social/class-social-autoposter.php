@@ -322,8 +322,10 @@ final class SBP_Social_Autoposter {
 				'futbol-brasileno',
 				'beisbol',
 				'baloncesto',
+				'futbol-americano',
 				'formula-1',
 				'tenis',
+				'atletismo',
 				'boxeo',
 				'mma-ufc',
 			),
@@ -703,89 +705,69 @@ final class SBP_Social_Autoposter {
 
 		$pool = array(
 			array(
-				'kicker'     => 'PICK ESTELAR DEL DÍA',
-				'league'     => 'Fútbol Europeo · LaLiga / Champions',
-				'match'      => 'Real Madrid vs FC Barcelona',
-				'pick'       => 'Ambos Equipos Anotan (Sí) + Más de 2.5 Goles',
-				'odds'       => '1.82',
+				'kicker'     => 'CIERRE DE FÓRMULA 1 · 9:00 AM VET',
+				'league'     => 'Fórmula 1 · GP de Abu Dabi (Yas Marina)',
+				'match'      => 'Gran Premio de Abu Dabi 2026',
+				'pick'       => 'Verstappen Podio (Top 3) + Cierre de Temporada',
+				'odds'       => '1.78',
+				'confidence' => '86',
+				'sport_slug' => 'formula-1',
+				'hashtags'   => '#F1 #AbuDhabiGP #Fórmula1',
+			),
+			array(
+				'kicker'     => 'PICK ESTELAR LALIGA · 11:15 AM VET',
+				'league'     => 'LaLiga EA Sports · San Mamés',
+				'match'      => 'Athletic Club vs. Real Madrid',
+				'pick'       => 'Ambos Anotan (Sí) + Más de 2.5 Goles',
+				'odds'       => '1.88',
 				'confidence' => '88',
 				'sport_slug' => 'futbol',
-				'hashtags'   => '#Fútbol #LaLiga #ChampionsLeague',
+				'hashtags'   => '#LaLiga #RealMadrid #AthleticClub',
 			),
 			array(
-				'kicker'     => 'PARLEY COMBINADO DE AMÉRICA',
-				'league'     => 'Liga MX · Fútbol Mexicano',
-				'match'      => 'Club América vs Tigres UANL',
-				'pick'       => 'América Gana o Empate (1X) + Over 1.5 Goles',
-				'odds'       => '1.68',
+				'kicker'     => 'DERBI DEL NORTE DE LONDRES · 12:30 PM',
+				'league'     => 'Premier League · Inglaterra',
+				'match'      => 'Tottenham vs. Arsenal',
+				'pick'       => 'Arsenal Gana o Empate (X2) + Over 1.5 Goles',
+				'odds'       => '1.72',
+				'confidence' => '86',
+				'sport_slug' => 'futbol',
+				'hashtags'   => '#PremierLeague #Tottenham #Arsenal',
+			),
+			array(
+				'kicker'     => 'BÉISBOL VENEZOLANO · JORNADA LVBP',
+				'league'     => 'LVBP · 8 Equipos en Acción (5:00 PM VET)',
+				'match'      => 'Caribes vs. Leones · Magallanes vs. Tigres',
+				'pick'       => 'Leones del Caracas ML + Alta en Maracay',
+				'odds'       => '2.05',
 				'confidence' => '84',
-				'sport_slug' => 'futbol-mexicano',
-				'hashtags'   => '#LigaMX #FútbolMexicano',
-			),
-			array(
-				'kicker'     => 'PRONÓSTICO DE BÉISBOL PRO',
-				'league'     => 'MLB / LVBP Béisbol',
-				'match'      => 'LA Dodgers vs Atlanta Braves',
-				'pick'       => 'Alta de 8.5 Carreras (Over 8.5)',
-				'odds'       => '1.91',
-				'confidence' => '82',
 				'sport_slug' => 'beisbol',
-				'hashtags'   => '#Béisbol #MLB #LVBP',
+				'hashtags'   => '#LVBP #BéisbolVenezolano #Leones #Magallanes',
 			),
 			array(
-				'kicker'     => 'ANÁLISIS NBA EN VIVO',
-				'league'     => 'NBA Baloncesto',
-				'match'      => 'Boston Celtics vs LA Lakers',
-				'pick'       => 'Boston Celtics Hándicap -3.5 Puntos',
-				'odds'       => '1.87',
+				'kicker'     => 'COMBINADA EUROPA · 3:45 / 4:00 PM VET',
+				'league'     => 'Serie A & LaLiga',
+				'match'      => 'AC Milan vs. Parma · Atlético vs. Betis',
+				'pick'       => 'AC Milan Gana + Atlético 1X y Over 1.5 Goles',
+				'odds'       => '1.95',
+				'confidence' => '83',
+				'sport_slug' => 'futbol',
+				'hashtags'   => '#SerieA #LaLiga #ACMilan #Atleti',
+			),
+			array(
+				'kicker'     => 'NFL SEMANA 13 · SUNDAY NIGHT 9:20 PM',
+				'league'     => 'NFL · Bloque Tarde y Sunday Night Football',
+				'match'      => 'Houston Texans vs. Pittsburgh Steelers',
+				'pick'       => 'Bills ML + Baja de 45.5 Pts en SNF',
+				'odds'       => '2.15',
 				'confidence' => '81',
-				'sport_slug' => 'baloncesto',
-				'hashtags'   => '#NBA #Baloncesto',
-			),
-			array(
-				'kicker'     => 'FÚTBOL SUDAMERICANO VIP',
-				'league'     => 'Liga Profesional Argentina & Libertadores',
-				'match'      => 'River Plate vs Racing Club',
-				'pick'       => 'Más de 1.5 Goles + River Sin Empate',
-				'odds'       => '1.74',
-				'confidence' => '85',
-				'sport_slug' => 'futbol-argentino',
-				'hashtags'   => '#FútbolArgentino #Libertadores',
-			),
-			array(
-				'kicker'     => 'COMBO PARLEY + MOTOR & COMBATE',
-				'league'     => 'Fórmula 1 · Tenis ATP · UFC',
-				'match'      => 'Especial Fin de Semana — Cuota Combinada',
-				'pick'       => 'Verstappen Top 3 + Alcaraz Gana + Over 1.5 Goles',
-				'odds'       => '2.65',
-				'confidence' => '80',
-				'sport_slug' => 'formula-1',
-				'hashtags'   => '#F1 #Tenis #UFC',
+				'sport_slug' => 'futbol-americano',
+				'hashtags'   => '#NFL #NFLSemana13 #SNF #Steelers #Texans',
 			),
 		);
 
-		// Enriquecer con partidos reales en vivo del portal si existen.
-		if ( class_exists( 'SBP_Live_Feed' ) ) {
-			$live = SBP_Live_Feed::get_matches();
-			if ( is_array( $live ) && count( $live ) >= 2 ) {
-				foreach ( array_slice( $live, 0, 2 ) as $idx => $m ) {
-					$home = trim( (string) ( $m['home'] ?? '' ) );
-					$away = trim( (string) ( $m['away'] ?? '' ) );
-					if ( '' !== $home && '' !== $away && isset( $pool[ $idx ] ) ) {
-						$pool[ $idx ]['match']  = $home . ' vs ' . $away;
-						$pool[ $idx ]['league'] = (string) ( $m['league'] ?? $pool[ $idx ]['league'] );
-					}
-				}
-			}
-		}
-
-		// Rotar el orden según el día del mes para variar cada jornada.
-		$rotated = array();
-		$total   = count( $pool );
-		for ( $i = 0; $i < $total; $i++ ) {
-			$rotated[] = $pool[ ( $i + $day_offset ) % $total ];
-		}
-		return $rotated;
+		// Mantener orden cronológico de la jornada (F1 mañana -> Europa -> LVBP -> NFL noche).
+		return $pool;
 	}
 
 	/**
