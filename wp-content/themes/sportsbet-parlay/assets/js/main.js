@@ -1433,14 +1433,26 @@
     }
   }
 
-  // 5c. Pestañas de Acceso / Registro (+18) en `/mi-cuenta/` con validación instantánea.
+  // 5c. Registro rápido en 2 pasos (+18) y Asistente Post-Registro ("Configura tu cuenta") en `/mi-cuenta/`.
   const authBox = document.querySelector('[data-sbp-auth-box]');
   if (authBox) {
     const tabs = Array.from(authBox.querySelectorAll('[data-auth-tab]'));
     const panels = Array.from(authBox.querySelectorAll('[data-auth-panel]'));
     const heading = authBox.querySelector('h1');
     const regForm = authBox.querySelector('[data-sbp-register-form]');
-    const regErr = authBox.querySelector('[data-register-error]');
+    const step1 = authBox.querySelector('[data-reg-step="1"]');
+    const step2 = authBox.querySelector('[data-reg-step="2"]');
+    const prog1 = authBox.querySelector('[data-reg-prog="1"]');
+    const prog2 = authBox.querySelector('[data-reg-prog="2"]');
+    const docTypeEl = authBox.querySelector('[data-reg-doc-type]');
+    const docNumEl = authBox.querySelector('[data-reg-doc-num]');
+    const ageEl = authBox.querySelector('[data-reg-age]');
+    const step1Err = authBox.querySelector('[data-reg-step1-err]');
+    const verifiedDocEl = authBox.querySelector('[data-reg-verified-doc]');
+    const regNextBtn = authBox.querySelector('[data-reg-next]');
+    const regBackBtn = authBox.querySelector('[data-reg-back]');
+    const passInput = authBox.querySelector('[data-reg-pass]');
+    const eyeBtn = authBox.querySelector('[data-toggle-pass]');
 
     function switchAuthTab(mode) {
       const target = mode === 'registro' ? 'registro' : 'login';
@@ -1462,11 +1474,63 @@
       btn.addEventListener('click', () => switchAuthTab(btn.getAttribute('data-auth-tab-jump')));
     });
 
+    function goRegStep(n) {
+      if (step1) step1.hidden = n !== 1;
+      if (step2) step2.hidden = n !== 2;
+      if (prog1) {
+        prog1.classList.toggle('is-active', n === 1);
+        prog1.classList.toggle('is-done', n === 2);
+      }
+      if (prog2) prog2.classList.toggle('is-active', n === 2);
+    }
+
+    if (regNextBtn) {
+      regNextBtn.addEventListener('click', () => {
+        const rawDigits = (docNumEl?.value || '').replace(/\D/g, '');
+        if (rawDigits.length < 6) {
+          if (step1Err) {
+            step1Err.textContent = 'Ingresa un número de cédula válido (mínimo 6 dígitos).';
+            step1Err.hidden = false;
+          }
+          if (docNumEl) docNumEl.focus();
+          return;
+        }
+        if (ageEl && !ageEl.checked) {
+          if (step1Err) {
+            step1Err.textContent = 'Debes confirmar que eres mayor de 18 años para continuar.';
+            step1Err.hidden = false;
+          }
+          return;
+        }
+        if (step1Err) step1Err.hidden = true;
+        const t = docTypeEl ? docTypeEl.value : 'V';
+        if (verifiedDocEl) verifiedDocEl.textContent = `${t}-${docNumEl.value.trim()}`;
+        goRegStep(2);
+        const em = regForm?.querySelector('input[name="email"]');
+        if (em) em.focus();
+      });
+    }
+
+    if (regBackBtn) {
+      regBackBtn.addEventListener('click', () => goRegStep(1));
+    }
+
+    authBox.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = btn.parentElement ? btn.parentElement.querySelector('input') : null;
+        if (!inp) return;
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        btn.textContent = isPwd ? '🙈' : '👁';
+      });
+    });
+
     if (regForm) {
+      const regErr = authBox.querySelector('[data-register-error]');
       regForm.addEventListener('submit', (e) => {
-        const p1 = regForm.querySelector('input[name="password"]')?.value || '';
-        const p2 = regForm.querySelector('input[name="password_confirm"]')?.value || '';
-        if (p1 !== p2) {
+        const p1 = regForm.querySelector('[data-reg-pass]')?.value || '';
+        const p2 = regForm.querySelector('[data-reg-pass2]')?.value || '';
+        if (p2 && p1 !== p2) {
           e.preventDefault();
           if (regErr) {
             regErr.textContent = 'Las contraseñas no coinciden. Verifica ambos campos.';
@@ -1477,6 +1541,314 @@
         }
       });
     }
+  }
+
+  // Navegación del Panel Moderno de Usuario (`/mi-cuenta/` — Pagos / Historial / Perfil).
+  const accShell = document.querySelector('[data-acc-shell]');
+  if (accShell) {
+    const secBtns = Array.from(accShell.querySelectorAll('[data-acc-section]'));
+    const secPanes = Array.from(accShell.querySelectorAll('[data-acc-pane]'));
+    function openAccSection(key) {
+      secBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-acc-section') === key));
+      secPanes.forEach((p) => { p.hidden = p.getAttribute('data-acc-pane') !== key; });
+    }
+    secBtns.forEach((btn) => btn.addEventListener('click', () => openAccSection(btn.getAttribute('data-acc-section'))));
+
+    const payTabs = Array.from(accShell.querySelectorAll('[data-pay-tab]'));
+    const payPanes = Array.from(accShell.querySelectorAll('[data-pay-pane]'));
+    payTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.getAttribute('data-pay-tab');
+        payTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+        payPanes.forEach((p) => { p.hidden = p.getAttribute('data-pay-pane') !== key; });
+      });
+    });
+
+    const bonusTabs = Array.from(accShell.querySelectorAll('[data-bonus-tab]'));
+    const bonusPanes = Array.from(accShell.querySelectorAll('[data-bonus-pane]'));
+    bonusTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.getAttribute('data-bonus-tab');
+        bonusTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+        bonusPanes.forEach((p) => { p.hidden = p.getAttribute('data-bonus-pane') !== key; });
+      });
+    });
+
+    accShell.querySelectorAll('[data-jump-deposit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openAccSection('pagos');
+        const depTab = accShell.querySelector('[data-pay-tab="deposito"]');
+        if (depTab) depTab.click();
+      });
+    });
+
+    // Selector de Banco Pago Móvil (BDV / Bancamiga) + Copiar en 1 clic.
+    const bankTiles = Array.from(accShell.querySelectorAll('[data-bank-pick]'));
+    const showBankName = accShell.querySelector('[data-bank-show-name]');
+    const showBankPhone = accShell.querySelector('[data-bank-show-phone]');
+    const showBankRif = accShell.querySelector('[data-bank-show-rif]');
+    const depMethodSel = accShell.querySelector('[data-deposit-method-select]');
+    bankTiles.forEach((tile) => {
+      tile.addEventListener('click', () => {
+        bankTiles.forEach((t) => t.classList.toggle('is-active', t === tile));
+        if (showBankName) showBankName.textContent = tile.getAttribute('data-bank-name') || '';
+        if (showBankPhone) showBankPhone.textContent = tile.getAttribute('data-bank-phone') || '';
+        if (showBankRif) showBankRif.textContent = tile.getAttribute('data-bank-rif') || '';
+        if (depMethodSel && tile.getAttribute('data-bank-method')) {
+          depMethodSel.value = tile.getAttribute('data-bank-method');
+        }
+      });
+    });
+
+    accShell.querySelectorAll('[data-copy-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = accShell.querySelector(btn.getAttribute('data-copy-target') || '');
+        const txt = el ? el.textContent.trim() : '';
+        if (!txt || !navigator.clipboard) return;
+        navigator.clipboard.writeText(txt).then(() => {
+          btn.textContent = '✓';
+          setTimeout(() => { btn.textContent = '📋'; }, 1400);
+        });
+      });
+    });
+
+    const histTabs = Array.from(accShell.querySelectorAll('[data-hist-tab]'));
+    const histPanes = Array.from(accShell.querySelectorAll('[data-hist-pane]'));
+    histTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.getAttribute('data-hist-tab');
+        histTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+        histPanes.forEach((p) => { p.hidden = p.getAttribute('data-hist-pane') !== key; });
+      });
+    });
+
+    const histStatusSel = accShell.querySelector('[data-hist-status-filter]');
+    if (histStatusSel) {
+      histStatusSel.addEventListener('change', () => {
+        const val = histStatusSel.value;
+        accShell.querySelectorAll('[data-ticket-status]').forEach((tr) => {
+          tr.style.display = (!val || tr.getAttribute('data-ticket-status') === val) ? '' : 'none';
+        });
+      });
+    }
+
+    const profTabs = Array.from(accShell.querySelectorAll('[data-prof-tab]'));
+    const profPanes = Array.from(accShell.querySelectorAll('[data-prof-pane]'));
+    profTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.getAttribute('data-prof-tab');
+        profTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+        profPanes.forEach((p) => { p.hidden = p.getAttribute('data-prof-pane') !== key; });
+      });
+    });
+
+    const profForm = accShell.querySelector('[data-sbp-profile-form]');
+    const profFb = accShell.querySelector('[data-prof-feedback]');
+    if (profForm) {
+      profForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (profFb) profFb.innerHTML = '<div class="sbp-alert">Guardando perfil...</div>';
+        try {
+          const res = await fetch(`${cfg.restUrl}account/profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+            body: JSON.stringify({
+              mode: 'save',
+              first_name: (profForm.querySelector('[data-prof-first]')?.value || '').trim(),
+              last_name: (profForm.querySelector('[data-prof-last]')?.value || '').trim(),
+              cedula: (profForm.querySelector('[data-prof-cedula]')?.value || '').trim(),
+              birth_date: (profForm.querySelector('[data-prof-birth]')?.value || '').trim(),
+              gender: (profForm.querySelector('[data-prof-gender]')?.value || '').trim(),
+              phone: (profForm.querySelector('[data-prof-phone]')?.value || '').trim(),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'No se pudo guardar.');
+          if (profFb) profFb.innerHTML = `<div class="sbp-alert sbp-alert--success">${data.message || 'Perfil guardado correctamente.'}</div>`;
+        } catch (err) {
+          if (profFb) profFb.innerHTML = `<div class="sbp-alert sbp-alert--error">${err.message}</div>`;
+        }
+      });
+    }
+
+    const pwForm = accShell.querySelector('[data-sbp-password-form]');
+    const pwFb = accShell.querySelector('[data-pw-feedback]');
+    if (pwForm) {
+      pwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (pwFb) pwFb.innerHTML = '<div class="sbp-alert">Actualizando contraseña...</div>';
+        try {
+          const res = await fetch(`${cfg.restUrl}account/profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+            body: JSON.stringify({
+              mode: 'password',
+              current_password: pwForm.querySelector('[data-pw-current]')?.value || '',
+              new_password: pwForm.querySelector('[data-pw-new]')?.value || '',
+              confirm_password: pwForm.querySelector('[data-pw-confirm]')?.value || '',
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'No se pudo actualizar.');
+          pwForm.reset();
+          if (pwFb) pwFb.innerHTML = `<div class="sbp-alert sbp-alert--success">${data.message || 'Contraseña actualizada.'}</div>`;
+        } catch (err) {
+          if (pwFb) pwFb.innerHTML = `<div class="sbp-alert sbp-alert--error">${err.message}</div>`;
+        }
+      });
+    }
+  }
+
+  // Asistente Post-Registro ("Configura tu cuenta" con 5 pasos y confirmación de omisión).
+  const onboardModal = document.querySelector('[data-sbp-onboard-modal]');
+  if (onboardModal) {
+    const openBtns = Array.from(document.querySelectorAll('[data-open-onboarding-wizard]'));
+    const wizMain = onboardModal.querySelector('[data-wiz-main]');
+    const wizSkipView = onboardModal.querySelector('[data-wiz-skip-view]');
+    const panes = Array.from(onboardModal.querySelectorAll('[data-wiz-pane]'));
+    const inds = Array.from(onboardModal.querySelectorAll('[data-wiz-ind]'));
+    const prevBtn = onboardModal.querySelector('[data-wiz-prev]');
+    const nextBtn = onboardModal.querySelector('[data-wiz-next]');
+    const saveBtn = onboardModal.querySelector('[data-wiz-save]');
+    const errEl = onboardModal.querySelector('[data-wiz-err]');
+    const summaryEl = onboardModal.querySelector('[data-wiz-summary]');
+    const dontShowEl = onboardModal.querySelector('[data-wiz-dont-show]');
+
+    let curStep = 2; // 2=Datos personales, 3=Pago Móvil, 4=Referido, 5=Confirmar
+
+    function valOf(sel) {
+      return (onboardModal.querySelector(sel)?.value || '').trim();
+    }
+
+    function showWizErr(msg) {
+      if (!errEl) return;
+      if (!msg) { errEl.hidden = true; errEl.textContent = ''; }
+      else { errEl.hidden = false; errEl.textContent = msg; }
+    }
+
+    function renderWizStep(step) {
+      curStep = step;
+      showWizErr('');
+      if (wizMain) wizMain.hidden = false;
+      if (wizSkipView) wizSkipView.hidden = true;
+
+      panes.forEach((p) => { p.hidden = parseInt(p.getAttribute('data-wiz-pane') || '2', 10) !== step; });
+      inds.forEach((ind) => {
+        const n = parseInt(ind.getAttribute('data-wiz-ind') || '1', 10);
+        ind.classList.toggle('is-done', n < step);
+        ind.classList.toggle('is-active', n === step);
+      });
+
+      if (prevBtn) prevBtn.hidden = step <= 2;
+      if (nextBtn) nextBtn.hidden = step >= 5;
+      if (saveBtn) saveBtn.hidden = step !== 5;
+
+      if (step === 5 && summaryEl) {
+        const fn = valOf('[data-wiz-first]');
+        const ln = valOf('[data-wiz-last]');
+        const ced = valOf('[data-wiz-cedula]') || 'Verificada';
+        const ph = valOf('[data-wiz-phone]') || 'No indicado';
+        const bk = valOf('[data-wiz-bank]') || 'Pago Móvil';
+        const rf = valOf('[data-wiz-ref]') || 'Ninguno';
+        summaryEl.innerHTML = `
+          <div><span>Nombre completo:</span><strong>${fn} ${ln}</strong></div>
+          <div><span>Cédula / RIF:</span><strong>${ced}</strong></div>
+          <div><span>Teléfono Pago Móvil:</span><strong>${ph}</strong></div>
+          <div><span>Método preferido:</span><strong>${bk}</strong></div>
+          <div><span>Código referido:</span><strong>${rf}</strong></div>
+        `;
+      }
+    }
+
+    openBtns.forEach((b) => b.addEventListener('click', () => {
+      onboardModal.hidden = false;
+      renderWizStep(2);
+    }));
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        if (curStep > 2) renderWizStep(curStep - 1);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (curStep === 2) {
+          if (valOf('[data-wiz-first]').length < 2 || valOf('[data-wiz-last]').length < 2) {
+            showWizErr('Ingresa tu nombre y apellido para continuar.');
+            return;
+          }
+        }
+        if (curStep === 3) {
+          const digits = valOf('[data-wiz-phone]').replace(/\D/g, '');
+          if (digits.length < 10) {
+            showWizErr('Ingresa un número de teléfono venezolano válido (mín. 10 dígitos).');
+            return;
+          }
+        }
+        if (curStep < 5) renderWizStep(curStep + 1);
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Guardando...';
+        showWizErr('');
+        try {
+          const res = await fetch(`${cfg.restUrl}account/profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+            body: JSON.stringify({
+              mode: 'save',
+              first_name: valOf('[data-wiz-first]'),
+              last_name: valOf('[data-wiz-last]'),
+              cedula: valOf('[data-wiz-cedula]'),
+              birth_date: valOf('[data-wiz-birth]'),
+              phone: valOf('[data-wiz-phone]'),
+              bank: valOf('[data-wiz-bank]'),
+              referral: valOf('[data-wiz-ref]'),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'No se pudo guardar el perfil.');
+          window.location.href = `${cfg.accountUrl || '/mi-cuenta/'}?sbp_ok=${encodeURIComponent(data.message || 'Perfil configurado correctamente.')}`;
+        } catch (err) {
+          showWizErr(err.message || 'Error al guardar.');
+          saveBtn.disabled = false;
+          saveBtn.textContent = '✓ Guardar y Activar';
+        }
+      });
+    }
+
+    onboardModal.querySelectorAll('[data-onboard-request-skip]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (wizMain) wizMain.hidden = true;
+        if (wizSkipView) wizSkipView.hidden = false;
+      });
+    });
+
+    const cancelSkipBtn = onboardModal.querySelector('[data-wiz-cancel-skip]');
+    if (cancelSkipBtn) {
+      cancelSkipBtn.addEventListener('click', () => renderWizStep(curStep));
+    }
+
+    const confirmSkipBtn = onboardModal.querySelector('[data-wiz-confirm-skip]');
+    if (confirmSkipBtn) {
+      confirmSkipBtn.addEventListener('click', async () => {
+        const dontShow = !!(dontShowEl && dontShowEl.checked);
+        try {
+          await fetch(`${cfg.restUrl}account/profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+            body: JSON.stringify({ mode: 'skip', dont_show_again: dontShow }),
+          });
+        } catch (e) {}
+        onboardModal.hidden = true;
+      });
+    }
+
+    if (!onboardModal.hidden) renderWizStep(2);
   }
 
   // 6. Cabina en Vivo — 2 Agentes Comentaristas Especialistas por Deporte (Pre / En Vivo / Post + Audio).

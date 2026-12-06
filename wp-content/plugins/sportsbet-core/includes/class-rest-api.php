@@ -168,6 +168,16 @@ final class SBP_REST_API {
 				},
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/account/profile',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'update_account_profile' ),
+				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -409,5 +419,106 @@ final class SBP_REST_API {
 		$response = new WP_REST_Response( $data, 200 );
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
 		return $response;
+	}
+
+	/**
+	 * Guarda el perfil del asistente post-registro (`Configura tu cuenta`) o registra la omisión.
+	 */
+	public static function update_account_profile( WP_REST_Request $request ): WP_REST_Response {
+		$user_id = get_current_user_id();
+		$params  = $request->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+
+		$action = sanitize_key( (string) ( $params['mode'] ?? 'save' ) );
+		if ( 'skip' === $action ) {
+			$dont_ask = ! empty( $params['dont_show_again'] );
+			if ( $dont_ask ) {
+				update_user_meta( $user_id, '_sbp_onboarding_dismissed', '1' );
+				delete_user_meta( $user_id, '_sbp_onboarding_pending' );
+			}
+			return new WP_REST_Response( array( 'ok' => true, 'skipped' => true, 'dismissed' => $dont_ask ), 200 );
+		}
+
+		if ( 'password' === $action ) {
+			$current = (string) ( $params['current_password'] ?? '' );
+			$new_pw  = (string) ( $params['new_password'] ?? '' );
+			$conf_pw = (string) ( $params['confirm_password'] ?? '' );
+			$user    = get_userdata( $user_id );
+			if ( ! $user || ! wp_check_password( $current, (string) $user->user_pass, $user_id ) ) {
+				return new WP_REST_Response( array( 'ok' => false, 'message' => 'La contraseña actual no es correcta.' ), 400 );
+			}
+			if ( strlen( $new_pw ) < 6 ) {
+				return new WP_REST_Response( array( 'ok' => false, 'message' => 'La nueva contraseña debe tener al menos 6 caracteres.' ), 400 );
+			}
+			if ( $new_pw !== $conf_pw ) {
+				return new WP_REST_Response( array( 'ok' => false, 'message' => 'Las nuevas contraseñas no coinciden.' ), 400 );
+			}
+			wp_set_password( $new_pw, $user_id );
+			wp_set_current_user( $user_id );
+			wp_set_auth_cookie( $user_id, true );
+			return new WP_REST_Response( array( 'ok' => true, 'message' => 'Contraseña actualizada correctamente.' ), 200 );
+		}
+
+		$first_name = trim( sanitize_text_field( (string) ( $params['first_name'] ?? '' ) ) );
+		$last_name  = trim( sanitize_text_field( (string) ( $params['last_name'] ?? '' ) ) );
+		$birth_date = trim( sanitize_text_field( (string) ( $params['birth_date'] ?? '' ) ) );
+		$gender     = trim( sanitize_text_field( (string) ( $params['gender'] ?? '' ) ) );
+		$phone      = trim( sanitize_text_field( (string) ( $params['phone'] ?? '' ) ) );
+		$bank       = trim( sanitize_text_field( (string) ( $params['bank'] ?? 'Pago Móvil' ) ) );
+		$cedula     = strtoupper( trim( sanitize_text_field( (string) ( $params['cedula'] ?? '' ) ) ) );
+		$referral   = strtoupper( trim( sanitize_text_field( (string) ( $params['referral'] ?? '' ) ) ) );
+
+		$full_name = trim( $first_name . ' ' . $last_name );
+		if ( mb_strlen( $full_name ) < 3 ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'Ingresa tu nombre y apellido completo.' ), 400 );
+		}
+		if ( strlen( preg_replace( '/\D/', '', $phone ) ) < 10 ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'Ingresa un teléfono válido para Pago Móvil (ej. 0414-1234567).' ), 400 );
+		}
+
+		wp_update_user(
+			array(
+				'ID'           => $user_id,
+				'display_name' => $full_name,
+				'first_name'   => $first_name,
+				'last_name'    => $last_name,
+			)
+		);
+
+		update_user_meta( $user_id, '_sbp_phone', $phone );
+		if ( '' !== $birth_date ) {
+			update_user_meta( $user_id, '_sbp_birth_date', $birth_date );
+		}
+		if ( '' !== $gender ) {
+			update_user_meta( $user_id, '_sbp_gender', $gender );
+		}
+		if ( '' !== $referral ) {
+			update_user_meta( $user_id, '_sbp_referral_code', $referral );
+		}
+		update_user_meta( $user_id, '_sbp_onboarding_done', current_time( 'mysql' ) );
+		delete_user_meta( $user_id, '_sbp_onboarding_pending' );
+
+		if ( class_exists( 'SBP_Lottery_Invoices' ) ) {
+			$user = get_userdata( $user_id );
+			SBP_Lottery_Invoices::save_player_payment_profile(
+				$user_id,
+				array(
+					'payer_name'     => $full_name,
+					'payer_cedula'   => $cedula,
+					'payer_email'    => $user ? (string) $user->user_email : '',
+					'payment_method' => $bank ?: 'Pago Móvil',
+				)
+			);
+		}
+
+		return new WP_REST_Response(
+			array(
+				'ok'      => true,
+				'message' => '¡Perfil configurado! Ya puedes recargar tu billetera y recibir tu Factura Electrónica oficial.',
+			),
+			200
+		);
 	}
 }

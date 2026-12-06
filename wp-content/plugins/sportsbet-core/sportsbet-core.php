@@ -225,20 +225,14 @@ final class SBP_Core {
 		$email     = trim( sanitize_email( wp_unslash( $_POST['email'] ?? '' ) ) );
 		$username  = trim( sanitize_user( wp_unslash( $_POST['username'] ?? '' ), true ) );
 		$pass      = (string) wp_unslash( $_POST['password'] ?? '' );
-		$pass2     = (string) wp_unslash( $_POST['password_confirm'] ?? '' );
+		$pass2     = isset( $_POST['password_confirm'] ) ? (string) wp_unslash( $_POST['password_confirm'] ) : $pass;
 		$age_ok    = ! empty( $_POST['sbp_age_confirm'] );
 
 		if ( ! in_array( $doc_type, array( 'V', 'E', 'J', 'P' ), true ) ) {
 			$doc_type = 'V';
 		}
-		if ( mb_strlen( $full_name ) < 4 ) {
-			$fail( 'Ingresa tu Nombre y Apellido completo.' );
-		}
 		if ( strlen( preg_replace( '/\D/', '', (string) $doc_num ) ) < 6 ) {
-			$fail( 'Ingresa un número de Cédula o RIF válido (ej. 18.456.789).' );
-		}
-		if ( strlen( preg_replace( '/\D/', '', $phone ) ) < 10 ) {
-			$fail( 'Ingresa un teléfono venezolano válido (Pago Móvil, ej. 0414-1234567).' );
+			$fail( 'Ingresa un número de Cédula o RIF válido (mínimo 6 dígitos).' );
 		}
 		if ( ! is_email( $email ) ) {
 			$fail( 'Ingresa un correo electrónico válido.' );
@@ -246,8 +240,8 @@ final class SBP_Core {
 		if ( email_exists( $email ) ) {
 			$fail( 'Ese correo electrónico ya está registrado. Inicia sesión con tu cuenta.' );
 		}
-		if ( strlen( $pass ) < 8 ) {
-			$fail( 'La contraseña debe tener al menos 8 caracteres.' );
+		if ( strlen( $pass ) < 6 ) {
+			$fail( 'La contraseña debe tener al menos 6 caracteres.' );
 		}
 		if ( $pass !== $pass2 ) {
 			$fail( 'Las contraseñas no coinciden.' );
@@ -268,6 +262,10 @@ final class SBP_Core {
 			}
 		} elseif ( username_exists( $username ) ) {
 			$fail( 'Ese nombre de usuario ya existe. Elige otro o déjalo vacío.' );
+		}
+
+		if ( '' === $full_name ) {
+			$full_name = ucfirst( preg_replace( '/[._-]+/', ' ', strstr( $email, '@', true ) ?: $username ) );
 		}
 
 		$parts      = preg_split( '/\s+/', $full_name, 2 );
@@ -294,8 +292,11 @@ final class SBP_Core {
 		set_transient( $rate_key, $attempts + 1, HOUR_IN_SECONDS );
 
 		$cedula_full = $doc_type . '-' . $doc_num;
-		update_user_meta( $user_id, '_sbp_phone', $phone );
+		if ( '' !== $phone ) {
+			update_user_meta( $user_id, '_sbp_phone', $phone );
+		}
 		update_user_meta( $user_id, '_sbp_age_verified_18', current_time( 'mysql' ) );
+		update_user_meta( $user_id, '_sbp_onboarding_pending', '1' );
 
 		if ( class_exists( 'SBP_Lottery_Invoices' ) ) {
 			SBP_Lottery_Invoices::save_player_payment_profile(
@@ -313,14 +314,16 @@ final class SBP_Core {
 			SBP_Wallet::ensure_wallet( (int) $user_id );
 		}
 
-		// Iniciar sesión automáticamente al recién registrado.
+		// Iniciar sesión automáticamente al recién registrado y abrir el asistente de configuración.
 		wp_set_current_user( (int) $user_id );
 		wp_set_auth_cookie( (int) $user_id, true );
 
 		wp_safe_redirect(
 			add_query_arg(
-				'sbp_ok',
-				rawurlencode( '¡Bienvenido a Sportsbet Parlay, ' . $first_name . '! Tu cuenta +18 y tu billetera única ya están activas.' ),
+				array(
+					'configurar' => '1',
+					'sbp_ok'     => rawurlencode( '¡Cuenta creada! Completa tu perfil en minutos para activar recargas y Factura Electrónica.' ),
+				),
 				$redirect_to
 			)
 		);
