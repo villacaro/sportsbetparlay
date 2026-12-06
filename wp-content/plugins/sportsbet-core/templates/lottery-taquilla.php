@@ -43,7 +43,7 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 ?>
 <section class="sbp-taquilla" data-sbp-taquilla>
 	<?php if ( ! $public_betting_on && $can_use_taquilla ) : ?>
-		<div class="sbp-alert" style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#FDE68A;margin-bottom:18px;">
+		<div class="sbp-alert sbp-notice-amber" style="margin-bottom:18px;">
 			<strong>MODO CONFIGURACIÓN (Solo visible para Administradores):</strong> Las apuestas de El Arrejuntao están <strong>bloqueadas para el público</strong>. Puedes probar y ajustar la taquilla en privado hasta habilitarla.
 		</div>
 	<?php endif; ?>
@@ -71,24 +71,24 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 				<?php endif; ?>
 			</div>
 		<?php else : ?>
-			<div class="sbp-taquilla__wallet-pill" style="border-color:rgba(245,158,11,0.4);">
-				<span style="color:#FDE68A;font-weight:700;">Taquilla en Configuración</span>
+			<div class="sbp-taquilla__wallet-pill sbp-taquilla__wallet-pill--config">
+				<span class="sbp-config-kicker">Taquilla en Configuración</span>
 				<strong style="font-size:1rem;">Apuestas Próximamente</strong>
 			</div>
 		<?php endif; ?>
 	</div>
 
 	<?php if ( ! $can_use_taquilla ) : ?>
-		<div class="sbp-bet-builder" style="margin-bottom:22px;border-color:rgba(200,29,119,0.45);">
+		<div class="sbp-bet-builder sbp-bet-builder--readonly" style="margin-bottom:22px;">
 			<span class="sbp-badge sbp-badge--magenta">PRÓXIMA APERTURA · EL ARREJUNTAO</span>
 			<h2 class="sbp-dark-heading" style="margin:10px 0 8px;">Taquilla de Apuestas Online en Configuración Oficial</h2>
-			<p style="margin:0 0 12px;color:#C7CEE0;max-width:780px;">
+			<p class="sbp-taquilla-readonly-desc">
 				Estamos finalizando la configuración de horarios, topes y modalidades oficiales de <strong>El Arrejuntao</strong> (El Pegadito, 77 Animalitos y Triple A, B, C y Triple con Signo) para garantizar una experiencia segura y transparente.
 				Mientras tanto, puedes consultar todos los <strong>resultados oficiales en vivo</strong> aquí abajo.
 			</p>
 			<div style="display:flex;flex-wrap:wrap;gap:10px;">
-				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.25);" href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">Ver Marcadores En Vivo</a>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.25);" href="<?php echo esc_url( home_url( '/' ) ); ?>">Volver a Noticias Deportivas</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">Ver Marcadores En Vivo</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( home_url( '/' ) ); ?>">Volver a Noticias Deportivas</a>
 			</div>
 		</div>
 	<?php endif; ?>
@@ -211,7 +211,7 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="10">$10</button>
 						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="25">$25</button>
 						<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-animal>🎲 Animalito Aleatorio</button>
-						<input type="text" id="sbp-animal-search" placeholder="🔍 Filtrar entre los 77..." style="margin-left:auto;padding:6px 10px;border-radius:8px;border:1px solid var(--sbp-dark-border);background:var(--sbp-dark);color:#fff;font-size:0.8rem;min-width:170px;" />
+						<input type="text" id="sbp-animal-search" class="sbp-animal-search-input" placeholder="🔍 Filtrar entre los 77..." />
 					</div>
 
 					<p class="sbp-muted" style="margin:0 0 6px;font-size:0.82rem;">Selector rápido de los 77 Animalitos de El Arrejuntao:</p>
@@ -241,7 +241,7 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 						</div>
 						<div class="sbp-field" data-zodiac-wrap hidden>
 							<label for="sbp-zodiac-select">Signo Zodiacal</label>
-							<select id="sbp-zodiac-select" style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--sbp-dark-border);background:var(--sbp-dark);color:#fff;">
+							<select id="sbp-zodiac-select" class="sbp-zodiac-select">
 								<?php foreach ( $zodiac_signs as $sign ) : ?>
 									<option value="<?php echo esc_attr( $sign ); ?>"><?php echo esc_html( $sign ); ?></option>
 								<?php endforeach; ?>
@@ -386,16 +386,16 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 										<?php if ( ! empty( $slot['el_arrimao'] ) ) : ?>
 											<div class="sbp-ar-stat">
 												<span>El Arrimao</span>
-												<strong style="color:#93C5FD;"><?php echo esc_html( $slot['el_arrimao'] ); ?></strong>
+												<strong class="sbp-ar-arrimao-val"><?php echo esc_html( $slot['el_arrimao'] ); ?></strong>
 											</div>
 											<div class="sbp-ar-stat">
 												<span>El Pegadito</span>
-												<strong style="color:#FFD54F;"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
+												<strong class="sbp-ar-pegadito-val"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
 											</div>
 										<?php else : ?>
 											<div class="sbp-ar-stat sbp-ar-stat--wide">
 												<span>El Pegadito</span>
-												<strong style="color:#FFD54F;"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
+												<strong class="sbp-ar-pegadito-val"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
 											</div>
 										<?php endif; ?>
 									</div>

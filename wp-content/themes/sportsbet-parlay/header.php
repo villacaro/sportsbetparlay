@@ -172,10 +172,11 @@ $mega_menus = array(
 );
 ?>
 <!doctype html>
-<html <?php language_attributes(); ?>>
+<html <?php language_attributes(); ?> data-sbp-theme="light">
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<script>(function(){try{var t=localStorage.getItem('sbp_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-sbp-theme',t);}}catch(e){}})();</script>
 	<link rel="icon" type="image/svg+xml" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon.svg' ); ?>" />
 	<link rel="shortcut icon" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon.svg' ); ?>" />
 	<link rel="apple-touch-icon" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-official.jpg' ); ?>" />
@@ -307,6 +308,17 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 			<a class="sbp-header-pill sbp-header-pill--casino <?php echo is_page( 'casino' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/casino/' ) ); ?>">
 				Casino
 			</a>
+
+			<button
+				type="button"
+				class="sbp-theme-toggle"
+				data-sbp-theme-toggle
+				aria-label="Cambiar entre tema claro y oscuro"
+				title="Cambiar tema Claro / Oscuro"
+			>
+				<span class="sbp-theme-toggle__icon" data-theme-icon aria-hidden="true">🌙</span>
+				<span class="sbp-theme-toggle__label" data-theme-label>Oscuro</span>
+			</button>
 
 			<?php if ( is_user_logged_in() && $wallet ) : ?>
 				<a class="sbp-wallet-chip" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">

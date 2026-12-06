@@ -6577,3 +6577,906 @@ aside {
   line-height: 1.4;
   color: var(--sbp-muted);
 }
+
+/* ==========================================================================
+   SISTEMA GLOBAL DE TEMA CLARO (POR DEFECTO) / TEMA OSCURO (1 CLICK)
+   Unifica toda la web: cabecera, portada, El Arrejuntao, F1, Parley y pie.
+   ========================================================================== */
+
+/* Botón selector de tema en el encabezado */
+.sbp-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #F1F5F9;
+  color: #0F172A;
+  font-family: var(--sbp-font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sbp-theme-toggle:hover {
+  background: #E2E8F0;
+  border-color: var(--sbp-magenta);
+}
+
+.sbp-theme-toggle__icon {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+/* Fix preventivo de ancho móvil para la Taquilla y el Calendario El Arrejuntao */
+.sbp-taquilla,
+.sbp-taquilla__grid,
+.sbp-taquilla__main,
+.sbp-ar-results-shell,
+.sbp-arrejuntao-board,
+.sbp-bet-builder,
+.sbp-ticket-slip {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sbp-taquilla__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 767px) {
+  .sbp-taquilla {
+    padding: 14px 12px;
+    border-radius: 14px;
+  }
+  .sbp-ar-results-shell {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .sbp-ar-card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sbp-ar-date-nav {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  .sbp-ar-date-nav__center {
+    font-size: 0.86rem;
+    gap: 6px;
+    padding: 0 6px;
+  }
+}
+
+/* Helpers semánticos de color para avisos y valores */
+.sbp-notice-amber {
+  margin: 12px 0 6px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #FFFBEB;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.sbp-ar-arrimao-val { color: #1D4ED8 !important; }
+.sbp-ar-pegadito-val { color: #B45309 !important; }
+.sbp-ar-animal-val { color: #0F9D58 !important; }
+
+.sbp-animal-search-input {
+  margin-left: auto;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--sbp-border);
+  background: var(--sbp-white);
+  color: var(--sbp-ink);
+  font-size: 0.82rem;
+  min-width: 170px;
+}
+
+.sbp-zodiac-select {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--sbp-border);
+  background: var(--sbp-white);
+  color: var(--sbp-ink);
+}
+
+/* --------------------------------------------------------------------------
+   1. MODO CLARO GLOBAL (DEFAULT — Todas las secciones oscuras pasan a claras)
+   -------------------------------------------------------------------------- */
+html:not([data-sbp-theme="dark"]) .sbp-header {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-bottom: 1px solid #E2E8F0;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-drawer-trigger {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-drawer-trigger:hover {
+  background: #E2E8F0;
+  border-color: var(--sbp-magenta);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-hamburger-lines span {
+  background: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-brand {
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-mega-item__link {
+  color: #1E293B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-mega-item:hover .sbp-mega-item__link,
+html:not([data-sbp-theme="dark"]) .sbp-mega-item__link:hover {
+  color: var(--sbp-magenta);
+  background: rgba(200, 29, 119, 0.07);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-pill {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--live {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #B91C1C;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--parley {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #047857;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--loto {
+  background: #FDF2F8;
+  border-color: #FBCFE8;
+  color: #9D174D;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--loto.is-active,
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--loto:hover {
+  background: var(--sbp-magenta);
+  border-color: var(--sbp-magenta);
+  color: #FFFFFF;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--casino {
+  background: #F5F3FF;
+  border-color: #DDD6FE;
+  color: #6D28D9;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-wallet-chip {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-wallet-chip strong {
+  color: #047857;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-btn--ghost {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-btn--ghost:hover {
+  background: #E2E8F0;
+}
+
+@media (max-width: 1023px) {
+  html:not([data-sbp-theme="dark"]) .sbp-header__actions {
+    border-top-color: #E2E8F0;
+  }
+}
+
+/* Taquilla El Arrejuntao (/loterias/) — Modo Claro */
+html:not([data-sbp-theme="dark"]) .sbp-taquilla {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-taquilla__header {
+  border-bottom-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-taquilla__header h1,
+html:not([data-sbp-theme="dark"]) .sbp-dark-heading,
+html:not([data-sbp-theme="dark"]) .sbp-draw-card h3,
+html:not([data-sbp-theme="dark"]) .sbp-ticket-slip__head h3 {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-taquilla__header p,
+html:not([data-sbp-theme="dark"]) .sbp-draw-card p,
+html:not([data-sbp-theme="dark"]) .sbp-taquilla-readonly-desc,
+html:not([data-sbp-theme="dark"]) .sbp-quick-picks,
+html:not([data-sbp-theme="dark"]) .sbp-field label,
+html:not([data-sbp-theme="dark"]) .sbp-slip-legal {
+  color: #475569;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-taquilla__wallet-pill {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-taquilla__wallet-pill strong {
+  color: #0F9D58;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-taquilla__wallet-pill--config {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-config-kicker {
+  color: #B45309;
+  font-weight: 700;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-draw-card {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-draw-card.is-selected,
+html:not([data-sbp-theme="dark"]) .sbp-draw-card:hover {
+  border-color: var(--sbp-magenta);
+  background: #FDF2F8;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-tag {
+  background: #E2E8F0;
+  color: #1E293B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-mult {
+  color: #0F9D58;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-draw-card__timer {
+  color: var(--sbp-magenta);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-bet-builder,
+html:not([data-sbp-theme="dark"]) .sbp-ticket-slip {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-bet-builder--readonly {
+  border-color: #FBCFE8;
+  background: #FFFBFD;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-field input {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-chip {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #1E293B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-chip--accent {
+  background: #FDF2F8;
+  border-color: var(--sbp-magenta);
+  color: #9D174D;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ani-btn {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #1E293B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ani-btn:hover,
+html:not([data-sbp-theme="dark"]) .sbp-ani-btn.is-active {
+  background: #ECFDF5;
+  border-color: #0F9D58;
+  color: #065F46;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-cart-row {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ticket-slip__head,
+html:not([data-sbp-theme="dark"]) .sbp-ticket-slip__summary {
+  border-color: #E2E8F0;
+}
+
+/* Resultados & Calendario El Arrejuntao — Modo Claro */
+html:not([data-sbp-theme="dark"]) .sbp-ar-results-shell {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-toolbar__heading {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-live-pill {
+  background: #DCFCE7;
+  border-color: #86EFAC;
+  color: #15803D;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-live-dot {
+  background: #16A34A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-toolbar__brand {
+  color: #64748B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-search-input {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-search-input::placeholder {
+  color: #64748B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-search-clear {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-preset {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #1E293B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-preset:hover {
+  background: #F1F5F9;
+  border-color: #94A3B8;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-preset.is-active {
+  background: linear-gradient(180deg, #16A34A 0%, #15803D 100%);
+  border-color: #15803D;
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(22, 163, 74, 0.25);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav__arrow,
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav__center {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav__arrow:first-child {
+  border-right-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav__arrow:last-child {
+  border-left-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav__arrow:hover:not(:disabled),
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav__center:hover {
+  background: #F1F5F9;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-date-nav__center svg {
+  color: #475569;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal-popover {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__month {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__nav {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__weekdays {
+  color: #64748B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__day {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__day:hover:not(:disabled) {
+  background: #E2E8F0;
+  border-color: #94A3B8;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__day.is-today {
+  border-color: #16A34A;
+  color: #15803D;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__day.is-selected {
+  background: linear-gradient(180deg, #16A34A 0%, #15803D 100%);
+  border-color: #15803D;
+  color: #FFFFFF;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__day:disabled:not(.is-empty) {
+  background: #F1F5F9;
+  color: #CBD5E1;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__foot {
+  border-top-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-cal__quick {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-status-bar {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-day-heading {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-left: 4px solid #16A34A;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-day-heading small {
+  color: #64748B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-card {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  color: #0F172A;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-card__top {
+  background: #FDF2F8;
+  border-bottom-color: #FBCFE8;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-card__num {
+  background: #FFFFFF;
+  color: #C81D77;
+  border: 1px solid #FBCFE8;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-pending-pill {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-stat {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-stat span {
+  color: #64748B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-stat strong {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-zodiac small {
+  color: #C81D77;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-animal {
+  background: linear-gradient(160deg, #ECFDF5 0%, #F0FDF4 100%);
+  border-color: #86EFAC;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-animal__kicker {
+  color: #15803D;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-animal strong {
+  color: #047857;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-animal small {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-pending-body {
+  color: #475569;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-ar-pending-cta {
+  background: #ECFDF5;
+  border-color: #86EFAC;
+  color: #15803D;
+}
+
+/* Fórmula 1 Hub — Modo Claro */
+html:not([data-sbp-theme="dark"]) .sbp-f1-card {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #E2E8F0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-logo-box {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-title,
+html:not([data-sbp-theme="dark"]) .sbp-f1-gp-header h3,
+html:not([data-sbp-theme="dark"]) .sbp-f1-session-bar strong,
+html:not([data-sbp-theme="dark"]) .sbp-f1-driver strong,
+html:not([data-sbp-theme="dark"]) .sbp-f1-pos,
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-info strong {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-season,
+html:not([data-sbp-theme="dark"]) .sbp-f1-gp-header span,
+html:not([data-sbp-theme="dark"]) .sbp-f1-session-bar,
+html:not([data-sbp-theme="dark"]) .sbp-f1-lap,
+html:not([data-sbp-theme="dark"]) .sbp-f1-gap,
+html:not([data-sbp-theme="dark"]) .sbp-f1-driver small,
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-info small,
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-info span,
+html:not([data-sbp-theme="dark"]) .sbp-f1-muted,
+html:not([data-sbp-theme="dark"]) .sbp-f1-table th {
+  color: #475569;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-tabs,
+html:not([data-sbp-theme="dark"]) .sbp-f1-gp-header,
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-head {
+  border-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-tab {
+  color: #475569;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-tab:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-tab.is-active {
+  background: #0F172A;
+  color: #FFFFFF;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-gp-box,
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-list {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-head {
+  color: #1E293B;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-timing-row,
+html:not([data-sbp-theme="dark"]) .sbp-f1-table th,
+html:not([data-sbp-theme="dark"]) .sbp-f1-table td {
+  border-bottom-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-item {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-schedule-item.is-live {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-round {
+  background: #FEF2F2;
+  color: #DC2626;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-status-pill {
+  background: #E2E8F0;
+  color: #334155;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-f1-gap.is-leader,
+html:not([data-sbp-theme="dark"]) .sbp-f1-pts {
+  color: #0F9D58;
+}
+
+/* Banner El Arrejuntao Portada, Sidebar, Cabina, Cuenta, Parley, Casino y Footer — Modo Claro */
+html:not([data-sbp-theme="dark"]) .sbp-lottery-banner {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FDF2F8 100%);
+  color: #0F172A;
+  border: 1px solid #FBCFE8;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-lottery-banner h2,
+html:not([data-sbp-theme="dark"]) .sbp-mini-draw h3,
+html:not([data-sbp-theme="dark"]) .sbp-sidebar-loto-card h3 {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-lottery-banner__lead,
+html:not([data-sbp-theme="dark"]) .sbp-mini-draw__desc,
+html:not([data-sbp-theme="dark"]) .sbp-sidebar-loto-card__desc {
+  color: #475569;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-lottery-banner__timer {
+  color: var(--sbp-magenta);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-mini-draw {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-home-ar-latest {
+  border-top-color: #FBCFE8;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-sidebar-loto-card {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FDF2F8 100%);
+  color: #0F172A;
+  border-color: #FBCFE8;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-studio,
+html:not([data-sbp-theme="dark"]) .sbp-account__hero,
+html:not([data-sbp-theme="dark"]) .sbp-parlay-calc,
+html:not([data-sbp-theme="dark"]) .sbp-parlay-hero,
+html:not([data-sbp-theme="dark"]) .sbp-casino-hero {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-studio h2,
+html:not([data-sbp-theme="dark"]) .sbp-studio h3,
+html:not([data-sbp-theme="dark"]) .sbp-account__hero h1,
+html:not([data-sbp-theme="dark"]) .sbp-parlay-calc h2,
+html:not([data-sbp-theme="dark"]) .sbp-parlay-calc h3 {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-turn,
+html:not([data-sbp-theme="dark"]) .sbp-agent-card,
+html:not([data-sbp-theme="dark"]) .sbp-metric-box {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-turn__bubble p,
+html:not([data-sbp-theme="dark"]) .sbp-turn__meta span,
+html:not([data-sbp-theme="dark"]) .sbp-metric-box span {
+  color: #334155;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-studio__ask input {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-footer {
+  background: #FFFFFF;
+  color: #334155;
+  border-top: 1px solid #E2E8F0;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-footer h4 {
+  color: #0F172A;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-footer ul a {
+  color: #475569;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-footer ul a:hover {
+  color: var(--sbp-magenta);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-rg-bar {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  color: #334155;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-footer__bottom {
+  border-top-color: #E2E8F0;
+  color: #64748B;
+}
+
+/* --------------------------------------------------------------------------
+   2. MODO OSCURO GLOBAL (html[data-sbp-theme="dark"])
+   -------------------------------------------------------------------------- */
+html[data-sbp-theme="dark"] {
+  --sbp-bg: #0D1017;
+  --sbp-white: #161B26;
+  --sbp-ink: #F1F5F9;
+  --sbp-muted: #94A3B8;
+  --sbp-border: #262E42;
+  --sbp-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+html[data-sbp-theme="dark"] .sbp-theme-toggle {
+  background: #23293A;
+  border-color: #37415C;
+  color: #F8FAFC;
+}
+
+html[data-sbp-theme="dark"] .sbp-theme-toggle:hover {
+  background: #2D354B;
+  border-color: var(--sbp-magenta);
+}
+
+html[data-sbp-theme="dark"] .sbp-notice-amber {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #FDE68A;
+}
+
+html[data-sbp-theme="dark"] .sbp-ar-arrimao-val { color: #93C5FD !important; }
+html[data-sbp-theme="dark"] .sbp-ar-pegadito-val { color: #FFD54F !important; }
+html[data-sbp-theme="dark"] .sbp-ar-animal-val { color: #2BE085 !important; }
+
+html[data-sbp-theme="dark"] .sbp-animal-search-input,
+html[data-sbp-theme="dark"] .sbp-zodiac-select {
+  background: var(--sbp-dark);
+  border-color: var(--sbp-dark-border);
+  color: #FFFFFF;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-bar {
+  background: #111520;
+  border-bottom-color: #262E42;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-select,
+html[data-sbp-theme="dark"] .sbp-espn-game,
+html[data-sbp-theme="dark"] .sbp-espn-arrow {
+  background: #161B26;
+  border-color: #262E42;
+  color: #F1F5F9;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-menu {
+  background: #161B26;
+  border-color: #2C354C;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-menu button {
+  color: #E2E8F0;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-menu button:hover {
+  background: #232A3C;
+}
+
+html[data-sbp-theme="dark"] .sbp-mega-drop {
+  background: #161B26;
+  border-color: #2C354C;
+  color: #F1F5F9;
+}
+
+html[data-sbp-theme="dark"] .sbp-mega-drop__sidebar {
+  background: #111520;
+  border-right-color: #262E42;
+}
+
+html[data-sbp-theme="dark"] .sbp-mega-drop__sidebar a,
+html[data-sbp-theme="dark"] .sbp-mega-league__name {
+  color: #E2E8F0;
+}
+
+html[data-sbp-theme="dark"] .sbp-agenda-item,
+html[data-sbp-theme="dark"] .sbp-lr-row,
+html[data-sbp-theme="dark"] .sbp-odd-pill,
+html[data-sbp-theme="dark"] .sbp-filter-pill,
+html[data-sbp-theme="dark"] .sbp-tab-btn,
+html[data-sbp-theme="dark"] .sbp-form input,
+html[data-sbp-theme="dark"] .sbp-form select {
+  background: #1E2433;
+  border-color: #2E374E;
+  color: #F1F5F9;
+}
+
+html[data-sbp-theme="dark"] .sbp-table th,
+html[data-sbp-theme="dark"] .sbp-table td {
+  border-color: #262E42;
+  color: #E2E8F0;
+}
+
+html[data-sbp-theme="dark"] .sbp-sidebar-loto-card {
+  background: #12151E;
+  color: #FFFFFF;
+  border-color: #2B334B;
+}
+
+html[data-sbp-theme="dark"] .sbp-sidebar-loto-card__desc,
+html[data-sbp-theme="dark"] .sbp-lottery-banner__lead,
+html[data-sbp-theme="dark"] .sbp-mini-draw__desc,
+html[data-sbp-theme="dark"] .sbp-taquilla-readonly-desc {
+  color: #B4BDD6;
+}
+
+html[data-sbp-theme="dark"] .sbp-lottery-banner__timer {
+  color: #FFB4D9;
+}
+
+html[data-sbp-theme="dark"] .sbp-config-kicker {
+  color: #FDE68A;
+  font-weight: 700;
+}
+
+html[data-sbp-theme="dark"] .sbp-drawer__panel {
+  background: #141824;
+  color: #F1F5F9;
+}
+
+html[data-sbp-theme="dark"] .sbp-btn--outline {
+  background: transparent;
+  color: #E2E8F0;
+  border-color: #37415C;
+}

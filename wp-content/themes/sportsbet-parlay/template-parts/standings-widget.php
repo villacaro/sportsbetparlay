@@ -55,12 +55,12 @@ $next_draw  = $open_draws[0] ?? null;
 $lottery_public_open = function_exists( 'sbp_is_public_lottery_open' ) && sbp_is_public_lottery_open();
 if ( $next_draw ) :
 	?>
-	<div class="sbp-card" style="background:#12151E;color:#fff;border-color:#2B334B;">
+	<div class="sbp-card sbp-sidebar-loto-card">
 		<span class="sbp-badge sbp-badge--magenta">
 			<?php echo $lottery_public_open ? 'EL ARREJUNTAO · PRÓXIMO SORTEO' : 'EL ARREJUNTAO · RESULTADOS OFICIALES'; ?>
 		</span>
 		<h3 style="margin:10px 0 4px;font-size:1.05rem;"><?php echo esc_html( $next_draw['title'] ); ?></h3>
-		<p style="margin:0 0 10px;font-size:0.84rem;color:#B4BDD6;">
+		<p class="sbp-sidebar-loto-card__desc" style="margin:0 0 10px;font-size:0.84rem;">
 			<?php echo $lottery_public_open ? 'Triples · 77 Animalitos · El Pegadito (Lotería de Cojedes).' : 'Resultados en vivo de los 5 sorteos diarios. Taquilla de apuestas en configuración.'; ?>
 		</p>
 		<?php if ( $lottery_public_open ) : ?>

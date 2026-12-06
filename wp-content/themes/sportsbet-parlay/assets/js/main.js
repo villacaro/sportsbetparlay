@@ -12,6 +12,36 @@
 
   const cfg = window.SBP_CONFIG || { restUrl: '/wp-json/sbp/v1/', nonce: '', isLoggedIn: false };
 
+  // -1. Selector Global de Tema Claro / Oscuro (Claro por defecto, guardado en localStorage).
+  const themeToggleBtns = Array.from(document.querySelectorAll('[data-sbp-theme-toggle]'));
+  function getActiveTheme() {
+    return document.documentElement.getAttribute('data-sbp-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function applySiteTheme(theme, persist) {
+    const mode = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-sbp-theme', mode);
+    if (persist) {
+      try { localStorage.setItem('sbp_theme', mode); } catch (e) {}
+    }
+    themeToggleBtns.forEach((btn) => {
+      const iconEl = btn.querySelector('[data-theme-icon]');
+      const labelEl = btn.querySelector('[data-theme-label]');
+      const isDark = mode === 'dark';
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      btn.setAttribute('title', isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+      if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+      if (labelEl) labelEl.textContent = isDark ? 'Claro' : 'Oscuro';
+    });
+  }
+  if (themeToggleBtns.length > 0) {
+    applySiteTheme(getActiveTheme(), false);
+    themeToggleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applySiteTheme(getActiveTheme() === 'dark' ? 'light' : 'dark', true);
+      });
+    });
+  }
+
   // 0. Cabezote superior de marcadores estilo ESPN (selector de ligas + flechas).
   const sbBar = document.querySelector('[data-sbp-scoreboard-bar]');
   if (sbBar) {
@@ -734,13 +764,13 @@
 
         const bottomStats = slot.el_arrimao
           ? `
-              <div class="sbp-ar-stat"><span>El Arrimao</span><strong style="color:#93C5FD;">${escapeHtml(slot.el_arrimao)}</strong></div>
-              <div class="sbp-ar-stat"><span>El Pegadito</span><strong style="color:#FFD54F;">${escapeHtml(slot.el_pegadito || '-----')}</strong></div>
+              <div class="sbp-ar-stat"><span>El Arrimao</span><strong class="sbp-ar-arrimao-val">${escapeHtml(slot.el_arrimao)}</strong></div>
+              <div class="sbp-ar-stat"><span>El Pegadito</span><strong class="sbp-ar-pegadito-val">${escapeHtml(slot.el_pegadito || '-----')}</strong></div>
             `
           : `
               <div class="sbp-ar-stat sbp-ar-stat--wide">
                 <span>El Pegadito</span>
-                <strong style="color:#FFD54F;">${escapeHtml(slot.el_pegadito || '-----')}</strong>
+                <strong class="sbp-ar-pegadito-val">${escapeHtml(slot.el_pegadito || '-----')}</strong>
               </div>
             `;
 
