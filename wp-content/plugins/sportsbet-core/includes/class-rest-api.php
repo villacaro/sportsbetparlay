@@ -115,6 +115,16 @@ final class SBP_REST_API {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/casino/play',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'play_casino_round' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/commentators/broadcast',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -418,6 +428,28 @@ final class SBP_REST_API {
 			),
 			200
 		);
+	}
+
+	/**
+	 * Ejecuta una jugada del Casino Online (Modo Demo Gratis o Modo Real con Billetera Única).
+	 */
+	public static function play_casino_round( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! class_exists( 'SBP_Casino_Engine' ) ) {
+			return new WP_REST_Response( array( 'message' => 'Motor de casino no disponible.' ), 500 );
+		}
+		$params  = $request->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+		$user_id = is_user_logged_in() ? get_current_user_id() : 0;
+		$result  = SBP_Casino_Engine::play_round( $user_id, $params );
+		if ( is_wp_error( $result ) ) {
+			$code = 'sbp_casino_auth' === $result->get_error_code() ? 401 : 400;
+			return new WP_REST_Response( array( 'ok' => false, 'message' => $result->get_error_message() ), $code );
+		}
+		$response = new WP_REST_Response( $result, 200 );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
+		return $response;
 	}
 
 	public static function generate_commentator_broadcast( WP_REST_Request $request ): WP_REST_Response {

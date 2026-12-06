@@ -2113,6 +2113,402 @@
     }
   }
 
+  // 7b. Lobby interactivo de Casino Online (Fase 2) + Motores Demo/Real conectados a Billetera Única.
+  const casLobby = document.querySelector('[data-sbp-casino-lobby]');
+  if (casLobby) {
+    const rateBs = Math.max(1, parseFloat(casLobby.getAttribute('data-rate') || '50') || 50);
+    const isLogged = casLobby.getAttribute('data-logged') === '1';
+    let realBalance = Math.max(0, parseFloat(casLobby.getAttribute('data-balance') || '0') || 0);
+    let demoBalance = 1000.0;
+
+    const searchInp = casLobby.querySelector('[data-cas-search-input]');
+    const filterBtns = Array.from(casLobby.querySelectorAll('[data-cas-filter]'));
+    const cards = Array.from(casLobby.querySelectorAll('[data-cas-card]'));
+    const secBlocks = Array.from(casLobby.querySelectorAll('[data-cas-section-block]'));
+    const emptyMsg = casLobby.querySelector('[data-cas-empty]');
+
+    let activeFilter = 'all';
+    let favSet = new Set();
+    try {
+      const savedFavs = JSON.parse(localStorage.getItem('sbp_casino_favs') || '[]');
+      if (Array.isArray(savedFavs)) favSet = new Set(savedFavs);
+    } catch (e) {}
+
+    function syncFavStars() {
+      casLobby.querySelectorAll('[data-cas-fav]').forEach((btn) => {
+        const slug = btn.getAttribute('data-cas-fav') || '';
+        const isFav = favSet.has(slug);
+        btn.classList.toggle('is-fav', isFav);
+        btn.textContent = isFav ? '★' : '☆';
+      });
+    }
+
+    function applyCasinoFilters() {
+      const q = (searchInp?.value || '').trim().toLowerCase();
+      let visibleTotal = 0;
+
+      cards.forEach((card) => {
+        const sec = card.getAttribute('data-cas-section') || '';
+        const isNew = card.getAttribute('data-cas-new') === '1';
+        const slug = card.getAttribute('data-cas-slug') || '';
+        const hay = card.getAttribute('data-cas-search') || '';
+
+        let ok = true;
+        if (activeFilter === 'slots' || activeFilter === 'live' || activeFilter === 'crash') {
+          ok = sec === activeFilter;
+        } else if (activeFilter === 'new') {
+          ok = isNew;
+        } else if (activeFilter === 'fav') {
+          ok = favSet.has(slug);
+        }
+        if (ok && q) ok = hay.includes(q);
+        card.style.display = ok ? '' : 'none';
+        if (ok) visibleTotal++;
+      });
+
+      secBlocks.forEach((blk) => {
+        const bKey = blk.getAttribute('data-cas-section-block') || '';
+        if (bKey === 'rally') {
+          blk.style.display = (activeFilter === 'all' && !q) ? '' : 'none';
+          return;
+        }
+        const hasVisible = Array.from(blk.querySelectorAll('[data-cas-card]')).some((c) => c.style.display !== 'none');
+        blk.style.display = hasVisible ? '' : 'none';
+      });
+
+      if (emptyMsg) emptyMsg.hidden = visibleTotal > 0;
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-cas-filter') || 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        applyCasinoFilters();
+      });
+    });
+
+    casLobby.querySelectorAll('[data-cas-filter-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.getAttribute('data-cas-filter-jump') || 'all';
+        activeFilter = f;
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-cas-filter') === f));
+        if (searchInp) searchInp.value = '';
+        applyCasinoFilters();
+      });
+    });
+
+    if (searchInp) searchInp.addEventListener('input', applyCasinoFilters);
+
+    casLobby.querySelectorAll('[data-cas-fav]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const slug = btn.getAttribute('data-cas-fav') || '';
+        if (!slug) return;
+        if (favSet.has(slug)) favSet.delete(slug); else favSet.add(slug);
+        try { localStorage.setItem('sbp_casino_favs', JSON.stringify(Array.from(favSet))); } catch (err) {}
+        syncFavStars();
+        if (activeFilter === 'fav') applyCasinoFilters();
+      });
+    });
+
+    const promoDock = casLobby.querySelector('[data-cas-promo-dock]');
+    const promoClose = casLobby.querySelector('[data-cas-promo-close]');
+    if (promoDock && promoClose) {
+      promoClose.addEventListener('click', () => { promoDock.hidden = true; });
+    }
+
+    // Modal interactivo de juego.
+    const modal = casLobby.querySelector('[data-sbp-casino-modal]');
+    if (modal) {
+      const mIco = modal.querySelector('[data-cas-m-ico]');
+      const mTitle = modal.querySelector('[data-cas-m-title]');
+      const mMeta = modal.querySelector('[data-cas-m-meta]');
+      const modeBtns = Array.from(modal.querySelectorAll('[data-cas-mode]'));
+      const balLbl = modal.querySelector('[data-cas-bal-label]');
+      const balVal = modal.querySelector('[data-cas-bal-val]');
+      const lastWinEl = modal.querySelector('[data-cas-last-win]');
+      const boardEl = modal.querySelector('[data-cas-board]');
+      const optsEl = modal.querySelector('[data-cas-engine-opts]');
+      const resEl = modal.querySelector('[data-cas-result]');
+      const stakeBtns = Array.from(modal.querySelectorAll('[data-cas-stake]'));
+      const stakeBsEl = modal.querySelector('[data-cas-stake-bs]');
+      const playBtn = modal.querySelector('[data-cas-play-btn]');
+      const authNote = modal.querySelector('[data-cas-auth-note]');
+
+      let curGame = null;
+      let curMode = isLogged ? 'real' : 'demo';
+      let curStake = 1.0;
+      let curOpt = 'rojo';
+      let curTarget = 2.0;
+
+      function syncBalUI() {
+        const b = curMode === 'real' ? realBalance : demoBalance;
+        if (balLbl) balLbl.textContent = curMode === 'real' ? 'Billetera Única (Real)' : 'Saldo Demo Virtual';
+        if (balVal) balVal.textContent = `$${b.toFixed(2)} USD`;
+        if (authNote) authNote.hidden = !(curMode === 'real' && !isLogged);
+        if (playBtn) playBtn.disabled = (curMode === 'real' && !isLogged);
+      }
+
+      function renderEngineStage() {
+        if (!curGame || !boardEl || !optsEl) return;
+        const eng = curGame.engine;
+        optsEl.innerHTML = '';
+        optsEl.hidden = true;
+
+        if (eng === 'slot') {
+          boardEl.innerHTML = `
+            <div class="sbp-slot-grid" data-slot-grid>
+              <div class="sbp-slot-cell">🍒</div><div class="sbp-slot-cell">⭐</div><div class="sbp-slot-cell">💎</div>
+              <div class="sbp-slot-cell">7️⃣</div><div class="sbp-slot-cell">7️⃣</div><div class="sbp-slot-cell">7️⃣</div>
+              <div class="sbp-slot-cell">🔔</div><div class="sbp-slot-cell">🍋</div><div class="sbp-slot-cell">🍒</div>
+            </div>
+            <div class="sbp-slot-paytable">7️⃣×3 = ×50 · 💎×3 = ×20 · ⭐×3 = ×10 · 🔔×3 = ×6 · 🍋×3 = ×3.5 · 🍒×3 = ×2.5</div>
+          `;
+          if (playBtn) playBtn.textContent = '🎰 GIRAR RODILLOS';
+        } else if (eng === 'crash') {
+          curTarget = 2.0;
+          boardEl.innerHTML = `
+            <div class="sbp-crash-screen">
+              <div class="sbp-crash-plane" data-crash-plane>${curGame.icon}</div>
+              <div class="sbp-crash-mult" data-crash-mult>1.00x</div>
+              <small>Define tu Auto-Retiro y despega antes del Crash</small>
+            </div>
+          `;
+          optsEl.hidden = false;
+          optsEl.innerHTML = `
+            <span>Auto-Retiro objetivo:</span>
+            <div class="sbp-cas-opt-pills">
+              ${[1.5, 2.0, 3.0, 5.0, 10.0].map((m) => `<button type="button" class="sbp-chip ${m === 2.0 ? 'sbp-chip--accent' : ''}" data-crash-target="${m}">${m.toFixed(1)}x</button>`).join('')}
+            </div>
+          `;
+          optsEl.querySelectorAll('[data-crash-target]').forEach((b) => {
+            b.addEventListener('click', () => {
+              curTarget = parseFloat(b.getAttribute('data-crash-target') || '2') || 2.0;
+              optsEl.querySelectorAll('[data-crash-target]').forEach((x) => x.classList.toggle('sbp-chip--accent', x === b));
+            });
+          });
+          if (playBtn) playBtn.textContent = '🚀 DESPEGAR';
+        } else if (eng === 'roulette') {
+          curOpt = 'rojo';
+          boardEl.innerHTML = `
+            <div class="sbp-roul-screen">
+              <div class="sbp-roul-ball is-red" data-roul-ball>0</div>
+              <small>Ruleta Europea 0–36 · Pago instantáneo</small>
+            </div>
+          `;
+          optsEl.hidden = false;
+          optsEl.innerHTML = `
+            <span>Tu jugada:</span>
+            <div class="sbp-cas-opt-pills">
+              <button type="button" class="sbp-chip sbp-chip--accent" data-opt-pick="rojo">🔴 Rojo (×2)</button>
+              <button type="button" class="sbp-chip" data-opt-pick="negro">⚫ Negro (×2)</button>
+              <button type="button" class="sbp-chip" data-opt-pick="par">Par (×2)</button>
+              <button type="button" class="sbp-chip" data-opt-pick="impar">Impar (×2)</button>
+              <button type="button" class="sbp-chip" data-opt-pick="verde">🟢 0 Verde (×36)</button>
+            </div>
+          `;
+          optsEl.querySelectorAll('[data-opt-pick]').forEach((b) => {
+            b.addEventListener('click', () => {
+              curOpt = b.getAttribute('data-opt-pick') || 'rojo';
+              optsEl.querySelectorAll('[data-opt-pick]').forEach((x) => x.classList.toggle('sbp-chip--accent', x === b));
+            });
+          });
+          if (playBtn) playBtn.textContent = '🎡 GIRAR RULETA';
+        } else if (eng === 'blackjack') {
+          boardEl.innerHTML = `
+            <div class="sbp-bj-screen">
+              <div class="sbp-bj-row"><span>Crupier</span><div class="sbp-bj-cards" data-bj-dealer><span class="sbp-bj-card">A♠</span><span class="sbp-bj-card">?</span></div></div>
+              <div class="sbp-bj-row"><span>Tu Mano</span><div class="sbp-bj-cards" data-bj-player><span class="sbp-bj-card">K♥</span><span class="sbp-bj-card">A♦</span></div></div>
+            </div>
+          `;
+          if (playBtn) playBtn.textContent = '🃏 REPARTIR MANO';
+        } else {
+          curOpt = 'over50';
+          boardEl.innerHTML = `
+            <div class="sbp-dice-screen">
+              <div class="sbp-dice-num" data-dice-num>50</div>
+              <small>Lanzamiento Provably Fair (1 – 100)</small>
+            </div>
+          `;
+          optsEl.hidden = false;
+          optsEl.innerHTML = `
+            <span>Predicción:</span>
+            <div class="sbp-cas-opt-pills">
+              <button type="button" class="sbp-chip sbp-chip--accent" data-opt-pick="over50">&gt; 50 (×1.95)</button>
+              <button type="button" class="sbp-chip" data-opt-pick="under50">&le; 50 (×1.95)</button>
+              <button type="button" class="sbp-chip" data-opt-pick="over75">&gt; 75 (×3.80)</button>
+              <button type="button" class="sbp-chip" data-opt-pick="over90">&gt; 90 (×9.50)</button>
+            </div>
+          `;
+          optsEl.querySelectorAll('[data-opt-pick]').forEach((b) => {
+            b.addEventListener('click', () => {
+              curOpt = b.getAttribute('data-opt-pick') || 'over50';
+              optsEl.querySelectorAll('[data-opt-pick]').forEach((x) => x.classList.toggle('sbp-chip--accent', x === b));
+            });
+          });
+          if (playBtn) playBtn.textContent = '🎲 LANZAR AHORA';
+        }
+      }
+
+      function openGameByCard(card, desiredMode) {
+        if (!card) return;
+        curGame = {
+          slug: card.getAttribute('data-cas-slug') || '',
+          title: card.getAttribute('data-cas-title') || 'Juego',
+          engine: card.getAttribute('data-cas-engine') || 'slot',
+          provider: card.getAttribute('data-cas-provider') || 'Sportsbet',
+          rtp: card.getAttribute('data-cas-rtp') || '96.5%',
+          icon: card.getAttribute('data-cas-icon') || '🎰',
+        };
+        curMode = desiredMode === 'real' ? (isLogged ? 'real' : 'real') : 'demo';
+        if (mIco) mIco.textContent = curGame.icon;
+        if (mTitle) mTitle.textContent = curGame.title;
+        if (mMeta) mMeta.textContent = `${curGame.provider} · RTP ${curGame.rtp}`;
+        modeBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-cas-mode') === curMode));
+        if (resEl) { resEl.className = 'sbp-cas-result'; resEl.innerHTML = 'Elige tu apuesta y presiona <strong>Jugar</strong> para comenzar.'; }
+        if (lastWinEl) lastWinEl.textContent = '$0.00';
+        renderEngineStage();
+        syncBalUI();
+        modal.hidden = false;
+        document.body.classList.add('sbp-no-scroll');
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove('sbp-no-scroll');
+      }
+
+      cards.forEach((card) => {
+        card.querySelectorAll('[data-cas-launch]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openGameByCard(card, btn.getAttribute('data-cas-launch') || 'demo');
+          });
+        });
+        card.addEventListener('click', () => openGameByCard(card, isLogged ? 'real' : 'demo'));
+      });
+
+      casLobby.querySelectorAll('[data-cas-quick-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const slug = btn.getAttribute('data-cas-quick-open') || '';
+          const match = cards.find((c) => c.getAttribute('data-cas-slug') === slug);
+          if (match) openGameByCard(match, isLogged ? 'real' : 'demo');
+        });
+      });
+
+      modal.querySelectorAll('[data-cas-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          curMode = b.getAttribute('data-cas-mode') || 'demo';
+          modeBtns.forEach((x) => x.classList.toggle('is-active', x === b));
+          syncBalUI();
+        });
+      });
+
+      stakeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          curStake = parseFloat(b.getAttribute('data-cas-stake') || '1') || 1.0;
+          stakeBtns.forEach((x) => x.classList.toggle('sbp-chip--accent', x === b));
+          if (stakeBsEl) stakeBsEl.textContent = `≈ Bs. ${(curStake * rateBs).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        });
+      });
+
+      if (playBtn) {
+        playBtn.addEventListener('click', async () => {
+          if (!curGame) return;
+          if (curMode === 'demo' && demoBalance < curStake) {
+            demoBalance = 1000.0;
+          }
+          playBtn.disabled = true;
+          const prevLabel = playBtn.textContent;
+          playBtn.textContent = 'Jugando...';
+          if (resEl) { resEl.className = 'sbp-cas-result'; resEl.textContent = 'Resolviendo jugada en servidor seguro...'; }
+
+          try {
+            const res = await fetch(`${cfg.restUrl}casino/play`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(cfg.nonce ? { 'X-WP-Nonce': cfg.nonce } : {}),
+              },
+              body: JSON.stringify({
+                game_slug: curGame.slug,
+                mode: curMode,
+                stake: curStake,
+                bet_option: curOpt,
+                target_mult: curTarget,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              throw new Error(data.message || 'No se pudo procesar la jugada.');
+            }
+
+            if (curMode === 'real' && typeof data.balance_available === 'number') {
+              realBalance = data.balance_available;
+              document.querySelectorAll('[data-sbp-wallet-balance]').forEach((el) => {
+                el.textContent = `$${realBalance.toFixed(2)} USD`;
+              });
+            } else if (curMode === 'demo') {
+              demoBalance = Math.max(0, demoBalance - curStake + Number(data.payout || 0));
+            }
+
+            const out = data.outcome || {};
+            if (curGame.engine === 'slot' && Array.isArray(out.reels)) {
+              const grid = boardEl.querySelector('[data-slot-grid]');
+              if (grid) {
+                grid.innerHTML = out.reels.flat().map((s) => `<div class="sbp-slot-cell ${data.won ? 'is-win' : ''}">${s}</div>`).join('');
+              }
+            } else if (curGame.engine === 'crash') {
+              const mEl = boardEl.querySelector('[data-crash-mult]');
+              if (mEl) {
+                mEl.textContent = `${Number(out.crash_point || 1).toFixed(2)}x`;
+                mEl.style.color = data.won ? '#16A34A' : '#DC2626';
+              }
+            } else if (curGame.engine === 'roulette') {
+              const bEl = boardEl.querySelector('[data-roul-ball]');
+              if (bEl) {
+                bEl.textContent = String(out.number ?? 0);
+                bEl.className = `sbp-roul-ball ${out.color === 'verde' ? 'is-green' : (out.color === 'negro' ? 'is-black' : 'is-red')}`;
+              }
+            } else if (curGame.engine === 'blackjack') {
+              const dEl = boardEl.querySelector('[data-bj-dealer]');
+              const pEl = boardEl.querySelector('[data-bj-player]');
+              if (dEl && Array.isArray(out.dealer_cards)) dEl.innerHTML = out.dealer_cards.map((c) => `<span class="sbp-bj-card">${c}</span>`).join('') + `<em class="sbp-bj-score">${out.dealer_score}</em>`;
+              if (pEl && Array.isArray(out.player_cards)) pEl.innerHTML = out.player_cards.map((c) => `<span class="sbp-bj-card">${c}</span>`).join('') + `<em class="sbp-bj-score">${out.player_score}</em>`;
+            } else if (curGame.engine === 'dice') {
+              const nEl = boardEl.querySelector('[data-dice-num]');
+              if (nEl) {
+                nEl.textContent = String(out.roll ?? 50);
+                nEl.style.color = data.won ? '#16A34A' : '#DC2626';
+              }
+            }
+
+            if (lastWinEl) lastWinEl.textContent = `$${Number(data.payout || 0).toFixed(2)}`;
+            if (resEl) {
+              resEl.className = `sbp-cas-result ${data.won ? 'is-win' : 'is-loss'}`;
+              resEl.innerHTML = `<strong>${out.summary || ''}</strong> ${data.won ? `· Premio: <strong>$${Number(data.payout).toFixed(2)} USD</strong> (Bs. ${Number(data.payout_bs || 0).toLocaleString('es-VE', { minimumFractionDigits: 2 })})` : ''} <small style="display:block;opacity:0.75;margin-top:3px;">Hash verificación: ${data.round_hash || ''}</small>`;
+            }
+            syncBalUI();
+          } catch (err) {
+            if (resEl) {
+              resEl.className = 'sbp-cas-result is-loss';
+              resEl.textContent = err.message || 'Error al jugar.';
+            }
+          } finally {
+            playBtn.disabled = (curMode === 'real' && !isLogged);
+            playBtn.textContent = prevLabel;
+          }
+        });
+      }
+    }
+
+    syncFavStars();
+    applyCasinoFilters();
+  }
+
   // 7. Lista de espera para Casino Online (Fase 2).
   document.querySelectorAll('[data-casino-waitlist]').forEach((form) => {
     form.addEventListener('submit', async (e) => {

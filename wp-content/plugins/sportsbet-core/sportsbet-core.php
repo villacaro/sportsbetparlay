@@ -26,9 +26,9 @@ if ( ! defined( 'SBP_ENABLE_PUBLIC_LOTTERY_BETTING' ) ) {
 	define( 'SBP_ENABLE_PUBLIC_LOTTERY_BETTING', false );
 }
 
-// Feature flag Fase 2: Casino Online desactivado por defecto.
+// Feature flag Fase 2: Casino Online habilitado.
 if ( ! defined( 'SBP_ENABLE_CASINO_MODULE' ) ) {
-	define( 'SBP_ENABLE_CASINO_MODULE', false );
+	define( 'SBP_ENABLE_CASINO_MODULE', true );
 }
 
 /**
@@ -70,9 +70,10 @@ require_once SBP_CORE_PATH . 'modules/lottery/class-invoices.php';
 require_once SBP_CORE_PATH . 'modules/lottery/class-tickets.php';
 require_once SBP_CORE_PATH . 'modules/lottery/admin-panel.php';
 
-// Módulo Fase 2: Casino Online (contrato + CPT siempre disponibles para preparación, lobby condicional).
+// Módulo Fase 2: Casino Online (catálogo, motor server-side y contrato de agregadores).
 require_once SBP_CORE_PATH . 'modules/casino/interface-provider.php';
 require_once SBP_CORE_PATH . 'modules/casino/cpt-games.php';
+require_once SBP_CORE_PATH . 'modules/casino/class-casino-engine.php';
 
 // Módulo Social: Auto-publicador nativo X (Twitter API v2) e Instagram Graph API.
 require_once SBP_CORE_PATH . 'modules/social/class-social-autoposter.php';
@@ -133,6 +134,7 @@ final class SBP_Core {
 		SBP_Treasury_Admin::init();
 		SBP_Lottery_Admin::init();
 		SBP_Casino_CPT::init();
+		SBP_Casino_Engine::init();
 	}
 
 	/**
@@ -353,7 +355,7 @@ final class SBP_Core {
 	 * Excluye de caché las rutas financieras y dinámicas críticas.
 	 */
 	public function send_nocache_headers_for_dynamic_routes(): void {
-		if ( is_page( array( 'mi-cuenta', 'loterias' ) ) ) {
+		if ( is_page( array( 'mi-cuenta', 'loterias', 'casino' ) ) ) {
 			nocache_headers();
 		}
 	}

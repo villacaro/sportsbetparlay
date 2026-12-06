@@ -329,82 +329,126 @@ $bm_rif        = (string) ( $bank_cfg['bm_rif'] ?? 'J-40618734-8' );
 						<button type="button" class="sbp-acc-subtab" data-pay-tab="saldo">Saldo</button>
 					</div>
 
-					<!-- SUB-TAB DEPÓSITO -->
+					<!-- SUB-TAB DEPÓSITO (2 COLUMNAS DIDÁCTICAS: MÉTODOS + GUÍA PASO A PASO) -->
 					<div data-pay-pane="deposito">
-						<div class="sbp-bank-tiles" role="group" aria-label="Selecciona banco para Pago Móvil">
-							<button type="button" class="sbp-bank-tile is-active" data-bank-pick="bdv" data-bank-name="<?php echo esc_attr( $bdv_label ); ?>" data-bank-phone="<?php echo esc_attr( $bdv_phone ); ?>" data-bank-rif="<?php echo esc_attr( $bdv_rif ); ?>" data-bank-method="Banco de Venezuela">
-								<span class="sbp-bank-tile__badge sbp-bank-tile__badge--bdv">BDV</span>
-								<strong>Banco de Venezuela</strong>
-								<small>Pago Móvil (0102)</small>
-							</button>
-							<button type="button" class="sbp-bank-tile" data-bank-pick="bancamiga" data-bank-name="<?php echo esc_attr( $bm_label ); ?>" data-bank-phone="<?php echo esc_attr( $bm_phone ); ?>" data-bank-rif="<?php echo esc_attr( $bm_rif ); ?>" data-bank-method="Bancamiga">
-								<span class="sbp-bank-tile__badge sbp-bank-tile__badge--bm">BM</span>
-								<strong>Bancamiga</strong>
-								<small>Pago Móvil (0172)</small>
-							</button>
+						<div class="sbp-dep-split">
+							<div class="sbp-dep-split__left">
+								<p class="sbp-muted" style="margin:0 0 12px;">Elige cómo quieres recargar tu saldo en tu Billetera Única:</p>
+								<div class="sbp-bank-tiles" role="group" aria-label="Selecciona banco para Pago Móvil">
+									<button type="button" class="sbp-bank-tile is-active" data-bank-pick="bdv" data-bank-name="<?php echo esc_attr( $bdv_label ); ?>" data-bank-phone="<?php echo esc_attr( $bdv_phone ); ?>" data-bank-rif="<?php echo esc_attr( $bdv_rif ); ?>" data-bank-method="Banco de Venezuela">
+										<span class="sbp-bank-tile__rec">RECOMENDADO</span>
+										<span class="sbp-bank-tile__badge sbp-bank-tile__badge--bdv">BDV</span>
+										<strong>Pago Móvil · Banco de Venezuela</strong>
+										<small>VES (0102) · ✓ Inmediato</small>
+									</button>
+									<button type="button" class="sbp-bank-tile" data-bank-pick="bancamiga" data-bank-name="<?php echo esc_attr( $bm_label ); ?>" data-bank-phone="<?php echo esc_attr( $bm_phone ); ?>" data-bank-rif="<?php echo esc_attr( $bm_rif ); ?>" data-bank-method="Bancamiga">
+										<span class="sbp-bank-tile__badge sbp-bank-tile__badge--bm">BM</span>
+										<strong>Pago Móvil · Bancamiga</strong>
+										<small>VES (0172) · ✓ Con referencia</small>
+									</button>
+								</div>
+
+								<div class="sbp-copy-rows" data-bank-copy-box>
+									<div class="sbp-copy-row">
+										<div>
+											<small>Banco</small>
+											<strong data-bank-show-name><?php echo esc_html( $bdv_label ); ?></strong>
+										</div>
+										<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-name]" title="Copiar banco">📋</button>
+									</div>
+									<div class="sbp-copy-row">
+										<div>
+											<small>Nro. Teléfono</small>
+											<strong data-bank-show-phone><?php echo esc_html( $bdv_phone ); ?></strong>
+										</div>
+										<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-phone]" title="Copiar teléfono">📋</button>
+									</div>
+									<div class="sbp-copy-row">
+										<div>
+											<small>Cédula / RIF</small>
+											<strong data-bank-show-rif><?php echo esc_html( $bdv_rif ); ?></strong>
+										</div>
+										<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-rif]" title="Copiar RIF">📋</button>
+									</div>
+								</div>
+
+								<p class="sbp-pay-warn-note">
+									ⓘ USA SOLO PAGO MÓVIL AFILIADO A TU CÉDULA REGISTRADA. No se aceptan cuentas de terceros. Recuerda el cierre bancario de 23:30 a 00:30.
+								</p>
+
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sbp-form" style="margin-top:14px;">
+									<input type="hidden" name="action" value="sbp_request_deposit" />
+									<?php wp_nonce_field( 'sbp_deposit_action', 'sbp_deposit_nonce' ); ?>
+									<div class="sbp-auth-row-2">
+										<label>
+											Monto a recargar ($ USD)
+											<input type="number" name="amount" min="5" max="50000" step="0.50" value="20" required />
+										</label>
+										<label>
+											Método de pago
+											<select name="method" data-deposit-method-select>
+												<option value="Banco de Venezuela">Banco de Venezuela</option>
+												<option value="Bancamiga">Bancamiga</option>
+												<option value="Pago Móvil">Pago Móvil</option>
+											</select>
+										</label>
+									</div>
+									<div class="sbp-auth-row-2">
+										<label>
+											Nombre y Apellido del titular (Factura Electrónica)
+											<input type="text" name="payer_name" value="<?php echo esc_attr( (string) ( $payer_profile['full_name'] ?? '' ) ); ?>" placeholder="Ej. María Alejandra Rodríguez" required />
+										</label>
+										<label>
+											C.I. / RIF del titular
+											<input type="text" name="payer_cedula" value="<?php echo esc_attr( $u_ced ); ?>" placeholder="Ej. V-18.456.789" required />
+										</label>
+									</div>
+									<label>
+										Número de referencia / comprobante
+										<input type="text" name="reference" placeholder="Ej. REF-849201" required />
+									</label>
+									<button type="submit" class="sbp-btn sbp-btn--green sbp-btn--block sbp-btn--lg">Continuar y Reportar Pago →</button>
+								</form>
+							</div>
+
+							<aside class="sbp-dep-guide" aria-label="¿Cómo funciona Pago Móvil?">
+								<div class="sbp-dep-guide__head">
+									<span class="sbp-dep-guide__q" aria-hidden="true">?</span>
+									<strong>¿Cómo funciona Pago Móvil?</strong>
+								</div>
+								<ol class="sbp-dep-steps">
+									<li>
+										<span class="sbp-dep-step-num">1</span>
+										<div>
+											<strong>Registra tu información personal</strong>
+											<small>Completa tus datos y cédula una sola vez para agilizar tus recargas y Factura Electrónica.</small>
+										</div>
+									</li>
+									<li>
+										<span class="sbp-dep-step-num">2</span>
+										<div>
+											<strong>Añade tu cuenta de Pago Móvil</strong>
+											<small>Banco, teléfono y cédula del titular.</small>
+											<?php if ( ! $is_verified ) : ?>
+												<button type="button" class="sbp-dep-guide__cta" data-open-onboarding-wizard>
+													ⓘ ¿Aún no has registrado tu cuenta de pago? <u>Hazlo aquí</u>
+												</button>
+											<?php else : ?>
+												<span class="sbp-dep-guide__ok">✓ Cuenta Pago Móvil registrada (<?php echo esc_html( $u_phone ); ?>)</span>
+											<?php endif; ?>
+										</div>
+									</li>
+									<li>
+										<span class="sbp-dep-step-num">3</span>
+										<div>
+											<strong>Paga desde tu banco y reporta</strong>
+											<small>Copia los datos de BDV o Bancamiga, envía tu Pago Móvil y reporta el número de referencia para acreditar tu saldo.</small>
+										</div>
+									</li>
+								</ol>
+								<div class="sbp-dep-guide__trust">🛡️ Pago seguro · Tus datos están protegidos</div>
+							</aside>
 						</div>
-
-						<div class="sbp-copy-rows" data-bank-copy-box>
-							<div class="sbp-copy-row">
-								<div>
-									<small>Banco</small>
-									<strong data-bank-show-name><?php echo esc_html( $bdv_label ); ?></strong>
-								</div>
-								<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-name]" title="Copiar banco">📋</button>
-							</div>
-							<div class="sbp-copy-row">
-								<div>
-									<small>Nro. Teléfono</small>
-									<strong data-bank-show-phone><?php echo esc_html( $bdv_phone ); ?></strong>
-								</div>
-								<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-phone]" title="Copiar teléfono">📋</button>
-							</div>
-							<div class="sbp-copy-row">
-								<div>
-									<small>Cédula / RIF</small>
-									<strong data-bank-show-rif><?php echo esc_html( $bdv_rif ); ?></strong>
-								</div>
-								<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-rif]" title="Copiar RIF">📋</button>
-							</div>
-						</div>
-
-						<p class="sbp-pay-warn-note">
-							ⓘ USA SOLO PAGO MÓVIL AFILIADO A TU CÉDULA REGISTRADA. No se aceptan cuentas de terceros. Recuerda el cierre bancario de 23:30 a 00:30.
-						</p>
-
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sbp-form" style="margin-top:14px;">
-							<input type="hidden" name="action" value="sbp_request_deposit" />
-							<?php wp_nonce_field( 'sbp_deposit_action', 'sbp_deposit_nonce' ); ?>
-							<div class="sbp-auth-row-2">
-								<label>
-									Monto a recargar ($ USD)
-									<input type="number" name="amount" min="5" max="50000" step="0.50" value="20" required />
-								</label>
-								<label>
-									Método de pago
-									<select name="method" data-deposit-method-select>
-										<option value="Banco de Venezuela">Banco de Venezuela</option>
-										<option value="Bancamiga">Bancamiga</option>
-										<option value="Pago Móvil">Pago Móvil</option>
-									</select>
-								</label>
-							</div>
-							<div class="sbp-auth-row-2">
-								<label>
-									Nombre y Apellido del titular (Factura Electrónica)
-									<input type="text" name="payer_name" value="<?php echo esc_attr( (string) ( $payer_profile['full_name'] ?? '' ) ); ?>" placeholder="Ej. María Alejandra Rodríguez" required />
-								</label>
-								<label>
-									C.I. / RIF del titular
-									<input type="text" name="payer_cedula" value="<?php echo esc_attr( $u_ced ); ?>" placeholder="Ej. V-18.456.789" required />
-								</label>
-							</div>
-							<label>
-								Número de referencia / comprobante
-								<input type="text" name="reference" placeholder="Ej. REF-849201" required />
-							</label>
-							<button type="submit" class="sbp-btn sbp-btn--green sbp-btn--block sbp-btn--lg">Reportar Pago y Acreditar Saldo</button>
-						</form>
 					</div>
 
 					<!-- SUB-TAB RETIRO -->
