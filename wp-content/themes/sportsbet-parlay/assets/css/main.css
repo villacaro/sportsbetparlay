@@ -5946,19 +5946,20 @@ aside {
   }
 
   .sbp-header-pill {
-    padding: 6px 10px;
-    font-size: 0.76rem;
+    padding: 5px 9px;
+    font-size: 0.74rem;
     white-space: nowrap;
   }
 
   .sbp-header-pill--casino {
-    display: inline-flex;
+    display: none;
   }
 
   .sbp-wallet-chip {
-    padding: 5px 10px;
-    font-size: 0.76rem;
+    padding: 5px 9px;
+    font-size: 0.74rem;
     white-space: nowrap;
+    margin-left: auto;
   }
 }
 
@@ -6002,12 +6003,13 @@ aside {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
-  /* Pestañas desplazables limpias en móvil */
+  /* Pestañas desplazables limpias en móvil (siempre alineadas a la izquierda para no cortar el primer botón) */
   .sbp-lr-tabs,
   .sbp-f1-tabs,
   .sbp-filter-pills,
   .sbp-standings-tabs {
     width: 100%;
+    justify-content: flex-start !important;
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
