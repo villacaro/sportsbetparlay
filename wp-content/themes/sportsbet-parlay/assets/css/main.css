@@ -11211,6 +11211,147 @@ html[data-sbp-theme="dark"] .sbp-cas-modal__dialog {
   color: #CBD5E1;
 }
 
+/* ---------- El Arrejuntao Integrado dentro del Casino VIP ---------- */
+.sbp-cvip-nav--arrejuntao {
+  border-color: rgba(200, 29, 119, 0.35);
+}
+
+.sbp-cvip-ar-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 820px) {
+  .sbp-cvip-ar-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sbp-cvip-ar-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sbp-cvip-ar-card:hover {
+  transform: translateY(-3px);
+  border-color: #A3E635;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+}
+
+.sbp-cvip-ar-card--ani {
+  background: linear-gradient(135deg, #3B0764 0%, #9D174D 58%, #C81D77 100%);
+}
+
+.sbp-cvip-ar-card--tri {
+  background: linear-gradient(135deg, #1E1B4B 0%, #4C1D95 58%, #7C3AED 100%);
+}
+
+.sbp-cvip-ar-card--peg {
+  background: linear-gradient(135deg, #064E3B 0%, #15803D 55%, #65A30D 100%);
+}
+
+.sbp-cvip-ar-card__tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #FDE047;
+}
+
+.sbp-cvip-ar-card strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.sbp-cvip-ar-card small {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.4;
+}
+
+.sbp-cvip-ar-card__go {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #BEF264;
+}
+
+.sbp-cvip-ar-panel[hidden] {
+  display: none !important;
+}
+
+.sbp-cvip-ar-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: #1C1334;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sbp-cvip-ar-back {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.sbp-cvip-ar-panel__title {
+  text-align: center;
+}
+
+.sbp-cvip-ar-panel__title strong {
+  display: block;
+  font-size: 0.96rem;
+  color: #A3E635;
+  letter-spacing: 0.04em;
+}
+
+.sbp-cvip-ar-panel__title span {
+  font-size: 0.75rem;
+  color: #CBD5E1;
+}
+
+.sbp-cvip-ar-panel__frame {
+  background: var(--sbp-bg);
+  color: var(--sbp-ink);
+  border-radius: 20px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sbp-cvip-ar-panel__frame .sbp-taquilla {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .sbp-cvip-ar-panel__frame {
+    padding: 10px;
+    border-radius: 14px;
+  }
+}
+
 @media (max-width: 600px) {
   .sbp-fiscal-doc {
     padding: 14px 12px;

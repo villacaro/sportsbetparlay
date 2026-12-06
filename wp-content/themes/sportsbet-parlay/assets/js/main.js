@@ -2146,8 +2146,32 @@
       });
     }
 
-    function applyCasinoFilters() {
+    const chromeEls = Array.from(casLobby.querySelectorAll('[data-cas-chrome]'));
+    const arPanel = casLobby.querySelector('[data-cas-section-block="arrejuntao"]');
+
+    function activateEmbeddedArrejuntao(mode) {
+      if (!arPanel || !mode) return;
+      const targetCard = arPanel.querySelector(`[data-product-card="${mode}"]`);
+      if (targetCard) targetCard.click();
+    }
+
+    function applyCasinoFilters(arMode) {
       const q = (searchInp?.value || '').trim().toLowerCase();
+      const isArView = activeFilter === 'arrejuntao';
+
+      chromeEls.forEach((el) => { el.style.display = isArView ? 'none' : ''; });
+      if (arPanel) arPanel.hidden = !isArView;
+
+      if (isArView) {
+        secBlocks.forEach((blk) => {
+          const bKey = blk.getAttribute('data-cas-section-block') || '';
+          blk.style.display = bKey === 'arrejuntao' ? '' : 'none';
+        });
+        if (emptyMsg) emptyMsg.hidden = true;
+        if (arMode) activateEmbeddedArrejuntao(arMode);
+        return;
+      }
+
       let visibleTotal = 0;
 
       cards.forEach((card) => {
@@ -2171,7 +2195,11 @@
 
       secBlocks.forEach((blk) => {
         const bKey = blk.getAttribute('data-cas-section-block') || '';
-        if (bKey === 'rally') {
+        if (bKey === 'arrejuntao') {
+          blk.style.display = 'none';
+          return;
+        }
+        if (bKey === 'rally' || bKey === 'arrejuntao-banner') {
           blk.style.display = (activeFilter === 'all' && !q) ? '' : 'none';
           return;
         }
@@ -2185,8 +2213,22 @@
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeFilter = btn.getAttribute('data-cas-filter') || 'all';
+        const arMode = btn.getAttribute('data-cas-ar-mode') || '';
         filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-        applyCasinoFilters();
+        applyCasinoFilters(arMode);
+      });
+    });
+
+    casLobby.querySelectorAll('[data-cas-ar-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-cas-ar-open') || 'combinadas';
+        activeFilter = 'arrejuntao';
+        filterBtns.forEach((b) => {
+          const isMatch = b.getAttribute('data-cas-filter') === 'arrejuntao' && b.getAttribute('data-cas-ar-mode') === mode;
+          b.classList.toggle('is-active', isMatch);
+        });
+        applyCasinoFilters(mode);
+        if (arPanel) arPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 
@@ -2194,7 +2236,7 @@
       btn.addEventListener('click', () => {
         const f = btn.getAttribute('data-cas-filter-jump') || 'all';
         activeFilter = f;
-        filterBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-cas-filter') === f));
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-cas-filter') === f && !b.getAttribute('data-cas-ar-mode')));
         if (searchInp) searchInp.value = '';
         applyCasinoFilters();
       });
