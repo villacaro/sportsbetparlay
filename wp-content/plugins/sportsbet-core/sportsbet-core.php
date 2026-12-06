@@ -264,6 +264,24 @@ final class SBP_Core {
 			$fail( 'Debes confirmar que eres mayor de 18 años para crear tu cuenta.' );
 		}
 
+		// Anti-fraude: bloquear múltiples cuentas con la misma Cédula si está activo en Plataforma Casino.
+		$cedula_candidate = $doc_type . '-' . $doc_num;
+		if ( class_exists( 'SBP_Casino_Engine' ) ) {
+			$pcfg = SBP_Casino_Engine::get_platform_config();
+			if ( ! empty( $pcfg['multi_account_block'] ) ) {
+				global $wpdb;
+				$dup_uid = (int) $wpdb->get_var(
+					$wpdb->prepare(
+						"SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = '_sbp_cedula_rif' AND UPPER(meta_value) = %s LIMIT 1",
+						strtoupper( $cedula_candidate )
+					)
+				);
+				if ( $dup_uid > 0 ) {
+					$fail( 'Ese documento de identidad ya está asociado a una cuenta activa. Inicia sesión o contacta a soporte.' );
+				}
+			}
+		}
+
 		// Auto-generar usuario limpio si no fue indicado.
 		if ( '' === $username ) {
 			$base     = sanitize_user( strstr( $email, '@', true ) ?: 'jugador', true );
@@ -306,6 +324,7 @@ final class SBP_Core {
 		set_transient( $rate_key, $attempts + 1, HOUR_IN_SECONDS );
 
 		$cedula_full = $doc_type . '-' . $doc_num;
+		$ref_code    = strtoupper( trim( sanitize_text_field( wp_unslash( $_POST['referral_code'] ?? '' ) ) ) );
 		$delivery    = sanitize_key( wp_unslash( $_POST['invoice_delivery'] ?? 'both' ) );
 		if ( ! in_array( $delivery, array( 'email', 'whatsapp', 'both' ), true ) ) {
 			$delivery = 'both';
@@ -313,9 +332,21 @@ final class SBP_Core {
 		if ( '' !== $phone ) {
 			update_user_meta( $user_id, '_sbp_phone', $phone );
 		}
+		if ( '' !== $ref_code ) {
+			update_user_meta( $user_id, '_sbp_referral_code', $ref_code );
+		}
+		update_user_meta( $user_id, '_sbp_cedula_rif', $cedula_full );
 		update_user_meta( $user_id, '_sbp_invoice_delivery', $delivery );
 		update_user_meta( $user_id, '_sbp_age_verified_18', current_time( 'mysql' ) );
 		update_user_meta( $user_id, '_sbp_onboarding_pending', '1' );
+
+		if ( class_exists( 'SBP_Casino_Engine' ) ) {
+			SBP_Casino_Engine::log_audit(
+				'player_registered',
+				sprintf( 'Nuevo jugador #%d (%s · %s)%s', (int) $user_id, $email, $cedula_full, '' !== $ref_code ? " · Ref {$ref_code}" : '' ),
+				(int) $user_id
+			);
+		}
 
 		if ( class_exists( 'SBP_Lottery_Invoices' ) ) {
 			SBP_Lottery_Invoices::save_player_payment_profile(

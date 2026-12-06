@@ -18,6 +18,7 @@ final class SBP_Casino_Engine {
 
 	public const DB_VER_OPTION          = 'sbp_casino_rounds_db_v1';
 	public const PLATFORM_CONFIG_OPTION = 'sbp_casino_platform_config_v1';
+	public const AUDIT_LOG_OPTION       = 'sbp_casino_audit_log_v1';
 
 	public static function init(): void {
 		self::maybe_create_table();
@@ -241,6 +242,12 @@ final class SBP_Casino_Engine {
 		}
 		if ( 'real' === $mode && $user_id <= 0 ) {
 			return new WP_Error( 'sbp_casino_auth', 'Debes iniciar sesión (+18) para jugar con dinero real.' );
+		}
+		if ( 'real' === $mode && $user_id > 0 ) {
+			$rg_check = self::assert_player_allowed_to_play( $user_id );
+			if ( is_wp_error( $rg_check ) ) {
+				return $rg_check;
+			}
 		}
 
 		$engine = (string) $game['engine'];
@@ -592,7 +599,190 @@ final class SBP_Casino_Engine {
 		);
 
 		update_option( self::PLATFORM_CONFIG_OPTION, $next, false );
+		self::log_audit(
+			'platform_config_updated',
+			sprintf(
+				'Límite diario $%s · Auto-retiro $%s · Bono %d%% (×%d) · Agentes %s %d%% · KYC $%s',
+				number_format( (float) $next['daily_deposit_limit_usd'], 0 ),
+				number_format( (float) $next['auto_approve_payout_usd'], 0 ),
+				(int) $next['welcome_bonus_pct'],
+				(int) $next['bonus_rollover_x'],
+				strtoupper( (string) $next['agent_model'] ),
+				(int) $next['agent_revshare_pct'],
+				number_format( (float) $next['kyc_required_payout_usd'], 0 )
+			)
+		);
 		return $next;
+	}
+
+	/**
+	 * Registra una acción operativa firmada con hash SHA-256 y marca temporal.
+	 */
+	public static function log_audit( string $action, string $detail, int $actor_id = 0 ): void {
+		if ( $actor_id <= 0 ) {
+			$actor_id = get_current_user_id();
+		}
+		$user  = $actor_id > 0 ? get_userdata( $actor_id ) : null;
+		$actor = $user ? (string) $user->user_login : 'sistema';
+		$ts    = current_time( 'mysql' );
+		$sig   = strtoupper( substr( hash( 'sha256', $ts . '|' . $actor . '|' . $action . '|' . $detail . '|' . wp_salt( 'auth' ) ), 0, 16 ) );
+
+		$log = get_option( self::AUDIT_LOG_OPTION, array() );
+		if ( ! is_array( $log ) ) {
+			$log = array();
+		}
+		array_unshift(
+			$log,
+			array(
+				'time'      => $ts,
+				'actor'     => $actor,
+				'action'    => sanitize_key( $action ),
+				'detail'    => sanitize_text_field( $detail ),
+				'signature' => $sig,
+			)
+		);
+		if ( count( $log ) > 120 ) {
+			$log = array_slice( $log, 0, 120 );
+		}
+		update_option( self::AUDIT_LOG_OPTION, $log, false );
+	}
+
+	/**
+	 * Obtiene la pista de auditoría firmada más reciente.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	public static function get_audit_log( int $limit = 25 ): array {
+		$log = get_option( self::AUDIT_LOG_OPTION, array() );
+		if ( ! is_array( $log ) ) {
+			return array();
+		}
+		return array_slice( $log, 0, max( 1, $limit ) );
+	}
+
+	/**
+	 * Configuración de Juego Responsable (límites, enfriamiento y autoexclusión) por jugador.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_user_responsible_gaming( int $user_id ): array {
+		$cfg   = self::get_platform_config();
+		$saved = get_user_meta( $user_id, '_sbp_rg_settings', true );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+		return array(
+			'daily_limit_usd'     => isset( $saved['daily_limit_usd'] ) ? (float) $saved['daily_limit_usd'] : (float) $cfg['daily_deposit_limit_usd'],
+			'cooling_off_until'   => (int) ( $saved['cooling_off_until'] ?? 0 ),
+			'self_excluded_until' => (int) ( $saved['self_excluded_until'] ?? 0 ),
+		);
+	}
+
+	/**
+	 * Guarda límites de Juego Responsable del jugador y firma en pista de auditoría.
+	 *
+	 * @param array<string, mixed> $input Datos del jugador.
+	 * @return array<string, mixed>
+	 */
+	public static function save_user_responsible_gaming( int $user_id, array $input ): array {
+		$cur = self::get_user_responsible_gaming( $user_id );
+		$cfg = self::get_platform_config();
+		$now = time();
+
+		$daily = isset( $input['daily_limit_usd'] )
+			? max( 10.0, min( (float) $cfg['daily_deposit_limit_usd'], round( (float) $input['daily_limit_usd'], 2 ) ) )
+			: (float) $cur['daily_limit_usd'];
+
+		$cool_until = (int) $cur['cooling_off_until'];
+		$cool_hours = absint( $input['cooling_off_hours'] ?? 0 );
+		if ( $cool_hours > 0 ) {
+			$cool_until = max( $cool_until, $now + ( min( 168, $cool_hours ) * HOUR_IN_SECONDS ) );
+		}
+
+		$excl_until = (int) $cur['self_excluded_until'];
+		$excl_days  = absint( $input['self_exclude_days'] ?? 0 );
+		if ( $excl_days > 0 && ! empty( $cfg['self_exclusion_enabled'] ) ) {
+			$excl_until = max( $excl_until, $now + ( min( 365, $excl_days ) * DAY_IN_SECONDS ) );
+		}
+
+		$next = array(
+			'daily_limit_usd'     => $daily,
+			'cooling_off_until'   => $cool_until,
+			'self_excluded_until' => $excl_until,
+		);
+		update_user_meta( $user_id, '_sbp_rg_settings', $next );
+
+		self::log_audit(
+			'responsible_gaming_updated',
+			sprintf(
+				'Jugador #%d · Límite diario $%s%s%s',
+				$user_id,
+				number_format( $daily, 2 ),
+				$cool_hours > 0 ? " · Enfriamiento {$cool_hours}h" : '',
+				$excl_days > 0 ? " · Autoexclusión {$excl_days}d" : ''
+			),
+			$user_id
+		);
+
+		return $next;
+	}
+
+	/**
+	 * Verifica si el jugador puede apostar con dinero real (enfriamiento / autoexclusión).
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function assert_player_allowed_to_play( int $user_id ) {
+		$rg  = self::get_user_responsible_gaming( $user_id );
+		$now = time();
+		if ( ! empty( $rg['self_excluded_until'] ) && (int) $rg['self_excluded_until'] > $now ) {
+			return new WP_Error(
+				'sbp_self_excluded',
+				'Tu cuenta tiene una autoexclusión voluntaria activa hasta ' . wp_date( 'd/m/Y H:i', (int) $rg['self_excluded_until'] ) . '.'
+			);
+		}
+		if ( ! empty( $rg['cooling_off_until'] ) && (int) $rg['cooling_off_until'] > $now ) {
+			return new WP_Error(
+				'sbp_cooling_off',
+				'Tienes un período de enfriamiento activo hasta ' . wp_date( 'd/m/Y H:i', (int) $rg['cooling_off_until'] ) . '.'
+			);
+		}
+		return true;
+	}
+
+	/**
+	 * Estadísticas de Afiliado / Agente para un usuario (código único, enlace, referidos y comisión).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_user_affiliate_stats( int $user_id ): array {
+		global $wpdb;
+		$cfg  = self::get_platform_config();
+		$code = 'AG-' . str_pad( (string) $user_id, 5, '0', STR_PAD_LEFT );
+		$link = home_url( '/mi-cuenta/?modo=registro&ref=' . rawurlencode( $code ) );
+
+		$referred_count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key = '_sbp_referral_code' AND UPPER(meta_value) = %s",
+				strtoupper( $code )
+			)
+		);
+
+		$model = (string) ( $cfg['agent_model'] ?? 'revshare' );
+		$cpa   = (float) ( $cfg['agent_cpa_usd'] ?? 15.0 );
+		$rev   = (int) ( $cfg['agent_revshare_pct'] ?? 30 );
+		$est   = 'cpa' === $model ? ( $referred_count * $cpa ) : ( $referred_count * ( $cpa * 0.5 ) );
+
+		return array(
+			'agent_code'     => $code,
+			'referral_url'   => $link,
+			'referred_count' => $referred_count,
+			'model'          => strtoupper( $model ),
+			'revshare_pct'   => $rev,
+			'cpa_usd'        => $cpa,
+			'levels'         => (int) ( $cfg['agent_levels'] ?? 3 ),
+			'est_commission' => round( $est, 2 ),
+		);
 	}
 
 	/**

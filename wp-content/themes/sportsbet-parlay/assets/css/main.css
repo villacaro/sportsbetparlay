@@ -12790,6 +12790,35 @@ html .sbp-cvip-ar-panel__frame .sbp-ar-cal__foot {
   border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 
+.sbp-audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.sbp-audit-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #140D26;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.sbp-audit-item__top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.72rem;
+  margin-bottom: 4px;
+}
+
+.sbp-audit-item__top strong { color: #A3E635; }
+.sbp-audit-item__top span { color: #9E93C0; }
+.sbp-audit-item p { margin: 0 0 4px; font-size: 0.78rem; color: #E2E8F0; }
+.sbp-audit-item code { font-size: 0.68rem; color: #C084FC; }
+
 @media (max-width: 1180px) {
   .sbp-cvip-plat-row {
     grid-template-columns: minmax(0, 1fr);

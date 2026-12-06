@@ -210,6 +210,16 @@ final class SBP_REST_API {
 				},
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/account/responsible-gaming',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'save_responsible_gaming' ),
+				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -644,6 +654,25 @@ final class SBP_REST_API {
 				'ok'      => true,
 				'config'  => $saved,
 				'message' => 'Reglas de Plataforma Casino VIP guardadas y firmadas en auditoría.',
+			),
+			200
+		);
+	}
+
+	public static function save_responsible_gaming( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! class_exists( 'SBP_Casino_Engine' ) ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'Módulo de Juego Responsable no disponible.' ), 500 );
+		}
+		$params = $request->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+		$saved = SBP_Casino_Engine::save_user_responsible_gaming( get_current_user_id(), $params );
+		return new WP_REST_Response(
+			array(
+				'ok'      => true,
+				'rg'      => $saved,
+				'message' => 'Tus límites de Juego Responsable (+18) fueron guardados y aplicados inmediatamente.',
 			),
 			200
 		);

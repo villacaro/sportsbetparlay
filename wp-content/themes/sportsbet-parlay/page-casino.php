@@ -976,6 +976,7 @@ $render_poster = static function ( array $g ): void {
 				<button type="button" class="sbp-plat-tab" data-plat-tab="cajero">Cajero &amp; Pagos</button>
 				<button type="button" class="sbp-plat-tab" data-plat-tab="bonos">Bonos &amp; Agentes</button>
 				<button type="button" class="sbp-plat-tab" data-plat-tab="riesgo">KYC, AML &amp; Riesgo</button>
+				<button type="button" class="sbp-plat-tab" data-plat-tab="auditoria">Auditoría Firmada</button>
 			</div>
 
 			<form class="sbp-plat-form" data-sbp-platform-form>
@@ -1021,6 +1022,26 @@ $render_poster = static function ( array $g ): void {
 					</div>
 					<label class="sbp-plat-check"><input type="checkbox" name="multi_account_block" value="1" <?php checked( ! empty( $plat_cfg['multi_account_block'] ) ); ?> /> Bloquear detección de múltiples cuentas / misma cédula o dispositivo</label>
 					<label class="sbp-plat-check"><input type="checkbox" name="audit_trail_enabled" value="1" <?php checked( ! empty( $plat_cfg['audit_trail_enabled'] ) ); ?> /> Registrar pista de auditoría firmada para cada cambio operativo</label>
+				</div>
+
+				<div class="sbp-plat-pane" data-plat-pane="auditoria" hidden>
+					<?php $audit_rows = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_audit_log( 15 ) : array(); ?>
+					<div class="sbp-audit-list">
+						<?php if ( empty( $audit_rows ) ) : ?>
+							<p style="margin:0;color:#9E93C0;font-size:0.82rem;">Guarda cualquier cambio en las pestañas anteriores para generar el primer registro firmado con SHA-256 y marca temporal.</p>
+						<?php else : ?>
+							<?php foreach ( $audit_rows as $ar ) : ?>
+								<div class="sbp-audit-item">
+									<div class="sbp-audit-item__top">
+										<strong><?php echo esc_html( strtoupper( (string) ( $ar['action'] ?? '' ) ) ); ?></strong>
+										<span><?php echo esc_html( (string) ( $ar['time'] ?? '' ) ); ?> · @<?php echo esc_html( (string) ( $ar['actor'] ?? 'admin' ) ); ?></span>
+									</div>
+									<p><?php echo esc_html( (string) ( $ar['detail'] ?? '' ) ); ?></p>
+									<code>SHA256: <?php echo esc_html( (string) ( $ar['signature'] ?? '' ) ); ?></code>
+								</div>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</div>
 				</div>
 
 				<div class="sbp-plat-feedback" data-plat-feedback hidden></div>

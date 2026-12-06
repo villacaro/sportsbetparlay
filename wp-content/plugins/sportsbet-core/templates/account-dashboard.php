@@ -189,6 +189,9 @@ if ( ! is_user_logged_in() ) :
 							<strong>🇻🇪 VE Venezuela</strong>
 						</div>
 
+						<?php $ref_from_url = isset( $_GET['ref'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_GET['ref'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+						<input type="hidden" name="referral_code" value="<?php echo esc_attr( $ref_from_url ); ?>" />
+
 						<div class="sbp-auth-client-err" data-register-error hidden></div>
 
 						<button type="submit" class="sbp-btn sbp-btn--green sbp-btn--block sbp-btn--lg">
@@ -244,6 +247,8 @@ $bdv_rif       = (string) ( $bank_cfg['bdv_rif'] ?? 'J-40618734-8' );
 $bm_label      = (string) ( $bank_cfg['bm_label'] ?? 'BANCAMIGA (0172) PAGO MÓVIL COMERCIOS' );
 $bm_phone      = (string) ( $bank_cfg['bm_phone'] ?? '0414-0000172' );
 $bm_rif        = (string) ( $bank_cfg['bm_rif'] ?? 'J-40618734-8' );
+$rg_user       = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_user_responsible_gaming( $user->ID ) : array();
+$aff_stats     = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_user_affiliate_stats( $user->ID ) : array();
 ?>
 <section class="sbp-account" data-sbp-account>
 	<?php if ( $msg_ok ) : ?>
@@ -283,6 +288,10 @@ $bm_rif        = (string) ( $bank_cfg['bm_rif'] ?? 'J-40618734-8' );
 				</button>
 				<button type="button" class="sbp-acc-nav-btn" data-acc-section="perfil">
 					<span>👤</span> Perfil y Facturación
+				</button>
+				<button type="button" class="sbp-acc-nav-btn" data-acc-section="afiliados">
+					<span>🤝</span> Afiliados y Agentes
+					<small class="sbp-acc-nav-count"><?php echo esc_html( (string) ( $aff_stats['referred_count'] ?? 0 ) ); ?></small>
 				</button>
 				<button type="button" class="sbp-acc-nav-btn" data-open-onboarding-wizard>
 					<span>⚙️</span> Configurar cuenta
@@ -692,6 +701,7 @@ $bm_rif        = (string) ( $bank_cfg['bm_rif'] ?? 'J-40618734-8' );
 						<button type="button" class="sbp-acc-subtab is-active" data-prof-tab="general">Información general</button>
 						<button type="button" class="sbp-acc-subtab" data-prof-tab="password">Cambiar contraseña</button>
 						<button type="button" class="sbp-acc-subtab" data-prof-tab="verificacion">Verificación (+18)</button>
+						<button type="button" class="sbp-acc-subtab" data-prof-tab="rg">Juego Responsable</button>
 					</div>
 
 					<div data-prof-pane="general">
@@ -790,6 +800,85 @@ $bm_rif        = (string) ( $bank_cfg['bm_rif'] ?? 'J-40618734-8' );
 							<div><span>Canal de entrega de Factura:</span><strong><?php echo esc_html( $u_deliv_lbl ); ?></strong></div>
 						</div>
 					</div>
+
+					<div data-prof-pane="rg" hidden>
+						<p class="sbp-muted" style="margin:0 0 14px;">Controla tu juego en todo momento. Los límites, pausas de enfriamiento y autoexclusión se aplican inmediatamente en <strong>Casino</strong> y <strong>Taquilla</strong>.</p>
+						<?php if ( ! empty( $rg_user['self_excluded_until'] ) && (int) $rg_user['self_excluded_until'] > time() ) : ?>
+							<div class="sbp-alert sbp-alert--error" style="margin-bottom:12px;">
+								Autoexclusión voluntaria activa hasta <strong><?php echo esc_html( wp_date( 'd/m/Y H:i', (int) $rg_user['self_excluded_until'] ) ); ?></strong>.
+							</div>
+						<?php elseif ( ! empty( $rg_user['cooling_off_until'] ) && (int) $rg_user['cooling_off_until'] > time() ) : ?>
+							<div class="sbp-alert sbp-notice-amber" style="margin-bottom:12px;">
+								Período de enfriamiento activo hasta <strong><?php echo esc_html( wp_date( 'd/m/Y H:i', (int) $rg_user['cooling_off_until'] ) ); ?></strong>.
+							</div>
+						<?php endif; ?>
+
+						<form class="sbp-form" data-sbp-rg-form>
+							<label>
+								Límite diario de depósito ($ USD)
+								<input type="number" step="10" min="10" max="50000" data-rg-daily value="<?php echo esc_attr( (string) ( $rg_user['daily_limit_usd'] ?? 500 ) ); ?>" />
+							</label>
+							<div class="sbp-auth-row-2">
+								<label>
+									Activar Enfriamiento (Pausa temporal)
+									<select data-rg-cool>
+										<option value="0">Sin pausa temporal</option>
+										<option value="24">Pausar 24 horas</option>
+										<option value="72">Pausar 72 horas (3 días)</option>
+										<option value="168">Pausar 7 días</option>
+									</select>
+								</label>
+								<label>
+									Autoexclusión Voluntaria (+18)
+									<select data-rg-exclude>
+										<option value="0">No activar autoexclusión</option>
+										<option value="30">Autoexcluirme 30 días</option>
+										<option value="90">Autoexcluirme 90 días</option>
+										<option value="180">Autoexcluirme 6 meses</option>
+									</select>
+								</label>
+							</div>
+							<div data-rg-feedback></div>
+							<button type="submit" class="sbp-btn sbp-btn--primary sbp-btn--block">Guardar Controles de Juego Responsable</button>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<!-- SECCIÓN 4: RED DE AFILIADOS Y AGENTES (REVSHARE / CPA / HÍBRIDO) -->
+			<div data-acc-pane="afiliados" hidden>
+				<div class="sbp-card">
+					<div class="sbp-table-wrap__head" style="margin-bottom:14px;">
+						<div>
+							<h2 style="margin:0;">Programa de Afiliados y Agentes</h2>
+							<p class="sbp-muted" style="margin:4px 0 0;">Comparte tu código o enlace oficial y genera comisiones por jugadores activos en Latinoamérica.</p>
+						</div>
+						<span class="sbp-badge sbp-badge--magenta"><?php echo esc_html( (string) ( $aff_stats['model'] ?? 'REVSHARE' ) ); ?> · <?php echo esc_html( (string) ( $aff_stats['levels'] ?? 3 ) ); ?> NIVELES</span>
+					</div>
+
+					<div class="sbp-wallet-metrics" style="margin-bottom:16px;">
+						<div class="sbp-metric-box">
+							<span>Tu Código de Agente</span>
+							<strong id="sbp-my-agent-code"><?php echo esc_html( (string) ( $aff_stats['agent_code'] ?? 'AG-00000' ) ); ?></strong>
+						</div>
+						<div class="sbp-metric-box">
+							<span>Jugadores Referidos</span>
+							<strong><?php echo esc_html( (string) ( $aff_stats['referred_count'] ?? 0 ) ); ?></strong>
+						</div>
+						<div class="sbp-metric-box">
+							<span>Plan Activo</span>
+							<strong class="sbp-text-green"><?php echo esc_html( (string) ( $aff_stats['revshare_pct'] ?? 30 ) ); ?>% Rev / $<?php echo esc_html( number_format( (float) ( $aff_stats['cpa_usd'] ?? 15 ), 0 ) ); ?> CPA</strong>
+						</div>
+					</div>
+
+					<div class="sbp-copy-row" style="margin-bottom:12px;">
+						<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
+							<small style="display:block;color:var(--sbp-muted);">Tu Enlace de Invitación Oficial</small>
+							<strong id="sbp-my-ref-url" style="word-break:break-all;font-size:0.84rem;"><?php echo esc_html( (string) ( $aff_stats['referral_url'] ?? home_url( '/mi-cuenta/?modo=registro' ) ) ); ?></strong>
+						</div>
+						<button type="button" class="sbp-btn sbp-btn--sm sbp-btn--primary" data-copy-target="#sbp-my-ref-url">Copiar enlace</button>
+					</div>
+					<p class="sbp-muted" style="font-size:0.8rem;margin:0;">Cuando un jugador se registra usando tu enlace o ingresa tu código <strong><?php echo esc_html( (string) ( $aff_stats['agent_code'] ?? '' ) ); ?></strong> en el asistente de cuenta, queda vinculado automáticamente a tu árbol de agentes.</p>
 				</div>
 			</div>
 		</div>

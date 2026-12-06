@@ -1798,6 +1798,31 @@
         }
       });
     }
+
+    const rgForm = accShell.querySelector('[data-sbp-rg-form]');
+    const rgFb = accShell.querySelector('[data-rg-feedback]');
+    if (rgForm) {
+      rgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (rgFb) rgFb.innerHTML = '<div class="sbp-alert">Aplicando controles de Juego Responsable...</div>';
+        try {
+          const res = await fetch(`${cfg.restUrl}account/responsible-gaming`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce || '' },
+            body: JSON.stringify({
+              daily_limit_usd: parseFloat(rgForm.querySelector('[data-rg-daily]')?.value || '500'),
+              cooling_off_hours: parseInt(rgForm.querySelector('[data-rg-cool]')?.value || '0', 10),
+              self_exclude_days: parseInt(rgForm.querySelector('[data-rg-exclude]')?.value || '0', 10),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.message || 'No se pudieron guardar los límites.');
+          if (rgFb) rgFb.innerHTML = `<div class="sbp-alert sbp-alert--success">✓ ${data.message || 'Controles aplicados.'}</div>`;
+        } catch (err) {
+          if (rgFb) rgFb.innerHTML = `<div class="sbp-alert sbp-alert--error">${err.message}</div>`;
+        }
+      });
+    }
   }
 
   // Asistente Post-Registro ("Configura tu cuenta" con 5 pasos y confirmación de omisión).
