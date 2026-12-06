@@ -4402,6 +4402,11 @@ body.sbp-no-scroll {
   overflow-x: auto;
   flex-wrap: nowrap;
   padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.sbp-discipline-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .sbp-discipline-pills .sbp-pill {
@@ -7408,7 +7413,17 @@ html[data-sbp-theme="dark"] .sbp-espn-bar {
   border-bottom-color: #262E42;
 }
 
+html[data-sbp-theme="dark"] .sbp-espn-selector {
+  border-right-color: #262E42;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-caret {
+  color: #94A3B8;
+}
+
 html[data-sbp-theme="dark"] .sbp-espn-select,
+html[data-sbp-theme="dark"] .sbp-espn-selector__btn,
+html[data-sbp-theme="dark"] .sbp-espn-league-badge,
 html[data-sbp-theme="dark"] .sbp-espn-game,
 html[data-sbp-theme="dark"] .sbp-espn-arrow {
   background: #161B26;
@@ -7416,17 +7431,61 @@ html[data-sbp-theme="dark"] .sbp-espn-arrow {
   color: #F1F5F9;
 }
 
-html[data-sbp-theme="dark"] .sbp-espn-menu {
+html[data-sbp-theme="dark"] .sbp-espn-selector__btn:hover,
+html[data-sbp-theme="dark"] .sbp-espn-arrow:hover {
+  background: #1F2636;
+  border-color: #38435F;
+  color: #FFFFFF;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-game.is-live {
+  background: rgba(217, 30, 54, 0.14);
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-game:hover {
+  background: #1D2333;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-game__status,
+html[data-sbp-theme="dark"] .sbp-espn-game__tag {
+  color: #94A3B8;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-game__status.is-live {
+  color: #F87171;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-team,
+html[data-sbp-theme="dark"] .sbp-espn-score {
+  color: #CBD5E1;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-row.is-winner .sbp-espn-team,
+html[data-sbp-theme="dark"] .sbp-espn-row.is-winner .sbp-espn-score,
+html[data-sbp-theme="dark"] .sbp-espn-row.is-winner .sbp-win-tri {
+  color: #FFFFFF;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-menu,
+html[data-sbp-theme="dark"] .sbp-espn-dropdown {
   background: #161B26;
   border-color: #2C354C;
 }
 
-html[data-sbp-theme="dark"] .sbp-espn-menu button {
+html[data-sbp-theme="dark"] .sbp-espn-menu button,
+html[data-sbp-theme="dark"] .sbp-espn-dropdown__item {
   color: #E2E8F0;
 }
 
-html[data-sbp-theme="dark"] .sbp-espn-menu button:hover {
+html[data-sbp-theme="dark"] .sbp-espn-menu button:hover,
+html[data-sbp-theme="dark"] .sbp-espn-dropdown__item:hover {
   background: #232A3C;
+  color: #FFFFFF;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-dropdown__item.is-active {
+  background: rgba(200, 29, 119, 0.22);
+  color: #FFFFFF;
 }
 
 html[data-sbp-theme="dark"] .sbp-mega-drop {
@@ -7445,6 +7504,10 @@ html[data-sbp-theme="dark"] .sbp-mega-league__name {
   color: #E2E8F0;
 }
 
+html[data-sbp-theme="dark"] .sbp-pill,
+html[data-sbp-theme="dark"] .sbp-parlay-filter-btn,
+html[data-sbp-theme="dark"] .sbp-f1-tab,
+html[data-sbp-theme="dark"] .page-numbers,
 html[data-sbp-theme="dark"] .sbp-agenda-item,
 html[data-sbp-theme="dark"] .sbp-lr-row,
 html[data-sbp-theme="dark"] .sbp-odd-pill,
@@ -7455,6 +7518,49 @@ html[data-sbp-theme="dark"] .sbp-form select {
   background: #1E2433;
   border-color: #2E374E;
   color: #F1F5F9;
+}
+
+html[data-sbp-theme="dark"] .sbp-pill:hover,
+html[data-sbp-theme="dark"] .sbp-pill.is-active,
+html[data-sbp-theme="dark"] .sbp-parlay-filter-btn:hover,
+html[data-sbp-theme="dark"] .sbp-parlay-filter-btn.is-active,
+html[data-sbp-theme="dark"] .sbp-f1-tab:hover,
+html[data-sbp-theme="dark"] .sbp-f1-tab.is-active,
+html[data-sbp-theme="dark"] .page-numbers.current,
+html[data-sbp-theme="dark"] .page-numbers:hover {
+  background: var(--sbp-magenta);
+  border-color: var(--sbp-magenta);
+  color: #FFFFFF;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-lead,
+html[data-sbp-theme="dark"] .sbp-espn-story,
+html[data-sbp-theme="dark"] .sbp-latest-widget,
+html[data-sbp-theme="dark"] .sbp-match-card {
+  background: #161B26;
+  border-color: #262E42;
+  color: #F1F5F9;
+}
+
+html[data-sbp-theme="dark"] .sbp-latest-widget__head {
+  border-bottom-color: #262E42;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-lead__title,
+html[data-sbp-theme="dark"] .sbp-espn-story__title,
+html[data-sbp-theme="dark"] .sbp-latest-widget__head h3,
+html[data-sbp-theme="dark"] .sbp-latest-item__body h4,
+html[data-sbp-theme="dark"] .sbp-match-team__name,
+html[data-sbp-theme="dark"] .sbp-match-time,
+html[data-sbp-theme="dark"] .sbp-match-score,
+html[data-sbp-theme="dark"] .sbp-odd-pill strong {
+  color: #F8FAFC;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-lead__excerpt,
+html[data-sbp-theme="dark"] .sbp-espn-story__excerpt,
+html[data-sbp-theme="dark"] .sbp-odd-pill em {
+  color: #94A3B8;
 }
 
 html[data-sbp-theme="dark"] .sbp-table th,
