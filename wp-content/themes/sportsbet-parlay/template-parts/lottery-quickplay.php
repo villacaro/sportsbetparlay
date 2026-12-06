@@ -61,7 +61,7 @@ foreach ( array_reverse( $official_results['slots'] ) as $s ) {
 			<div class="sbp-mini-draw">
 				<div class="sbp-mini-draw__top">
 					<span class="sbp-tag">77 ANIMALITOS</span>
-					<span class="sbp-mult"><?php echo $betting_open ? 'Paga 60x' : 'Próximamente'; ?></span>
+					<span class="sbp-mult"><?php echo $betting_open ? 'Paga 40x' : 'Próximamente'; ?></span>
 				</div>
 				<h3>Animalitos (77 Figuras)</h3>
 				<p class="sbp-mini-draw__desc">Tabla completa de 77 animalitos del 0 (Delfín) y 00 (Ballena) hasta el 75 (Guácharo).</p>

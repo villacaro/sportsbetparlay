@@ -609,37 +609,131 @@
       });
     }
 
-    // PANEL B: 77 Animalitos (Multi-Selección simultánea).
-    const animalSelected = taquilla.querySelector('#sbp-animal-selected');
+    // PANEL B: 77 Animalitos (Multi-Selección + Resumen de Compra en Bs. ×40).
     const animalSearch = taquilla.querySelector('#sbp-animal-search');
-    const animalStake = taquilla.querySelector('#sbp-animal-stake');
+    const animalStakeBs = taquilla.querySelector('#sbp-animal-stake-bs');
     const animalBtns = Array.from(taquilla.querySelectorAll('[data-pick-animal]'));
     const rndAnimalBtn = taquilla.querySelector('[data-rnd-animal]');
     const clearAnimalsBtn = taquilla.querySelector('[data-clear-animals]');
     const animalCountEl = taquilla.querySelector('[data-animal-sel-count]');
     const addAnimalBtn = taquilla.querySelector('[data-add-animal]');
-    const selectedAnimals = new Set();
+    const bsStepBtns = Array.from(taquilla.querySelectorAll('[data-bs-step]'));
+    const bsPresetBtns = Array.from(taquilla.querySelectorAll('[data-bs-preset]'));
+    const aniSumImg = taquilla.querySelector('[data-ani-sum-img]');
+    const aniSumName = taquilla.querySelector('[data-ani-sum-name]');
+    const aniSumNum = taquilla.querySelector('[data-ani-sum-num]');
+    const aniSumTime = taquilla.querySelector('[data-ani-sum-time]');
+    const aniSumPayout = taquilla.querySelector('[data-ani-sum-payout]');
+    const aniSumTotal = taquilla.querySelector('[data-ani-sum-total]');
+
+    const selectedAnimals = new Map(); // key => { val, num, name, img }
+    let lastAnimalPicked = null;
+
+    function horaTo24(h) {
+      const m = String(h || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (!m) return h || '23:00:00';
+      let hr = parseInt(m[1], 10);
+      const min = m[2];
+      const ap = m[3].toUpperCase();
+      if (ap === 'PM' && hr < 12) hr += 12;
+      if (ap === 'AM' && hr === 12) hr = 0;
+      return `${String(hr).padStart(2, '0')}:${min}:00`;
+    }
 
     function syncAnimalsUI() {
       animalBtns.forEach((b) => b.classList.toggle('is-active', selectedAnimals.has(b.getAttribute('data-pick-animal') || '')));
-      const list = Array.from(selectedAnimals);
-      if (animalSelected) animalSelected.value = list.join(', ');
+      const list = Array.from(selectedAnimals.values());
+      const drawsCount = Math.max(1, selectedDraws.size);
+      const bsPerPlay = Math.max(0, parseFloat(animalStakeBs?.value || '50') || 0);
+      const playsCount = Math.max(1, list.length) * drawsCount;
+      const totalBs = bsPerPlay * playsCount;
+      const potentialBs = bsPerPlay * 40;
+
       if (animalCountEl) animalCountEl.textContent = `${list.length} ${list.length === 1 ? 'seleccionado' : 'seleccionados'}`;
+
+      const focusItem = (lastAnimalPicked && selectedAnimals.has(lastAnimalPicked.val))
+        ? lastAnimalPicked
+        : (list[list.length - 1] || null);
+
+      if (focusItem) {
+        if (aniSumImg && focusItem.img) {
+          aniSumImg.src = focusItem.img;
+          aniSumImg.alt = focusItem.name;
+        }
+        if (aniSumName) {
+          aniSumName.textContent = list.length === 1 ? focusItem.name : `${list.length} animalitos seleccionados`;
+        }
+        if (aniSumNum) {
+          aniSumNum.textContent = list.length === 1
+            ? `#${focusItem.num}`
+            : list.map((x) => `#${x.num} ${x.name}`).join(' · ');
+        }
+      } else {
+        if (aniSumName) aniSumName.textContent = 'Selecciona un animalito';
+        if (aniSumNum) aniSumNum.textContent = 'Toca una o varias figuras arriba';
+      }
+
+      if (aniSumTime) {
+        const hrs = Array.from(selectedDraws.values()).map((d) => horaTo24(d.hora));
+        aniSumTime.textContent = hrs.length > 0 ? hrs.join(' · ') : '23:00:00';
+      }
+
+      if (aniSumPayout) aniSumPayout.textContent = `Bs. ${potentialBs.toFixed(2)}`;
+      if (aniSumTotal) aniSumTotal.textContent = `Bs. ${totalBs.toFixed(2)}`;
+
+      bsPresetBtns.forEach((b) => {
+        const v = parseFloat(b.getAttribute('data-bs-preset') || '0');
+        b.classList.toggle('is-active', Math.abs(v - bsPerPlay) < 0.01);
+      });
     }
 
     animalBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.getAttribute('data-pick-animal') || '';
         if (!val) return;
-        if (selectedAnimals.has(val)) selectedAnimals.delete(val);
-        else selectedAnimals.add(val);
+        if (selectedAnimals.has(val)) {
+          selectedAnimals.delete(val);
+        } else {
+          const obj = {
+            val,
+            num: btn.getAttribute('data-ani-num') || '',
+            name: btn.getAttribute('data-ani-name') || val,
+            img: btn.getAttribute('data-ani-img') || '',
+          };
+          selectedAnimals.set(val, obj);
+          lastAnimalPicked = obj;
+        }
         syncAnimalsUI();
       });
     });
 
+    bsStepBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!animalStakeBs) return;
+        const delta = parseFloat(btn.getAttribute('data-bs-step') || '10');
+        const cur = parseFloat(animalStakeBs.value || '50') || 50;
+        const next = Math.min(5000, Math.max(20, cur + delta));
+        animalStakeBs.value = String(next);
+        syncAnimalsUI();
+      });
+    });
+
+    bsPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!animalStakeBs) return;
+        animalStakeBs.value = btn.getAttribute('data-bs-preset') || '50';
+        syncAnimalsUI();
+      });
+    });
+
+    if (animalStakeBs) {
+      animalStakeBs.addEventListener('input', syncAnimalsUI);
+    }
+
     if (clearAnimalsBtn) {
       clearAnimalsBtn.addEventListener('click', () => {
         selectedAnimals.clear();
+        lastAnimalPicked = null;
         syncAnimalsUI();
       });
     }
@@ -659,51 +753,66 @@
         const pool = animalBtns.filter((b) => !selectedAnimals.has(b.getAttribute('data-pick-animal') || ''));
         if (pool.length === 0) return;
         const rnd = pool[Math.floor(Math.random() * pool.length)];
-        selectedAnimals.add(rnd.getAttribute('data-pick-animal') || '');
+        const val = rnd.getAttribute('data-pick-animal') || '';
+        const obj = {
+          val,
+          num: rnd.getAttribute('data-ani-num') || '',
+          name: rnd.getAttribute('data-ani-name') || val,
+          img: rnd.getAttribute('data-ani-img') || '',
+        };
+        selectedAnimals.set(val, obj);
+        lastAnimalPicked = obj;
         syncAnimalsUI();
       });
     }
 
     if (addAnimalBtn) {
       addAnimalBtn.addEventListener('click', () => {
-        const list = Array.from(selectedAnimals);
+        const list = Array.from(selectedAnimals.values());
         const draws = Array.from(selectedDraws.values());
-        const stake = parseFloat(animalStake?.value || '0');
+        const bsVal = parseFloat(animalStakeBs?.value || '0');
         if (list.length === 0) {
           showFeedback('<div class="sbp-alert sbp-alert--error">Selecciona uno o varios animalitos de la tabla.</div>');
           return;
         }
-        if (isNaN(stake) || stake < 1) {
-          showFeedback('<div class="sbp-alert sbp-alert--error">El monto mínimo es $1.00 USD.</div>');
+        if (isNaN(bsVal) || bsVal < 20 || bsVal > 5000) {
+          showFeedback('<div class="sbp-alert sbp-alert--error">El monto por animalito debe estar entre Bs. 20.00 y Bs. 5000.00.</div>');
           return;
         }
         if (cart.length + (list.length * draws.length) > 100) {
           showFeedback('<div class="sbp-alert sbp-alert--error">El máximo por ticket es de 100 jugadas simultáneas.</div>');
           return;
         }
+        const stakeUsd = Math.round((bsVal / exchangeRate) * 100) / 100;
         showFeedback('');
         draws.forEach((dr) => {
-          list.forEach((sel) => {
+          list.forEach((item) => {
             cart.push({
               draw_id: dr.id,
               drawTitle: dr.title,
               horaLabel: dr.hora,
               bet_type: 'arrejuntado_animal',
               modalityLabel: 'Animalito El Arrejuntao',
-              selection: sel,
-              stake,
-              payout: stake * 60,
+              selection: item.val,
+              stake: stakeUsd,
+              payout: stakeUsd * 40,
             });
           });
         });
         selectedAnimals.clear();
+        lastAnimalPicked = null;
         syncAnimalsUI();
         renderCart();
       });
     }
 
+    // Sincronizar horario en Resumen de Compra al cambiar horarios arriba.
+    drawButtons.forEach((btn) => btn.addEventListener('click', syncAnimalsUI));
+    if (drawAllBtn) drawAllBtn.addEventListener('click', syncAnimalsUI);
+
     syncZodiacVisibility();
     updateMultiPreview();
+    syncAnimalsUI();
 
     // Confirmar y emitir ticket vía REST API.
     if (submitBtn) {

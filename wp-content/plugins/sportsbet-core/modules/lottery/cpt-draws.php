@@ -142,11 +142,11 @@ final class SBP_Lottery_CPT {
 				'short_label' => 'Animalitos (77)',
 				'group'       => 'animalitos',
 				'short'       => '77 Animalitos (0, 00, 01–75)',
-				'multiplier'  => 60,
+				'multiplier'  => 40,
 				'placeholder' => 'Selecciona varios animalitos a la vez',
 				'kind'        => 'animal',
 				'digits'      => 2,
-				'description' => 'Selecciona uno o varios animalitos de la tabla oficial de 77 figuras.',
+				'description' => 'Selecciona uno o varios animalitos de la tabla oficial de 77 figuras. Paga 40x.',
 			),
 		);
 	}
@@ -184,6 +184,24 @@ final class SBP_Lottery_CPT {
 			'65 - Araña', '66 - Lobo', '67 - Avestruz', '68 - Jaguar', '69 - Conejo', '70 - Bisonte',
 			'71 - Guacamaya', '72 - Gorila', '73 - Hipopótamo', '74 - Turpial', '75 - Guácharo',
 		);
+	}
+
+	/**
+	 * Devuelve la URL oficial de la ilustración PNG de cada uno de los 77 animalitos de El Arrejuntao.
+	 */
+	public static function get_animalito_image_url( string $raw_number ): string {
+		$num = trim( $raw_number );
+		if ( '00' === $num ) {
+			$slug = '00';
+		} elseif ( '0' === $num ) {
+			$slug = '0';
+		} else {
+			$slug = ltrim( $num, '0' );
+			if ( '' === $slug ) {
+				$slug = '0';
+			}
+		}
+		return 'https://nyc3.digitaloceanspaces.com/triple7-media/game_symbols/animalitos/el-arrejuntao/' . rawurlencode( $slug ) . '.png';
 	}
 
 	public static function register_types(): void {

@@ -94,8 +94,8 @@ final class SBP_Lottery_Tickets {
 				return new WP_Error( 'sbp_invalid_selection', __( 'Debes indicar un número o animalito válido.', 'sportsbet-core' ) );
 			}
 
-			if ( $stake < 1.00 || $stake > 10000.00 ) {
-				return new WP_Error( 'sbp_invalid_stake', __( 'El monto por jugada debe estar entre $1.00 y $10,000.00.', 'sportsbet-core' ) );
+			if ( $stake < 0.20 || $stake > 10000.00 ) {
+				return new WP_Error( 'sbp_invalid_stake', __( 'El monto por jugada debe estar entre $0.20 (Bs. 10) y $10,000.00.', 'sportsbet-core' ) );
 			}
 
 			$multiplier       = (float) $modalities[ $bet_type ]['multiplier'];

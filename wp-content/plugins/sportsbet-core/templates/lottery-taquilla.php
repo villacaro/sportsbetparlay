@@ -119,10 +119,10 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 				<button type="button" class="sbp-draw-card" data-product-card="animalitos">
 					<div class="sbp-draw-card__top">
 						<span class="sbp-tag">77 ANIMALITOS</span>
-						<span class="sbp-mult">Paga 60x</span>
+						<span class="sbp-mult">Paga ×40</span>
 					</div>
 					<h3>Animalito El Arrejuntao (Multi-Selección)</h3>
-					<p>Marca varios animalitos a la vez entre los 77 oficiales (0 Delfín, 00 Ballena al 75 Guácharo).</p>
+					<p>Marca varios animalitos a la vez entre los 77 oficiales con ilustración y Resumen de Compra en Bs.</p>
 					<div class="sbp-draw-card__timer" data-countdown="<?php echo esc_attr( (string) $next_close_ts ); ?>">
 						Próximo cierre: <?php echo esc_html( $next_close_label ); ?>
 					</div>
@@ -226,42 +226,103 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 					</div>
 				</div>
 
-				<!-- PANEL B: ANIMALITO EL ARREJUNTAO (77 FIGURAS — MULTI-SELECCIÓN) -->
+				<!-- PANEL B: ANIMALITO EL ARREJUNTAO (77 FIGURAS + RESUMEN DE COMPRA EN BS.) -->
 				<div data-mode-panel="animalitos" hidden>
-					<div class="sbp-builder-row">
-						<div class="sbp-field">
-							<label for="sbp-animal-selected">Animalitos seleccionados (marca varios abajo)</label>
-							<input type="text" id="sbp-animal-selected" placeholder="Haz clic en uno o varios animalitos de la tabla..." readonly />
-						</div>
-						<div class="sbp-field">
-							<label for="sbp-animal-stake">Monto c/u ($ USD)</label>
-							<input type="number" id="sbp-animal-stake" value="1" min="1" max="10000" step="0.5" />
-						</div>
-						<div class="sbp-field sbp-field--action">
-							<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--block" data-add-animal>
-								+ Añadir al Ticket
-							</button>
-						</div>
-					</div>
-
 					<div class="sbp-quick-picks" style="margin-bottom:12px;">
-						<span>Montos rápidos:</span>
-						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="1">$1</button>
-						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="2">$2</button>
-						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="5">$5</button>
-						<button type="button" class="sbp-chip" data-set-input="#sbp-animal-stake" data-val="10">$10</button>
+						<span>Toca uno o varios animalitos (<strong data-animal-sel-count>0 seleccionados</strong>):</span>
 						<button type="button" class="sbp-chip sbp-chip--accent" data-rnd-animal>🎲 +1 Aleatorio</button>
 						<button type="button" class="sbp-chip" data-clear-animals>Limpiar</button>
 						<input type="text" id="sbp-animal-search" class="sbp-animal-search-input" placeholder="🔍 Filtrar entre los 77..." />
 					</div>
 
-					<p class="sbp-muted" style="margin:0 0 6px;font-size:0.82rem;">Toca varios animalitos para seleccionarlos a la vez (<strong data-animal-sel-count>0 seleccionados</strong>):</p>
-					<div class="sbp-animalitos-grid sbp-animalitos-grid--77" data-animalitos-grid>
-						<?php foreach ( $animalitos as $ani ) : ?>
-							<button type="button" class="sbp-ani-btn" data-pick-animal="<?php echo esc_attr( $ani ); ?>">
-								<?php echo esc_html( $ani ); ?>
+					<div class="sbp-animalitos-grid sbp-animalitos-grid--77 sbp-animalitos-grid--visual" data-animalitos-grid>
+						<?php
+						foreach ( $animalitos as $ani ) :
+							$parts   = explode( ' - ', $ani, 2 );
+							$ani_num = trim( (string) ( $parts[0] ?? '' ) );
+							$ani_nom = trim( (string) ( $parts[1] ?? $ani ) );
+							$ani_img = SBP_Lottery_CPT::get_animalito_image_url( $ani_num );
+							?>
+							<button
+								type="button"
+								class="sbp-ani-btn sbp-ani-btn--visual"
+								data-pick-animal="<?php echo esc_attr( $ani ); ?>"
+								data-ani-num="<?php echo esc_attr( $ani_num ); ?>"
+								data-ani-name="<?php echo esc_attr( $ani_nom ); ?>"
+								data-ani-img="<?php echo esc_attr( $ani_img ); ?>"
+							>
+								<img src="<?php echo esc_url( $ani_img ); ?>" alt="<?php echo esc_attr( $ani_nom ); ?>" width="36" height="36" loading="lazy" />
+								<span class="sbp-ani-btn__meta">
+									<strong>#<?php echo esc_html( $ani_num ); ?></strong>
+									<small><?php echo esc_html( $ani_nom ); ?></small>
+								</span>
 							</button>
 						<?php endforeach; ?>
+					</div>
+
+					<!-- Tarjeta Resumen de Compra (Estilo Oficial El Arrejuntao — Animalito ×40 en Bs.) -->
+					<div class="sbp-ani-summary" data-ani-summary>
+						<div class="sbp-ani-summary__title">⚡ Resumen de Compra</div>
+
+						<div class="sbp-ani-summary__card">
+							<div class="sbp-ani-summary__hero">
+								<img
+									src="<?php echo esc_url( SBP_Lottery_CPT::get_animalito_image_url( '43' ) ); ?>"
+									alt="Mariposa"
+									class="sbp-ani-summary__img"
+									data-ani-sum-img
+									width="72"
+									height="72"
+								/>
+								<div class="sbp-ani-summary__info">
+									<span class="sbp-ani-summary__kicker">EL ARREJUNTAO - ANIMALITO</span>
+									<strong class="sbp-ani-summary__name" data-ani-sum-name>Selecciona un animalito</strong>
+									<span class="sbp-ani-summary__num" data-ani-sum-num>#43 · Mariposa</span>
+								</div>
+							</div>
+
+							<div class="sbp-ani-summary__meta-row">
+								<span class="sbp-ani-summary__time">🕒 Sorteo: <strong data-ani-sum-time>23:00:00</strong></span>
+								<span class="sbp-ani-summary__mult-badge">×40</span>
+							</div>
+						</div>
+
+						<div class="sbp-ani-summary__amount-block">
+							<label for="sbp-animal-stake-bs" class="sbp-ani-summary__label">MONTO A APOSTAR (BS.)</label>
+							<div class="sbp-bs-stepper">
+								<button type="button" class="sbp-bs-stepper__btn" data-bs-step="-10" aria-label="Restar 10 Bs.">−</button>
+								<input type="number" id="sbp-animal-stake-bs" class="sbp-bs-stepper__input" value="50" min="20" max="5000" step="10" />
+								<button type="button" class="sbp-bs-stepper__btn" data-bs-step="10" aria-label="Sumar 10 Bs.">+</button>
+							</div>
+							<div class="sbp-ani-summary__limits">Mín: Bs. 20.00 — Máx: Bs. 5000.00 (por animalito)</div>
+
+							<div class="sbp-bs-presets" role="group" aria-label="Montos rápidos en Bolívares">
+								<button type="button" class="sbp-bs-preset" data-bs-preset="20">20</button>
+								<button type="button" class="sbp-bs-preset is-active" data-bs-preset="50">50</button>
+								<button type="button" class="sbp-bs-preset" data-bs-preset="100">100</button>
+								<button type="button" class="sbp-bs-preset" data-bs-preset="200">200</button>
+							</div>
+
+							<div class="sbp-ani-summary__stats">
+								<div class="sbp-ani-stat-box">
+									<span>MULTIPLICADOR</span>
+									<strong>×40</strong>
+								</div>
+								<div class="sbp-ani-stat-box sbp-ani-stat-box--payout">
+									<span>GANANCIA POTENCIAL</span>
+									<strong data-ani-sum-payout>Bs. 2000.00</strong>
+								</div>
+							</div>
+						</div>
+
+						<div class="sbp-ani-summary__total-bar">
+							<span>Total a debitar</span>
+							<strong data-ani-sum-total>Bs. 50.00</strong>
+						</div>
+
+						<button type="button" class="sbp-btn sbp-btn--green sbp-btn--block sbp-btn--lg" style="margin-top:12px;" data-add-animal>
+							+ Añadir Animalito(s) al Ticket
+						</button>
 					</div>
 				</div>
 			</div>
