@@ -2148,27 +2148,39 @@
 
     const chromeEls = Array.from(casLobby.querySelectorAll('[data-cas-chrome]'));
     const arPanel = casLobby.querySelector('[data-cas-section-block="arrejuntao"]');
+    const depPanel = casLobby.querySelector('[data-cas-section-block="deportes"]');
+    const recPanel = casLobby.querySelector('[data-cas-section-block="recargas"]');
+    const INTERNAL_PANELS = ['arrejuntao', 'deportes', 'recargas'];
 
     function activateEmbeddedArrejuntao(mode) {
       if (!arPanel || !mode) return;
+      if (mode === 'resultados') {
+        const resAnchor = arPanel.querySelector('#resultados-arrejuntao, [data-arrejuntao-results-box]');
+        if (resAnchor) {
+          setTimeout(() => resAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }
+        return;
+      }
       const targetCard = arPanel.querySelector(`[data-product-card="${mode}"]`);
       if (targetCard) targetCard.click();
     }
 
     function applyCasinoFilters(arMode) {
       const q = (searchInp?.value || '').trim().toLowerCase();
-      const isArView = activeFilter === 'arrejuntao';
+      const isInternal = INTERNAL_PANELS.includes(activeFilter);
 
-      chromeEls.forEach((el) => { el.style.display = isArView ? 'none' : ''; });
-      if (arPanel) arPanel.hidden = !isArView;
+      chromeEls.forEach((el) => { el.style.display = isInternal ? 'none' : ''; });
+      if (arPanel) arPanel.hidden = activeFilter !== 'arrejuntao';
+      if (depPanel) depPanel.hidden = activeFilter !== 'deportes';
+      if (recPanel) recPanel.hidden = activeFilter !== 'recargas';
 
-      if (isArView) {
+      if (isInternal) {
         secBlocks.forEach((blk) => {
           const bKey = blk.getAttribute('data-cas-section-block') || '';
-          blk.style.display = bKey === 'arrejuntao' ? '' : 'none';
+          blk.style.display = bKey === activeFilter ? '' : 'none';
         });
         if (emptyMsg) emptyMsg.hidden = true;
-        if (arMode) activateEmbeddedArrejuntao(arMode);
+        if (activeFilter === 'arrejuntao' && arMode) activateEmbeddedArrejuntao(arMode);
         return;
       }
 
@@ -2195,7 +2207,7 @@
 
       secBlocks.forEach((blk) => {
         const bKey = blk.getAttribute('data-cas-section-block') || '';
-        if (bKey === 'arrejuntao') {
+        if (INTERNAL_PANELS.includes(bKey)) {
           blk.style.display = 'none';
           return;
         }
@@ -2552,6 +2564,192 @@
 
     syncFavStars();
     applyCasinoFilters();
+
+    // 7c. Sportsbook & Parley Betslip interno dentro del Casino VIP.
+    const sbRoot = casLobby.querySelector('[data-sbp-casino-parley]');
+    if (sbRoot) {
+      const sbRate = Math.max(1, parseFloat(sbRoot.getAttribute('data-rate') || String(rateBs)) || 50);
+      const statusTabs = Array.from(sbRoot.querySelectorAll('[data-sb-status]'));
+      const sportBtns = Array.from(sbRoot.querySelectorAll('[data-sb-sport]'));
+      const rows = Array.from(sbRoot.querySelectorAll('[data-sb-row]'));
+      const pickBtns = Array.from(sbRoot.querySelectorAll('[data-sb-pick]'));
+      const legsEl = sbRoot.querySelector('[data-sb-legs]');
+      const countEl = sbRoot.querySelector('[data-sb-count]');
+      const oddEl = sbRoot.querySelector('[data-sb-total-odd]');
+      const payoutEl = sbRoot.querySelector('[data-sb-payout]');
+      const stakeEl = sbRoot.querySelector('[data-sb-stake]');
+      const qStakeBtns = Array.from(sbRoot.querySelectorAll('[data-sb-qstake]'));
+      const reserveBtn = sbRoot.querySelector('[data-sb-reserve]');
+      const clearBtn = sbRoot.querySelector('[data-sb-clear]');
+      const fbEl = sbRoot.querySelector('[data-sb-feedback]');
+      const mentorRangeBtns = Array.from(sbRoot.querySelectorAll('[data-sb-mentor-target]'));
+      const mentorRunBtn = sbRoot.querySelector('[data-sb-mentor-run]');
+
+      let sbStatus = 'all';
+      let sbSport = 'all';
+      let mentorLegsCount = 2;
+      const slipMap = new Map(); // matchId -> pick object (1 pick por partido)
+
+      function filterSbRows() {
+        rows.forEach((r) => {
+          const okSt = sbStatus === 'all' || r.getAttribute('data-sb-status') === sbStatus;
+          const okSp = sbSport === 'all' || r.getAttribute('data-sb-sport') === sbSport;
+          r.style.display = (okSt && okSp) ? '' : 'none';
+        });
+      }
+
+      function syncPickButtons() {
+        const activeIds = new Set(Array.from(slipMap.values()).map((p) => p.pickId));
+        pickBtns.forEach((b) => {
+          b.classList.toggle('is-selected', activeIds.has(b.getAttribute('data-pick-id') || ''));
+        });
+      }
+
+      function renderBetslip() {
+        const list = Array.from(slipMap.values());
+        const stake = Math.max(0, parseFloat(stakeEl?.value || '5') || 0);
+        const totalOdd = list.length > 0 ? list.reduce((acc, it) => acc * it.odd, 1) : 0;
+        const winUsd = stake * totalOdd;
+        const winBs = winUsd * sbRate;
+
+        if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? 'logro' : 'logros'}`;
+        if (oddEl) oddEl.textContent = `${totalOdd.toFixed(2)}×`;
+        if (payoutEl) {
+          payoutEl.textContent = `$${winUsd.toFixed(2)} (Bs ${winBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
+        }
+        if (reserveBtn) reserveBtn.disabled = list.length === 0;
+
+        if (legsEl) {
+          if (list.length === 0) {
+            legsEl.innerHTML = '<div class="sbp-sb-empty"><strong>Tu cupón está vacío</strong><small>Selecciona cuotas de los partidos a la izquierda para armar tu Parley combinado.</small></div>';
+          } else {
+            legsEl.innerHTML = list.map((it) => `
+              <div class="sbp-sb-leg">
+                <div>
+                  <strong>${it.match}</strong>
+                  <small>${it.market}</small>
+                </div>
+                <div class="sbp-sb-leg__r">
+                  <span>${it.odd.toFixed(2)}</span>
+                  <button type="button" data-sb-rm="${it.matchId}" aria-label="Quitar">&times;</button>
+                </div>
+              </div>
+            `).join('');
+            legsEl.querySelectorAll('[data-sb-rm]').forEach((rm) => {
+              rm.addEventListener('click', () => {
+                slipMap.delete(rm.getAttribute('data-sb-rm') || '');
+                syncPickButtons();
+                renderBetslip();
+              });
+            });
+          }
+        }
+      }
+
+      statusTabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          sbStatus = t.getAttribute('data-sb-status') || 'all';
+          statusTabs.forEach((x) => x.classList.toggle('is-active', x === t));
+          filterSbRows();
+        });
+      });
+
+      sportBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          sbSport = b.getAttribute('data-sb-sport') || 'all';
+          sportBtns.forEach((x) => x.classList.toggle('is-active', x === b));
+          filterSbRows();
+        });
+      });
+
+      pickBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const matchId = b.getAttribute('data-match-id') || '';
+          const pickId = b.getAttribute('data-pick-id') || '';
+          const existing = slipMap.get(matchId);
+          if (existing && existing.pickId === pickId) {
+            slipMap.delete(matchId);
+          } else {
+            slipMap.set(matchId, {
+              matchId,
+              pickId,
+              match: b.getAttribute('data-match') || '',
+              market: b.getAttribute('data-market') || '',
+              odd: parseFloat(b.getAttribute('data-odd') || '1') || 1,
+            });
+          }
+          if (fbEl) fbEl.hidden = true;
+          syncPickButtons();
+          renderBetslip();
+        });
+      });
+
+      if (stakeEl) stakeEl.addEventListener('input', renderBetslip);
+      qStakeBtns.forEach((q) => {
+        q.addEventListener('click', () => {
+          if (stakeEl) stakeEl.value = q.getAttribute('data-sb-qstake') || '5';
+          qStakeBtns.forEach((x) => x.classList.toggle('is-active', x === q));
+          renderBetslip();
+        });
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          slipMap.clear();
+          if (fbEl) fbEl.hidden = true;
+          syncPickButtons();
+          renderBetslip();
+        });
+      }
+
+      if (reserveBtn) {
+        reserveBtn.addEventListener('click', () => {
+          const list = Array.from(slipMap.values());
+          if (list.length === 0) return;
+          const code = 'PAR-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+          const totalOdd = list.reduce((a, i) => a * i.odd, 1);
+          const stake = Math.max(0.5, parseFloat(stakeEl?.value || '5') || 5);
+          const summary = `Parley ${code} (${list.length} logros · Cuota ${totalOdd.toFixed(2)}× · Apuesta $${stake.toFixed(2)} → Ganancia $${(stake * totalOdd).toFixed(2)})\n` +
+            list.map((i, idx) => `${idx + 1}. ${i.match} — ${i.market} (${i.odd.toFixed(2)})`).join('\n');
+          if (navigator.clipboard) navigator.clipboard.writeText(summary).catch(() => {});
+          if (fbEl) {
+            fbEl.hidden = false;
+            fbEl.innerHTML = `<strong>✓ Cupón ${code} generado y copiado</strong><small>${list.length} logros · Cuota ${totalOdd.toFixed(2)}× · Ganancia est.: $${(stake * totalOdd).toFixed(2)} USD</small>`;
+          }
+        });
+      }
+
+      mentorRangeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          const t = parseInt(b.getAttribute('data-sb-mentor-target') || '3', 10);
+          mentorLegsCount = t >= 20 ? 4 : (t >= 8 ? 3 : 2);
+          mentorRangeBtns.forEach((x) => x.classList.toggle('is-active', x === b));
+        });
+      });
+
+      if (mentorRunBtn) {
+        mentorRunBtn.addEventListener('click', () => {
+          slipMap.clear();
+          const shuffledRows = [...rows].sort(() => Math.random() - 0.5).slice(0, mentorLegsCount);
+          shuffledRows.forEach((r) => {
+            const btns = Array.from(r.querySelectorAll('[data-sb-pick]'));
+            if (btns.length === 0) return;
+            const pick = btns[Math.floor(Math.random() * Math.min(3, btns.length))];
+            slipMap.set(pick.getAttribute('data-match-id') || '', {
+              matchId: pick.getAttribute('data-match-id') || '',
+              pickId: pick.getAttribute('data-pick-id') || '',
+              match: pick.getAttribute('data-match') || '',
+              market: pick.getAttribute('data-market') || '',
+              odd: parseFloat(pick.getAttribute('data-odd') || '1') || 1,
+            });
+          });
+          syncPickButtons();
+          renderBetslip();
+        });
+      }
+
+      renderBetslip();
+    }
   }
 
   // 7. Lista de espera para Casino Online (Fase 2).

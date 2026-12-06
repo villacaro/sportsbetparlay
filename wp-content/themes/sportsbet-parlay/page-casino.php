@@ -199,29 +199,29 @@ $render_poster = static function ( array $g ): void {
 					<span class="sbp-cvip-nav__chev"><?php echo $chev_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 				</button>
 
-				<a class="sbp-cvip-nav" href="<?php echo esc_url( home_url( '/loterias/#resultados-arrejuntao' ) ); ?>">
+				<button type="button" class="sbp-cvip-nav" data-cas-filter="arrejuntao" data-cas-ar-mode="resultados">
 					<span class="sbp-cvip-nav__ico">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
 					</span>
 					<span class="sbp-cvip-nav__txt">Resultados Lotería</span>
 					<span class="sbp-cvip-nav__chev"><?php echo $chev_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-				</a>
+				</button>
 
-				<a class="sbp-cvip-nav" href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">
+				<button type="button" class="sbp-cvip-nav" data-cas-filter="deportes">
 					<span class="sbp-cvip-nav__ico">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></svg>
 					</span>
-					<span class="sbp-cvip-nav__txt">Deportes</span>
+					<span class="sbp-cvip-nav__txt">Deportes · Parley</span>
 					<span class="sbp-cvip-nav__chev"><?php echo $chev_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-				</a>
+				</button>
 
-				<a class="sbp-cvip-nav" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
+				<button type="button" class="sbp-cvip-nav" data-cas-filter="recargas">
 					<span class="sbp-cvip-nav__ico">
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
 					</span>
 					<span class="sbp-cvip-nav__txt">Recargas</span>
 					<span class="sbp-cvip-nav__chev"><?php echo $chev_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
-				</a>
+				</button>
 			</div>
 
 			<div class="sbp-cvip-side__ver">Sportsbet Casino v2.0</div>
@@ -238,7 +238,7 @@ $render_poster = static function ( array $g ): void {
 					<p>Slots de alta volatilidad, mesas de Ruleta y Blackjack en vivo, y Aviones Crash conectados en tiempo real a tu saldo de Sportsbet Parlay.</p>
 					<div class="sbp-cvip-hero__actions">
 						<button type="button" class="sbp-cvip-cta-lime" data-cas-quick-open="dulce-fortuna-1000">Jugar Ahora</button>
-						<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" class="sbp-cvip-cta-glass">Recargar Saldo</a>
+						<button type="button" class="sbp-cvip-cta-glass" data-cas-filter-jump="recargas">Recargar Saldo</button>
 					</div>
 				</div>
 				<div class="sbp-cvip-hero__bal">
@@ -310,6 +310,211 @@ $render_poster = static function ( array $g ): void {
 					<?php
 					if ( defined( 'SBP_CORE_PATH' ) && file_exists( SBP_CORE_PATH . 'templates/lottery-taquilla.php' ) ) {
 						include SBP_CORE_PATH . 'templates/lottery-taquilla.php';
+					}
+					?>
+				</div>
+			</section>
+
+			<!-- PANEL INTERNO DE DEPORTES Y PARLEY (SPORTSBOOK + BETSLIP + MENTOR DE APUESTAS) -->
+			<?php
+			$sb_matches = array(
+				array( 'id' => 'sb-1', 'sport' => 'futbol', 'league' => 'LaLiga', 'status' => 'live', 'time' => "74'", 'home' => 'FC Barcelona', 'away' => 'Real Madrid', 'score' => '1 - 2', 'o1' => 2.65, 'ox' => 3.25, 'o2' => 2.15, 'o1x' => 1.52, 'o12' => 1.28, 'ox2' => 1.38, 'ov' => 1.72, 'un' => 2.05, 'hot' => true ),
+				array( 'id' => 'sb-2', 'sport' => 'futbol', 'league' => 'LaLiga', 'status' => 'upcoming', 'time' => 'Hoy 4:00 PM', 'home' => 'Sevilla FC', 'away' => 'Atlético de Madrid', 'score' => 'vs', 'o1' => 3.10, 'ox' => 3.20, 'o2' => 2.25, 'o1x' => 1.60, 'o12' => 1.32, 'ox2' => 1.34, 'ov' => 1.92, 'un' => 1.85, 'hot' => true ),
+				array( 'id' => 'sb-3', 'sport' => 'futbol', 'league' => 'Premier League', 'status' => 'upcoming', 'time' => 'Hoy 5:30 PM', 'home' => 'Manchester City', 'away' => 'Arsenal', 'score' => 'vs', 'o1' => 2.05, 'ox' => 3.45, 'o2' => 3.35, 'o1x' => 1.30, 'o12' => 1.27, 'ox2' => 1.72, 'ov' => 1.78, 'un' => 1.98, 'hot' => true ),
+				array( 'id' => 'sb-4', 'sport' => 'futbol', 'league' => 'Serie A', 'status' => 'upcoming', 'time' => 'Hoy 6:45 PM', 'home' => 'Inter de Milán', 'away' => 'Juventus', 'score' => 'vs', 'o1' => 1.85, 'ox' => 3.40, 'o2' => 4.20, 'o1x' => 1.22, 'o12' => 1.29, 'ox2' => 1.88, 'ov' => 1.88, 'un' => 1.90, 'hot' => false ),
+				array( 'id' => 'sb-5', 'sport' => 'futbol', 'league' => 'Liga FUTVE', 'status' => 'upcoming', 'time' => 'Hoy 7:00 PM', 'home' => 'Deportivo Táchira', 'away' => 'Caracas FC', 'score' => 'vs', 'o1' => 1.95, 'ox' => 3.15, 'o2' => 3.70, 'o1x' => 1.26, 'o12' => 1.33, 'ox2' => 1.75, 'ov' => 2.05, 'un' => 1.74, 'hot' => true ),
+				array( 'id' => 'sb-6', 'sport' => 'beisbol', 'league' => 'LVBP Venezuela', 'status' => 'live', 'time' => '7ma ▲', 'home' => 'Leones del Caracas', 'away' => 'Navegantes del Magallanes', 'score' => '5 - 4', 'o1' => 1.68, 'ox' => 0, 'o2' => 2.18, 'o1x' => 0, 'o12' => 0, 'ox2' => 0, 'ov' => 1.85, 'un' => 1.92, 'hot' => true ),
+				array( 'id' => 'sb-7', 'sport' => 'beisbol', 'league' => 'MLB', 'status' => 'upcoming', 'time' => 'Hoy 7:10 PM', 'home' => 'New York Yankees', 'away' => 'Los Angeles Dodgers', 'score' => 'vs', 'o1' => 1.92, 'ox' => 0, 'o2' => 1.88, 'o1x' => 0, 'o12' => 0, 'ox2' => 0, 'ov' => 1.90, 'un' => 1.88, 'hot' => true ),
+				array( 'id' => 'sb-8', 'sport' => 'baloncesto', 'league' => 'NBA', 'status' => 'upcoming', 'time' => 'Hoy 8:30 PM', 'home' => 'Boston Celtics', 'away' => 'Los Angeles Lakers', 'score' => 'vs', 'o1' => 1.55, 'ox' => 0, 'o2' => 2.45, 'o1x' => 0, 'o12' => 0, 'ox2' => 0, 'ov' => 1.88, 'un' => 1.90, 'hot' => true ),
+				array( 'id' => 'sb-9', 'sport' => 'nfl', 'league' => 'NFL', 'status' => 'upcoming', 'time' => 'Hoy 9:20 PM', 'home' => 'Kansas City Chiefs', 'away' => 'Buffalo Bills', 'score' => 'vs', 'o1' => 1.78, 'ox' => 0, 'o2' => 2.04, 'o1x' => 0, 'o12' => 0, 'ox2' => 0, 'ov' => 1.91, 'un' => 1.87, 'hot' => true ),
+				array( 'id' => 'sb-10', 'sport' => 'tenis', 'league' => 'ATP Tour', 'status' => 'upcoming', 'time' => 'Hoy 6:00 PM', 'home' => 'Carlos Alcaraz', 'away' => 'Jannik Sinner', 'score' => 'vs', 'o1' => 1.90, 'ox' => 0, 'o2' => 1.90, 'o1x' => 0, 'o12' => 0, 'ox2' => 0, 'ov' => 1.82, 'un' => 1.95, 'hot' => false ),
+			);
+			?>
+			<section class="sbp-cvip-ar-panel" data-cas-section-block="deportes" hidden>
+				<div class="sbp-cvip-ar-panel__bar">
+					<button type="button" class="sbp-cvip-cta-glass sbp-cvip-ar-back" data-cas-filter-jump="all">← Volver al Lobby Casino</button>
+					<div class="sbp-cvip-ar-panel__title">
+						<strong>SPORTSBOOK · PARLEY EN VIVO</strong>
+						<span>Cuotas Combinadas · Betslip y Mentor de Apuestas</span>
+					</div>
+					<a class="sbp-cvip-sec__more" href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">Ver Pronósticos ↗</a>
+				</div>
+
+				<div class="sbp-sb-shell" data-sbp-casino-parley data-rate="<?php echo esc_attr( (string) $rate_bs ); ?>">
+					<!-- COLUMNA PRINCIPAL: FILTROS + TABLA DE CUOTAS -->
+					<div class="sbp-sb-main">
+						<div class="sbp-sb-top-tabs">
+							<button type="button" class="sbp-sb-tab is-active" data-sb-status="all">Todos los partidos</button>
+							<button type="button" class="sbp-sb-tab" data-sb-status="live"><i class="sbp-cvip-dot"></i> En directo ahora</button>
+							<button type="button" class="sbp-sb-tab" data-sb-status="upcoming">Próximos</button>
+						</div>
+
+						<div class="sbp-sb-sports-bar">
+							<button type="button" class="sbp-sb-sport is-active" data-sb-sport="all">Todos</button>
+							<button type="button" class="sbp-sb-sport" data-sb-sport="futbol">Fútbol</button>
+							<button type="button" class="sbp-sb-sport" data-sb-sport="beisbol">Béisbol</button>
+							<button type="button" class="sbp-sb-sport" data-sb-sport="baloncesto">Baloncesto</button>
+							<button type="button" class="sbp-sb-sport" data-sb-sport="nfl">F. Americano</button>
+							<button type="button" class="sbp-sb-sport" data-sb-sport="tenis">Tenis</button>
+						</div>
+
+						<div class="sbp-sb-board">
+							<div class="sbp-sb-board__head">
+								<span>Partidos · Las mejores cuotas</span>
+								<div class="sbp-sb-cols-lbl">
+									<span>Ganador (1 · X · 2)</span>
+									<span>Doble Oportunidad</span>
+									<span>Total (O / U)</span>
+								</div>
+							</div>
+
+							<div class="sbp-sb-rows">
+								<?php foreach ( $sb_matches as $m ) : ?>
+									<?php $m_name = $m['home'] . ' vs ' . $m['away']; ?>
+									<div class="sbp-sb-row" data-sb-row data-sb-sport="<?php echo esc_attr( $m['sport'] ); ?>" data-sb-status="<?php echo esc_attr( $m['status'] ); ?>">
+										<div class="sbp-sb-match">
+											<div class="sbp-sb-match__meta">
+												<span class="sbp-sb-league"><?php echo esc_html( $m['league'] ); ?></span>
+												<?php if ( 'live' === $m['status'] ) : ?>
+													<span class="sbp-sb-live-tag"><i class="sbp-cvip-dot"></i> <?php echo esc_html( $m['time'] ); ?> · <?php echo esc_html( $m['score'] ); ?></span>
+												<?php else : ?>
+													<span class="sbp-sb-time"><?php echo esc_html( $m['time'] ); ?></span>
+												<?php endif; ?>
+												<?php if ( ! empty( $m['hot'] ) ) : ?>
+													<span class="sbp-sb-hot">HOT</span>
+												<?php endif; ?>
+											</div>
+											<div class="sbp-sb-teams">
+												<strong><?php echo esc_html( $m['home'] ); ?></strong>
+												<strong><?php echo esc_html( $m['away'] ); ?></strong>
+											</div>
+										</div>
+
+										<div class="sbp-sb-odds-groups">
+											<!-- Ganador 1 X 2 -->
+											<div class="sbp-sb-odds-group">
+												<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-1' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Ganador: <?php echo esc_attr( $m['home'] ); ?>" data-odd="<?php echo esc_attr( (string) $m['o1'] ); ?>">
+													<small>1</small><strong><?php echo esc_html( number_format( (float) $m['o1'], 2 ) ); ?></strong>
+												</button>
+												<?php if ( $m['ox'] > 0 ) : ?>
+													<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-x' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Empate (X)" data-odd="<?php echo esc_attr( (string) $m['ox'] ); ?>">
+														<small>X</small><strong><?php echo esc_html( number_format( (float) $m['ox'], 2 ) ); ?></strong>
+													</button>
+												<?php else : ?>
+													<span class="sbp-odd-empty">—</span>
+												<?php endif; ?>
+												<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-2' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Ganador: <?php echo esc_attr( $m['away'] ); ?>" data-odd="<?php echo esc_attr( (string) $m['o2'] ); ?>">
+													<small>2</small><strong><?php echo esc_html( number_format( (float) $m['o2'], 2 ) ); ?></strong>
+												</button>
+											</div>
+
+											<!-- Doble Oportunidad -->
+											<div class="sbp-sb-odds-group sbp-sb-odds-group--dc">
+												<?php if ( $m['o1x'] > 0 ) : ?>
+													<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-1x' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Doble Oport.: 1X" data-odd="<?php echo esc_attr( (string) $m['o1x'] ); ?>">
+														<small>1X</small><strong><?php echo esc_html( number_format( (float) $m['o1x'], 2 ) ); ?></strong>
+													</button>
+													<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-12' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Doble Oport.: 12" data-odd="<?php echo esc_attr( (string) $m['o12'] ); ?>">
+														<small>12</small><strong><?php echo esc_html( number_format( (float) $m['o12'], 2 ) ); ?></strong>
+													</button>
+													<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-x2' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Doble Oport.: X2" data-odd="<?php echo esc_attr( (string) $m['ox2'] ); ?>">
+														<small>X2</small><strong><?php echo esc_html( number_format( (float) $m['ox2'], 2 ) ); ?></strong>
+													</button>
+												<?php else : ?>
+													<span class="sbp-odd-empty" style="grid-column:span 3;">Mercado Directo</span>
+												<?php endif; ?>
+											</div>
+
+											<!-- Total Alta / Baja -->
+											<div class="sbp-sb-odds-group sbp-sb-odds-group--ou">
+												<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-ov' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Total: Alta (Over)" data-odd="<?php echo esc_attr( (string) $m['ov'] ); ?>">
+													<small>O</small><strong><?php echo esc_html( number_format( (float) $m['ov'], 2 ) ); ?></strong>
+												</button>
+												<button type="button" class="sbp-odd-btn" data-sb-pick data-pick-id="<?php echo esc_attr( $m['id'] . '-un' ); ?>" data-match-id="<?php echo esc_attr( $m['id'] ); ?>" data-match="<?php echo esc_attr( $m_name ); ?>" data-market="Total: Baja (Under)" data-odd="<?php echo esc_attr( (string) $m['un'] ); ?>">
+													<small>U</small><strong><?php echo esc_html( number_format( (float) $m['un'], 2 ) ); ?></strong>
+												</button>
+											</div>
+										</div>
+									</div>
+								<?php endforeach; ?>
+							</div>
+						</div>
+					</div>
+
+					<!-- COLUMNA DERECHA: BETSLIP (CUPÓN DE PARLEY) + MENTOR DE APUESTAS -->
+					<aside class="sbp-sb-slip">
+						<div class="sbp-sb-slip__card">
+							<div class="sbp-sb-slip__head">
+								<strong>Betslip · Parley</strong>
+								<span class="sbp-sb-slip__count" data-sb-count>0 logros</span>
+							</div>
+
+							<div class="sbp-sb-slip__body" data-sb-legs>
+								<div class="sbp-sb-empty">
+									<strong>Tu cupón está vacío</strong>
+									<small>Selecciona cuotas de los partidos a la izquierda para armar tu Parley combinado.</small>
+								</div>
+							</div>
+
+							<div class="sbp-sb-slip__calc">
+								<div class="sbp-sb-calc-row">
+									<span>Cuota Combinada:</span>
+									<strong class="is-lime" data-sb-total-odd>0.00×</strong>
+								</div>
+								<label class="sbp-sb-stake-lbl">
+									Monto a apostar ($ USD)
+									<input type="number" min="0.50" max="10000" step="0.50" value="5.00" data-sb-stake />
+								</label>
+								<div class="sbp-sb-quick-stakes">
+									<button type="button" data-sb-qstake="1">$1</button>
+									<button type="button" data-sb-qstake="2">$2</button>
+									<button type="button" data-sb-qstake="5" class="is-active">$5</button>
+									<button type="button" data-sb-qstake="10">$10</button>
+									<button type="button" data-sb-qstake="20">$20</button>
+								</div>
+								<div class="sbp-sb-calc-row sbp-sb-calc-row--win">
+									<span>Ganancia Potencial:</span>
+									<strong class="is-lime" data-sb-payout>$0.00 (Bs 0,00)</strong>
+								</div>
+								<div class="sbp-sb-slip__actions">
+									<button type="button" class="sbp-cvip-cta-lime sbp-cvip-cta-sm" data-sb-reserve disabled>Generar Cupón Parley</button>
+									<button type="button" class="sbp-cvip-sec__more" data-sb-clear style="width:100%;margin-top:6px;">Limpiar Cupón</button>
+								</div>
+								<div class="sbp-sb-feedback" data-sb-feedback hidden></div>
+							</div>
+						</div>
+
+						<!-- MENTOR DE APUESTAS -->
+						<div class="sbp-sb-mentor">
+							<div class="sbp-sb-mentor__head">
+								<strong>Mentor de Apuestas</strong>
+								<small>Te sugiere un Parley listo según tu meta</small>
+							</div>
+							<div class="sbp-sb-mentor__ranges">
+								<button type="button" class="is-active" data-sb-mentor-target="3">Meta ×3 – ×5 (2 logros)</button>
+								<button type="button" data-sb-mentor-target="8">Meta ×6 – ×12 (3 logros)</button>
+								<button type="button" data-sb-mentor-target="20">Meta ×15+ (4 logros)</button>
+							</div>
+							<button type="button" class="sbp-cvip-cta-lime sbp-cvip-cta-sm" data-sb-mentor-run>Mostrar oferta Parley</button>
+						</div>
+					</aside>
+				</div>
+			</section>
+
+			<!-- PANEL INTERNO DE RECARGAS Y BILLETERA (MISMO ESTILO CASINO VIP, SIN BORRAR /mi-cuenta/) -->
+			<section class="sbp-cvip-ar-panel" data-cas-section-block="recargas" hidden>
+				<div class="sbp-cvip-ar-panel__bar">
+					<button type="button" class="sbp-cvip-cta-glass sbp-cvip-ar-back" data-cas-filter-jump="all">← Volver al Lobby Casino</button>
+					<div class="sbp-cvip-ar-panel__title">
+						<strong>RECARGAS Y BILLETERA ÚNICA</strong>
+						<span>Pago Móvil · Banco de Venezuela (0102) · Bancamiga (0172)</span>
+					</div>
+					<a class="sbp-cvip-sec__more" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Ver en /mi-cuenta/ ↗</a>
+				</div>
+				<div class="sbp-cvip-ar-panel__frame sbp-cvip-embedded-wallet">
+					<?php
+					if ( defined( 'SBP_CORE_PATH' ) && file_exists( SBP_CORE_PATH . 'templates/account-dashboard.php' ) ) {
+						include SBP_CORE_PATH . 'templates/account-dashboard.php';
 					}
 					?>
 				</div>
