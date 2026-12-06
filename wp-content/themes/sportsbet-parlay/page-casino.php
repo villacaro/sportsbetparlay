@@ -27,7 +27,30 @@ if ( ! $is_admin_preview ) :
 				</div>
 			</section>
 		</div>
-	</main>
+		<!-- BARRA INFERIOR APP MÓVIL DEL CASINO (<= 720px) -->
+	<nav class="sbp-cvip-bnav" aria-label="Navegación inferior Casino">
+		<button type="button" class="sbp-cvip-bnav__item is-active" data-cas-filter="all">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+			<span>Lobby</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="slots">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="14" rx="2"/><line x1="7.3" y1="5" x2="7.3" y2="19"/><line x1="12.6" y1="5" x2="12.6" y2="19"/></svg>
+			<span>Slots</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="arrejuntao" data-cas-ar-mode="combinadas">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="10" r="1.2"/><circle cx="16" cy="10" r="1.2"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg>
+			<span>Lotería</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="deportes">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 14.83 4.24 4.24"/></svg>
+			<span>Parley</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="recargas">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+			<span>Recargas</span>
+		</button>
+	</nav>
+</main>
 	<?php
 	get_footer();
 	return;
@@ -111,9 +134,40 @@ $render_poster = static function ( array $g ): void {
 		<span>MODO DISEÑO PRIVADO (Solo visible para Administradores) · El botón de Lotería y Casino y este lobby están ocultos al público hasta que decidas lanzarlo.</span>
 	</div>
 
+	<!-- BARRA SUPERIOR MÓVIL / TABLET DEL CASINO (<= 980px) -->
+	<div class="sbp-cvip-mbar">
+		<button type="button" class="sbp-cvip-mbar__menu" data-cas-drawer-open aria-label="Abrir menú del Casino" aria-expanded="false">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+			<span>Menú Casino</span>
+		</button>
+		<div class="sbp-cvip-mbar__right">
+			<span class="sbp-cvip-mbar__bal" data-sbp-wallet-balance>$<?php echo esc_html( number_format( $wallet_avail, 2 ) ); ?></span>
+			<button type="button" class="sbp-cvip-mbar__dep" data-cas-filter-jump="recargas">+ Recargar</button>
+		</div>
+	</div>
+
+	<!-- TIRA RÁPIDA HORIZONTAL MÓVIL / TABLET (1 FILA LIMPIA) -->
+	<nav class="sbp-cvip-mstrip" aria-label="Accesos rápidos del Casino">
+		<button type="button" class="sbp-cvip-mchip is-active" data-cas-filter="all">Lobby</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="slots">Slots</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="live">En Vivo</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="crash">Crash</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="combinadas">El Arrejuntao</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="animalitos">Animalitos</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="resultados">Resultados</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="deportes">Parley</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="recargas">Recargas</button>
+	</nav>
+
+	<div class="sbp-cvip-drawer-backdrop" data-cas-drawer-backdrop hidden></div>
+
 	<div class="sbp-cvip-shell">
-		<!-- BARRA LATERAL VERTICAL PREMIUM (MORADO PROFUNDO + VERDE LIMA ACTIVO + SVG MONOCROMÁTICOS) -->
-		<aside class="sbp-cvip-side" aria-label="Navegación Casino y Juegos">
+		<!-- BARRA LATERAL VERTICAL PREMIUM (EN MÓVIL SE DESPLIEGA COMO DRAWER) -->
+		<aside class="sbp-cvip-side" data-cas-drawer aria-label="Navegación Casino y Juegos">
+			<div class="sbp-cvip-side__mhead">
+				<strong>Menú Casino VIP</strong>
+				<button type="button" class="sbp-cvip-side__mclose" data-cas-drawer-close aria-label="Cerrar menú">&times;</button>
+			</div>
 			<div class="sbp-cvip-side__group">
 				<button type="button" class="sbp-cvip-nav is-active" data-cas-filter="all">
 					<span class="sbp-cvip-nav__ico">
@@ -651,6 +705,29 @@ $render_poster = static function ( array $g ): void {
 			</div>
 		</div>
 	</div>
+	<!-- BARRA INFERIOR APP MÓVIL DEL CASINO (<= 720px) -->
+	<nav class="sbp-cvip-bnav" aria-label="Navegación inferior Casino">
+		<button type="button" class="sbp-cvip-bnav__item is-active" data-cas-filter="all">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+			<span>Lobby</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="slots">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="14" rx="2"/><line x1="7.3" y1="5" x2="7.3" y2="19"/><line x1="12.6" y1="5" x2="12.6" y2="19"/></svg>
+			<span>Slots</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="arrejuntao" data-cas-ar-mode="combinadas">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="10" r="1.2"/><circle cx="16" cy="10" r="1.2"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg>
+			<span>Lotería</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="deportes">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 14.83 4.24 4.24"/></svg>
+			<span>Parley</span>
+		</button>
+		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="recargas">
+			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+			<span>Recargas</span>
+		</button>
+	</nav>
 </main>
 <?php
 get_footer();

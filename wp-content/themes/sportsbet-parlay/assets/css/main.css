@@ -11076,22 +11076,11 @@ html[data-sbp-theme="dark"] .sbp-cas-modal__dialog {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1360px) {
   .sbp-cvip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 980px) {
-  .sbp-cvip-shell { grid-template-columns: minmax(0, 1fr); }
-  .sbp-cvip-side { position: static; padding: 10px; }
-  .sbp-cvip-side__group { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
-  .sbp-cvip-side__group::-webkit-scrollbar { display: none; }
-  .sbp-cvip-nav { width: auto; flex-shrink: 0; padding: 8px 12px; }
-  .sbp-cvip-nav__chev, .sbp-cvip-side__divider, .sbp-cvip-side__ver { display: none; }
-}
-@media (max-width: 720px) {
-  .sbp-cvip-wrap { padding: 12px 12px 44px; }
-  .sbp-cvip-grid, .sbp-cvip-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .sbp-cvip-hero { padding: 20px 18px; min-height: 220px; }
-  .sbp-cvip-hero h1 { font-size: 1.45rem; }
+@media (max-width: 1080px) {
+  .sbp-cvip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .sbp-cvip-card {
@@ -12490,10 +12479,465 @@ html .sbp-cvip-ar-panel__frame .sbp-ar-cal__foot {
   color: #BEF264;
 }
 
-@media (max-width: 720px) {
-  .sbp-cvip-ar-panel__frame {
-    padding: 12px;
+/* ==========================================================================
+   CASINO VIP 100% RESPONSIVE (MÓVIL, TABLET Y ESCRITORIO — CERO DESBORDE)
+   ========================================================================== */
+.sbp-cvip-wrap {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.sbp-cvip-mbar,
+.sbp-cvip-mstrip,
+.sbp-cvip-bnav,
+.sbp-cvip-side__mhead {
+  display: none;
+}
+
+.sbp-cvip-drawer-backdrop[hidden] {
+  display: none !important;
+}
+
+.sbp-cvip-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(8, 4, 20, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Tablet y Móvil (<= 980px): Barra superior + Tira rápida 1 fila + Drawer lateral deslizable */
+@media (max-width: 980px) {
+  .sbp-cvip-wrap {
+    padding: 12px 14px 48px;
+  }
+
+  .sbp-cvip-admin-banner {
+    font-size: 0.72rem;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .sbp-cvip-mbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
     border-radius: 14px;
+    background: #1C1334;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sbp-cvip-mbar__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #2B224C;
+    color: #FFFFFF;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sbp-cvip-mbar__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .sbp-cvip-mbar__bal {
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #A3E635;
+    white-space: nowrap;
+  }
+
+  .sbp-cvip-mbar__dep {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 0;
+    background: linear-gradient(135deg, #84CC16 0%, #65A30D 100%);
+    color: #0B1206;
+    font-size: 0.76rem;
+    font-weight: 900;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .sbp-cvip-mstrip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+  }
+
+  .sbp-cvip-mstrip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sbp-cvip-mchip {
+    flex: 0 0 auto;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #231942;
+    color: #E2E8F0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .sbp-cvip-mchip.is-active {
+    background: linear-gradient(90deg, #84CC16 0%, #4D9F2B 100%);
+    border-color: #A3E635;
+    color: #0B1206;
+    font-weight: 900;
+  }
+
+  .sbp-cvip-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  /* Sidebar convertido en Drawer deslizable limpio en móvil/tablet */
+  .sbp-cvip-side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 85vw);
+    z-index: 9995;
+    border-radius: 0 20px 20px 0;
+    padding: 14px 12px 28px;
+    overflow-y: auto;
+    transform: translateX(-108%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.7);
+  }
+
+  .sbp-cvip-side.is-open {
+    transform: translateX(0);
+  }
+
+  .sbp-cvip-side__mhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 12px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sbp-cvip-side__mhead strong {
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #A3E635;
+    letter-spacing: 0.02em;
+  }
+
+  .sbp-cvip-side__mclose {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #2B224C;
+    color: #FFFFFF;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .sbp-sb-slip {
+    position: static;
+  }
+}
+
+/* Teléfonos (<= 720px): App-Style 2 columnas + Barra inferior fija + Paneles 100% adaptados */
+@media (max-width: 720px) {
+  .sbp-cvip-wrap {
+    padding: 10px 10px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sbp-cvip-hero {
+    padding: 18px 16px;
+    min-height: 195px;
+    border-radius: 16px;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .sbp-cvip-hero h1 {
+    font-size: clamp(1.22rem, 5.4vw, 1.5rem);
+    margin: 8px 0 6px;
+  }
+
+  .sbp-cvip-hero p {
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+
+  .sbp-cvip-hero__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sbp-cvip-cta-lime,
+  .sbp-cvip-cta-glass {
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .sbp-cvip-hero__bal {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding: 10px 14px;
+  }
+
+  .sbp-cvip-hero__bal strong {
+    font-size: 1.12rem;
+  }
+
+  .sbp-cvip-sec {
+    margin-bottom: 20px;
+  }
+
+  .sbp-cvip-sec__head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sbp-cvip-sec__head h2 {
+    font-size: 1rem;
+  }
+
+  .sbp-cvip-grid,
+  .sbp-cvip-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .sbp-cvip-card__poster {
+    border-radius: 13px;
+  }
+
+  .sbp-cvip-card__foot strong {
+    font-size: 0.79rem;
+  }
+
+  .sbp-cvip-card__foot span {
+    font-size: 0.64rem;
+  }
+
+  /* Barra de cabecera de paneles internos (El Arrejuntao, Resultados, Parley, Recargas) */
+  .sbp-cvip-ar-panel__bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .sbp-cvip-ar-panel__title {
+    text-align: left;
+    order: -1;
+  }
+
+  .sbp-cvip-ar-panel__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .sbp-cvip-ar-panel__actions > * {
+    text-align: center;
+    justify-content: center;
+  }
+
+  .sbp-cvip-ar-panel__frame {
+    padding: 12px 10px;
+    border-radius: 14px;
+  }
+
+  /* Taquilla El Arrejuntao, Animalitos y Resultados en móvil */
+  .sbp-cvip-ar-panel__frame .sbp-taquilla__grid,
+  .sbp-cvip-ar-panel__frame .sbp-draws-grid,
+  .sbp-cvip-ar-panel__frame .sbp-builder-row,
+  .sbp-cvip-ar-panel__frame .sbp-arrejuntao-board,
+  .sbp-cvip-embedded-wallet .sbp-acc-layout,
+  .sbp-cvip-embedded-wallet .sbp-dep-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-taquilla__header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-taquilla__wallet-pill {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-mod-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-animalitos-grid--77 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-ani-btn {
+    padding: 6px !important;
+    gap: 5px !important;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-payer-extract-box__row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .sbp-cvip-embedded-wallet .sbp-table-wrap,
+  .sbp-cvip-embedded-wallet table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  /* Barra Inferior estilo App Móvil */
+  .sbp-cvip-bnav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9980;
+    background: rgba(20, 13, 38, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 6px 4px calc(7px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .sbp-cvip-bnav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px;
+    border: 0;
+    background: transparent;
+    color: #9E93C0;
+    font-size: 0.66rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+
+  .sbp-cvip-bnav__item.is-active {
+    color: #A3E635;
+    background: rgba(132, 204, 22, 0.12);
+  }
+
+  /* Modal de Juego de Casino 100% adaptable a móvil */
+  .sbp-cas-modal {
+    padding: 8px;
+    align-items: flex-end;
+  }
+
+  .sbp-cas-modal__dialog {
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 18px 18px 14px 14px;
+  }
+
+  .sbp-cas-modal__head {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .sbp-cas-modal__mode {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sbp-cas-stage {
+    padding: 12px 14px 16px;
+  }
+
+  .sbp-cas-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .sbp-cas-stake-pills {
+    flex-wrap: wrap;
+  }
+
+  .sbp-cas-play-btn {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 0.95rem;
+  }
+}
+
+/* Teléfonos angostos (<= 460px): Resultados y Animalitos sin recortes */
+@media (max-width: 460px) {
+  .sbp-cvip-ar-panel__frame .sbp-ar-card__body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-ar-animal {
+    flex-direction: row !important;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px !important;
+  }
+
+  .sbp-cvip-ar-panel__frame .sbp-animalitos-grid--77 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .sbp-sb-odds-groups {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+
+  .sbp-odd-btn {
+    min-height: 44px;
+  }
+}
+
+/* Dispositivos táctiles: abrir el juego en 1 toque limpio sin depender de hover */
+@media (hover: none) {
+  .sbp-cvip-card__hover {
+    display: none;
   }
 }
 
