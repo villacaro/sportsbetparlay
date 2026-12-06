@@ -38,8 +38,10 @@ $drawer_categories = array(
 	'mas'        => array( 'label' => 'Más Deporte', 'url' => $base_news ),
 	'tecnologia' => array( 'label' => 'Tecnología', 'url' => $base_news . 'tecnologia/' ),
 	'loterias'   => array( 'label' => 'Loterías El Arrejuntao', 'url' => $base_loto ),
-	'casino'     => array( 'label' => 'Casino Online', 'url' => $base_cas ),
 );
+if ( current_user_can( 'manage_options' ) ) {
+	$drawer_categories['casino'] = array( 'label' => 'Casino Online (Admin)', 'url' => $base_cas );
+}
 
 $resultados_groups = array(
 	array(

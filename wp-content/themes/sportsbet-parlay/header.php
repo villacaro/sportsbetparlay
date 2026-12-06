@@ -306,16 +306,23 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 				<a class="sbp-header-pill sbp-header-pill--parley <?php echo is_page( 'pronosticos-parley' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">
 					Pronósticos
 				</a>
-				<button
-					type="button"
-					class="sbp-header-special-play <?php echo is_page( array( 'loterias', 'casino' ) ) ? 'is-active' : ''; ?>"
-					data-sbp-play-hub-open
-					aria-haspopup="dialog"
-					aria-controls="sbp-play-hub-modal"
-				>
-					<span class="sbp-header-special-play__icon" aria-hidden="true">🎰</span>
-					<span class="sbp-header-special-play__txt">Lotería y Casino</span>
-				</button>
+				<?php if ( current_user_can( 'manage_options' ) ) : ?>
+					<button
+						type="button"
+						class="sbp-header-special-play <?php echo is_page( array( 'loterias', 'casino' ) ) ? 'is-active' : ''; ?>"
+						data-sbp-play-hub-open
+						aria-haspopup="dialog"
+						aria-controls="sbp-play-hub-modal"
+						title="Solo visible para Administradores mientras terminamos el Casino"
+					>
+						<span class="sbp-header-special-play__icon" aria-hidden="true">🎰</span>
+						<span class="sbp-header-special-play__txt">Lotería y Casino</span>
+					</button>
+				<?php else : ?>
+					<a class="sbp-header-pill sbp-header-pill--loto <?php echo is_page( 'loterias' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
+						Loterías
+					</a>
+				<?php endif; ?>
 			</div>
 
 			<div class="sbp-header__util-group">

@@ -2139,7 +2139,10 @@
         const slug = btn.getAttribute('data-cas-fav') || '';
         const isFav = favSet.has(slug);
         btn.classList.toggle('is-fav', isFav);
-        btn.textContent = isFav ? '★' : '☆';
+        const svg = btn.querySelector('svg');
+        if (svg) {
+          svg.setAttribute('fill', isFav ? 'currentColor' : 'none');
+        }
       });
     }
 
@@ -2154,7 +2157,7 @@
         const hay = card.getAttribute('data-cas-search') || '';
 
         let ok = true;
-        if (activeFilter === 'slots' || activeFilter === 'live' || activeFilter === 'crash') {
+        if (activeFilter === 'slots' || activeFilter === 'live' || activeFilter === 'crash' || activeFilter === 'mini') {
           ok = sec === activeFilter;
         } else if (activeFilter === 'new') {
           ok = isNew;
