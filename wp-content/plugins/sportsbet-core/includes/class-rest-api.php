@@ -198,6 +198,18 @@ final class SBP_REST_API {
 				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/casino/platform-config',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'save_casino_platform_config' ),
+				'permission_callback' => static function (): bool {
+					return current_user_can( 'manage_options' );
+				},
+			)
+		);
 	}
 
 	public static function check_logged_in(): bool {
@@ -613,6 +625,25 @@ final class SBP_REST_API {
 			array(
 				'ok'      => true,
 				'message' => '¡Perfil configurado! Ya puedes recargar tu billetera y recibir tu Factura Electrónica oficial.',
+			),
+			200
+		);
+	}
+
+	public static function save_casino_platform_config( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! class_exists( 'SBP_Casino_Engine' ) ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'Motor de Casino no disponible.' ), 500 );
+		}
+		$params = $request->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+		$saved = SBP_Casino_Engine::save_platform_config( $params );
+		return new WP_REST_Response(
+			array(
+				'ok'      => true,
+				'config'  => $saved,
+				'message' => 'Reglas de Plataforma Casino VIP guardadas y firmadas en auditoría.',
 			),
 			200
 		);

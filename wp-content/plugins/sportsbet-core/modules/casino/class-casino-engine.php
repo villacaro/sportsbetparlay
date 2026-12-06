@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class SBP_Casino_Engine {
 
-	public const DB_VER_OPTION = 'sbp_casino_rounds_db_v1';
+	public const DB_VER_OPTION          = 'sbp_casino_rounds_db_v1';
+	public const PLATFORM_CONFIG_OPTION = 'sbp_casino_platform_config_v1';
 
 	public static function init(): void {
 		self::maybe_create_table();
@@ -515,6 +516,133 @@ final class SBP_Casino_Engine {
 			'summary'    => $total_mult >= 1.0
 				? sprintf( '¡GANASTE ×%0.2f! (%d línea%s premiada%s)', $total_mult, max( 1, count( $win_lines ) ), count( $win_lines ) > 1 ? 's' : '', count( $win_lines ) > 1 ? 's' : '' )
 				: ( $total_mult > 0 ? 'Par en línea central · Recuperaste ×0.80.' : 'Sin combinación ganadora. ¡Gira de nuevo!' ),
+		);
+	}
+
+	/**
+	 * Configuración operativa de la Plataforma Casino VIP (Límites, Cajero, Bonos, Agentes, KYC/AML y Riesgo).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_platform_config(): array {
+		$defaults = array(
+			'daily_deposit_limit_usd'     => 500.00,
+			'cooling_off_hours'           => 24,
+			'self_exclusion_enabled'      => 1,
+			'auto_approve_payout_usd'     => 100.00,
+			'manual_review_threshold_usd' => 250.00,
+			'payment_cascade_enabled'     => 1,
+			'welcome_bonus_pct'           => 100,
+			'bonus_rollover_x'            => 15,
+			'cashback_pct'                => 10,
+			'free_spins_welcome'          => 50,
+			'agent_model'                 => 'revshare',
+			'agent_revshare_pct'          => 30,
+			'agent_cpa_usd'               => 15.00,
+			'agent_levels'                => 3,
+			'kyc_required_payout_usd'     => 100.00,
+			'multi_account_block'         => 1,
+			'deposit_velocity_limit_hr'   => 5,
+			'audit_trail_enabled'         => 1,
+			'updated_at'                  => '',
+			'updated_by'                  => '',
+		);
+		$saved = get_option( self::PLATFORM_CONFIG_OPTION, array() );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+		return array_merge( $defaults, $saved );
+	}
+
+	/**
+	 * Guarda la configuración operativa de la plataforma de Casino con pista de auditoría.
+	 *
+	 * @param array<string, mixed> $input Datos del formulario.
+	 * @return array<string, mixed>
+	 */
+	public static function save_platform_config( array $input ): array {
+		$cur   = self::get_platform_config();
+		$model = sanitize_key( (string) ( $input['agent_model'] ?? $cur['agent_model'] ) );
+		if ( ! in_array( $model, array( 'revshare', 'cpa', 'hibrido' ), true ) ) {
+			$model = 'revshare';
+		}
+
+		$user = wp_get_current_user();
+		$next = array(
+			'daily_deposit_limit_usd'     => max( 10.0, min( 100000.0, round( (float) ( $input['daily_deposit_limit_usd'] ?? $cur['daily_deposit_limit_usd'] ), 2 ) ) ),
+			'cooling_off_hours'           => max( 1, min( 720, absint( $input['cooling_off_hours'] ?? $cur['cooling_off_hours'] ) ) ),
+			'self_exclusion_enabled'      => ! empty( $input['self_exclusion_enabled'] ) ? 1 : 0,
+			'auto_approve_payout_usd'     => max( 0.0, min( 50000.0, round( (float) ( $input['auto_approve_payout_usd'] ?? $cur['auto_approve_payout_usd'] ), 2 ) ) ),
+			'manual_review_threshold_usd' => max( 10.0, min( 100000.0, round( (float) ( $input['manual_review_threshold_usd'] ?? $cur['manual_review_threshold_usd'] ), 2 ) ) ),
+			'payment_cascade_enabled'     => ! empty( $input['payment_cascade_enabled'] ) ? 1 : 0,
+			'welcome_bonus_pct'           => max( 0, min( 300, absint( $input['welcome_bonus_pct'] ?? $cur['welcome_bonus_pct'] ) ) ),
+			'bonus_rollover_x'            => max( 1, min( 60, absint( $input['bonus_rollover_x'] ?? $cur['bonus_rollover_x'] ) ) ),
+			'cashback_pct'                => max( 0, min( 50, absint( $input['cashback_pct'] ?? $cur['cashback_pct'] ) ) ),
+			'free_spins_welcome'          => max( 0, min( 500, absint( $input['free_spins_welcome'] ?? $cur['free_spins_welcome'] ) ) ),
+			'agent_model'                 => $model,
+			'agent_revshare_pct'          => max( 5, min( 60, absint( $input['agent_revshare_pct'] ?? $cur['agent_revshare_pct'] ) ) ),
+			'agent_cpa_usd'               => max( 0.0, min( 500.0, round( (float) ( $input['agent_cpa_usd'] ?? $cur['agent_cpa_usd'] ), 2 ) ) ),
+			'agent_levels'                => max( 1, min( 5, absint( $input['agent_levels'] ?? $cur['agent_levels'] ) ) ),
+			'kyc_required_payout_usd'     => max( 0.0, min( 50000.0, round( (float) ( $input['kyc_required_payout_usd'] ?? $cur['kyc_required_payout_usd'] ), 2 ) ) ),
+			'multi_account_block'         => ! empty( $input['multi_account_block'] ) ? 1 : 0,
+			'deposit_velocity_limit_hr'   => max( 1, min( 50, absint( $input['deposit_velocity_limit_hr'] ?? $cur['deposit_velocity_limit_hr'] ) ) ),
+			'audit_trail_enabled'         => ! empty( $input['audit_trail_enabled'] ) ? 1 : 0,
+			'updated_at'                  => current_time( 'mysql' ),
+			'updated_by'                  => ( $user && $user->exists() ) ? (string) $user->user_login : 'admin',
+		);
+
+		update_option( self::PLATFORM_CONFIG_OPTION, $next, false );
+		return $next;
+	}
+
+	/**
+	 * Métricas BI en vivo (GGR, NGR, rondas, tickets y jugadores registrados).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_platform_bi_metrics(): array {
+		global $wpdb;
+
+		$rounds_table  = self::table();
+		$tickets_table = $wpdb->prefix . 'sbp_tickets';
+
+		$cas_row = $wpdb->get_row(
+			"SELECT COUNT(*) AS cnt, COALESCE(SUM(stake_usd),0) AS stakes, COALESCE(SUM(payout_usd),0) AS payouts FROM {$rounds_table}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			ARRAY_A
+		);
+
+		$lot_row = array( 'cnt' => 0, 'stakes' => 0.0, 'payouts' => 0.0 );
+		$has_lot = (string) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tickets_table ) );
+		if ( $has_lot === $tickets_table ) {
+			$tmp = $wpdb->get_row(
+				"SELECT COUNT(*) AS cnt, COALESCE(SUM(stake),0) AS stakes, COALESCE(SUM(CASE WHEN status='won' THEN potential_payout ELSE 0 END),0) AS payouts FROM {$tickets_table}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				ARRAY_A
+			);
+			if ( is_array( $tmp ) ) {
+				$lot_row = $tmp;
+			}
+		}
+
+		$players_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->users}" );
+
+		$cas_stakes  = (float) ( $cas_row['stakes'] ?? 0 );
+		$cas_payouts = (float) ( $cas_row['payouts'] ?? 0 );
+		$lot_stakes  = (float) ( $lot_row['stakes'] ?? 0 );
+		$lot_payouts = (float) ( $lot_row['payouts'] ?? 0 );
+
+		$total_stakes  = $cas_stakes + $lot_stakes;
+		$total_payouts = $cas_payouts + $lot_payouts;
+		$ggr           = $total_stakes - $total_payouts;
+		$ngr           = $ggr * 0.88; // Neto estimado tras costos operativos/bonificación.
+
+		return array(
+			'rounds_count'    => (int) ( $cas_row['cnt'] ?? 0 ),
+			'lottery_tickets' => (int) ( $lot_row['cnt'] ?? 0 ),
+			'players_count'   => $players_count,
+			'total_stakes'    => round( $total_stakes, 2 ),
+			'total_payouts'   => round( $total_payouts, 2 ),
+			'ggr_usd'         => round( $ggr, 2 ),
+			'ngr_usd'         => round( $ngr, 2 ),
 		);
 	}
 }

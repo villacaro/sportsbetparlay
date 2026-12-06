@@ -12480,6 +12480,348 @@ html .sbp-cvip-ar-panel__frame .sbp-ar-cal__foot {
 }
 
 /* ==========================================================================
+   ECOSISTEMA & CONTROL DE PLATAFORMA CASINO VIP (5 PILARES · 15 MÓDULOS)
+   ========================================================================== */
+.sbp-cvip-plat__bar[hidden] {
+  display: none !important;
+}
+
+.sbp-cvip-bi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sbp-cvip-bi-kpi {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: #1C1334;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.sbp-cvip-bi-kpi span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9E93C0;
+}
+
+.sbp-cvip-bi-kpi strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.24rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+.sbp-cvip-bi-kpi strong.is-lime {
+  color: #A3E635;
+}
+
+.sbp-cvip-bi-kpi small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  color: #8B7EB0;
+}
+
+.sbp-cvip-plat-matrix {
+  background: #18102D;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  padding: 6px 20px;
+}
+
+.sbp-cvip-plat-row {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  align-items: start;
+}
+
+.sbp-cvip-plat-row:last-child {
+  border-bottom: 0;
+}
+
+.sbp-cvip-plat-kicker {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  color: #A3E635;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.sbp-cvip-plat-pillar h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.sbp-cvip-plat-pillar p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #9E93C0;
+}
+
+.sbp-cvip-plat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sbp-cvip-plat-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 14px;
+  background: #22183E;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+}
+
+.sbp-cvip-plat-card:hover {
+  background: #2A1E4D;
+  border-color: rgba(163, 230, 53, 0.45);
+  transform: translateY(-2px);
+}
+
+.sbp-cvip-plat-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sbp-cvip-plat-card h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.sbp-cvip-plat-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.sbp-cvip-plat-badge.is-live {
+  background: rgba(132, 204, 22, 0.16);
+  border: 1px solid rgba(163, 230, 53, 0.4);
+  color: #A3E635;
+}
+
+.sbp-cvip-plat-badge.is-cfg {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  color: #E9D5FF;
+}
+
+.sbp-cvip-plat-card p {
+  margin: 0 0 12px;
+  font-size: 0.77rem;
+  line-height: 1.5;
+  color: #B8AED2;
+  flex: 1;
+}
+
+.sbp-cvip-plat-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sbp-cvip-plat-act {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(163, 230, 53, 0.35);
+  background: rgba(132, 204, 22, 0.12);
+  color: #BEF264;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sbp-cvip-plat-act:hover {
+  background: #84CC16;
+  color: #0B1206;
+}
+
+.sbp-cvip-plat-link {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #CBD5E1;
+  text-decoration: none;
+}
+
+.sbp-cvip-plat-link:hover {
+  color: #A3E635;
+}
+
+/* Modal Configurador de Plataforma */
+.sbp-plat-modal-dialog {
+  max-width: 680px;
+  background: #1C1334 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #F8FAFC !important;
+}
+
+.sbp-plat-modal__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 18px;
+  background: #140D26;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sbp-plat-tab {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #2B224C;
+  color: #CBD5E1;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sbp-plat-tab.is-active {
+  background: linear-gradient(90deg, #84CC16 0%, #4D9F2B 100%);
+  border-color: #A3E635;
+  color: #0B1206;
+  font-weight: 900;
+}
+
+.sbp-plat-form {
+  padding: 18px;
+}
+
+.sbp-plat-pane[hidden] {
+  display: none !important;
+}
+
+.sbp-plat-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sbp-plat-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #CBD5E1;
+}
+
+.sbp-plat-fields input,
+.sbp-plat-fields select {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #140D26;
+  color: #FFFFFF;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.sbp-plat-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #231942;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  color: #E2E8F0;
+  cursor: pointer;
+}
+
+.sbp-plat-feedback {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.sbp-plat-feedback.is-ok {
+  background: rgba(132, 204, 22, 0.16);
+  border: 1px solid rgba(163, 230, 53, 0.42);
+  color: #BEF264;
+}
+
+.sbp-plat-feedback.is-err {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  color: #FECACA;
+}
+
+.sbp-plat-form__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+@media (max-width: 1180px) {
+  .sbp-cvip-plat-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .sbp-cvip-bi-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .sbp-cvip-plat-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sbp-cvip-bi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sbp-cvip-plat-matrix {
+    padding: 4px 12px;
+  }
+  .sbp-plat-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sbp-plat-form__foot {
+    flex-direction: column-reverse;
+  }
+  .sbp-plat-form__foot > button {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
    CASINO VIP 100% RESPONSIVE (MÓVIL, TABLET Y ESCRITORIO — CERO DESBORDE)
    ========================================================================== */
 .sbp-cvip-wrap {

@@ -27,30 +27,7 @@ if ( ! $is_admin_preview ) :
 				</div>
 			</section>
 		</div>
-		<!-- BARRA INFERIOR APP MÓVIL DEL CASINO (<= 720px) -->
-	<nav class="sbp-cvip-bnav" aria-label="Navegación inferior Casino">
-		<button type="button" class="sbp-cvip-bnav__item is-active" data-cas-filter="all">
-			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-			<span>Lobby</span>
-		</button>
-		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="slots">
-			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="14" rx="2"/><line x1="7.3" y1="5" x2="7.3" y2="19"/><line x1="12.6" y1="5" x2="12.6" y2="19"/></svg>
-			<span>Slots</span>
-		</button>
-		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="arrejuntao" data-cas-ar-mode="combinadas">
-			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="10" r="1.2"/><circle cx="16" cy="10" r="1.2"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg>
-			<span>Lotería</span>
-		</button>
-		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="deportes">
-			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 14.83 4.24 4.24"/></svg>
-			<span>Parley</span>
-		</button>
-		<button type="button" class="sbp-cvip-bnav__item" data-cas-filter="recargas">
-			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
-			<span>Recargas</span>
-		</button>
-	</nav>
-</main>
+	</main>
 	<?php
 	get_footer();
 	return;
@@ -63,6 +40,9 @@ $rate_bs        = class_exists( 'SBP_Treasury_Admin' ) ? SBP_Treasury_Admin::get
 $catalog        = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_catalog() : array();
 $tournaments    = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_tournaments() : array();
 $winners        = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_recent_winners( 12 ) : array();
+$plat_cfg       = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_platform_config() : array();
+$plat_bi        = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_platform_bi_metrics() : array();
+$admin_portal_u = home_url( '/administrativo/' );
 $hero_img       = get_template_directory_uri() . '/assets/images/casino/hero-casino-vip.jpg';
 $casino_reg_url = home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/casino/' ) ) );
 $casino_log_url = home_url( '/mi-cuenta/?redirect_to=' . rawurlencode( home_url( '/casino/' ) ) );
@@ -157,6 +137,7 @@ $render_poster = static function ( array $g ): void {
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="resultados">Resultados</button>
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="deportes">Parley</button>
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="recargas">Recargas</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="plataforma">Plataforma</button>
 	</nav>
 
 	<div class="sbp-cvip-drawer-backdrop" data-cas-drawer-backdrop hidden></div>
@@ -274,6 +255,14 @@ $render_poster = static function ( array $g ): void {
 						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
 					</span>
 					<span class="sbp-cvip-nav__txt">Recargas</span>
+					<span class="sbp-cvip-nav__chev"><?php echo $chev_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+				</button>
+
+				<button type="button" class="sbp-cvip-nav" data-cas-filter="plataforma">
+					<span class="sbp-cvip-nav__ico">
+						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+					</span>
+					<span class="sbp-cvip-nav__txt">Plataforma &amp; Control</span>
 					<span class="sbp-cvip-nav__chev"><?php echo $chev_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 				</button>
 			</div>
@@ -647,6 +636,270 @@ $render_poster = static function ( array $g ): void {
 				</div>
 			</section>
 
+			<!-- 7. ARQUITECTURA DE PLATAFORMA Y CONTROL INTEGRAL DEL CASINO (5 PILARES · 15 MÓDULOS) -->
+			<section class="sbp-cvip-sec sbp-cvip-plat" data-cas-section-block="plataforma">
+				<div class="sbp-cvip-ar-panel__bar sbp-cvip-plat__bar" data-cas-plat-solo-bar hidden>
+					<button type="button" class="sbp-cvip-cta-glass sbp-cvip-ar-back" data-cas-filter-jump="all">← Volver al Lobby Casino</button>
+					<div class="sbp-cvip-ar-panel__title">
+						<strong>PLATAFORMA CASINO · ARQUITECTURA Y CONTROL</strong>
+						<span>Núcleo, Contenido, Dinero, Crecimiento y Cumplimiento en vivo</span>
+					</div>
+					<div class="sbp-cvip-ar-panel__actions">
+						<button type="button" class="sbp-cvip-cta-lime sbp-cvip-cta-sm" data-cas-plat-open="limites">Configurar Reglas</button>
+						<a class="sbp-cvip-sec__more" href="<?php echo esc_url( $admin_portal_u ); ?>">Portal Admin ↗</a>
+					</div>
+				</div>
+
+				<div class="sbp-cvip-sec__head">
+					<div>
+						<h2>Ecosistema &amp; Control de Plataforma Casino</h2>
+						<span class="sbp-cvip-sec__sub">Núcleo, Contenido, Dinero, Crecimiento y Control en tiempo real</span>
+					</div>
+					<div style="display:flex;gap:8px;flex-wrap:wrap;">
+						<button type="button" class="sbp-cvip-cta-lime sbp-cvip-cta-sm" style="width:auto;" data-cas-plat-open="limites">⚙ Configurar Reglas</button>
+						<a class="sbp-cvip-sec__more" href="<?php echo esc_url( $admin_portal_u ); ?>">Portal Administrativo ↗</a>
+					</div>
+				</div>
+
+				<!-- KPIs BI EN VIVO (GGR / NGR / RONDAS / JUGADORES) -->
+				<div class="sbp-cvip-bi-strip">
+					<div class="sbp-cvip-bi-kpi">
+						<span>GGR Bruto</span>
+						<strong class="is-lime">$<?php echo esc_html( number_format( (float) ( $plat_bi['ggr_usd'] ?? 0 ), 2 ) ); ?></strong>
+						<small>Casino + Lotería</small>
+					</div>
+					<div class="sbp-cvip-bi-kpi">
+						<span>NGR Neto Est.</span>
+						<strong>$<?php echo esc_html( number_format( (float) ( $plat_bi['ngr_usd'] ?? 0 ), 2 ) ); ?></strong>
+						<small>Margen operativo</small>
+					</div>
+					<div class="sbp-cvip-bi-kpi">
+						<span>Rondas Casino</span>
+						<strong><?php echo esc_html( number_format( (int) ( $plat_bi['rounds_count'] ?? 0 ) ) ); ?></strong>
+						<small>RNG auditable</small>
+					</div>
+					<div class="sbp-cvip-bi-kpi">
+						<span>Tickets Lotería</span>
+						<strong><?php echo esc_html( number_format( (int) ( $plat_bi['lottery_tickets'] ?? 0 ) ) ); ?></strong>
+						<small>El Arrejuntao</small>
+					</div>
+					<div class="sbp-cvip-bi-kpi">
+						<span>Jugadores (+18)</span>
+						<strong><?php echo esc_html( number_format( (int) ( $plat_bi['players_count'] ?? 0 ) ) ); ?></strong>
+						<small>Cuentas activas</small>
+					</div>
+				</div>
+
+				<div class="sbp-cvip-plat-matrix">
+					<!-- PILAR 1: NÚCLEO -->
+					<div class="sbp-cvip-plat-row">
+						<div class="sbp-cvip-plat-pillar">
+							<span class="sbp-cvip-plat-kicker">NÚCLEO</span>
+							<h3>La columna vertebral</h3>
+							<p>Cuentas, saldos y la sala en la que trabaja tu equipo.</p>
+						</div>
+						<div class="sbp-cvip-plat-cards">
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Cuentas de jugadores</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Un perfil único por jugador: historial, segmentos, límites diarios ($<span data-plat-val="daily_deposit_limit_usd"><?php echo esc_html( number_format( (float) ( $plat_cfg['daily_deposit_limit_usd'] ?? 500 ), 0 ) ); ?></span>), enfriamiento (<span data-plat-val="cooling_off_hours"><?php echo esc_html( (string) ( $plat_cfg['cooling_off_hours'] ?? 24 ) ); ?></span>h), autoexclusión y rastro completo de actividad.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-plat-open="limites">Configurar límites</button>
+									<a class="sbp-cvip-plat-link" href="<?php echo esc_url( $admin_portal_u ); ?>">Ver clientes ↗</a>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Cartera</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Saldos en dinero real (USD / Bs.) y bonificaciones mantenidos separados; billetera única sin fisuras para Casino, El Arrejuntao y Deportes.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-filter-jump="recargas">Abrir Billetera</button>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Back office y roles</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Permisos granulares para soporte, finanzas y riesgo. Cada acción firmada, con marca temporal y exportable desde tu Portal Administrativo.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<a class="sbp-cvip-plat-link" href="<?php echo esc_url( $admin_portal_u ); ?>">Portal Administrativo ↗</a>
+								</div>
+							</article>
+						</div>
+					</div>
+
+					<!-- PILAR 2: CONTENIDO -->
+					<div class="sbp-cvip-plat-row">
+						<div class="sbp-cvip-plat-pillar">
+							<span class="sbp-cvip-plat-kicker">CONTENIDO</span>
+							<h3>Lo que ve el jugador</h3>
+							<p>El vestíbulo, las cuotas y la parte frontal las controlas tú.</p>
+						</div>
+						<div class="sbp-cvip-plat-cards">
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Agregación de juegos</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Tragamonedas, casino en vivo, juegos crash, mini juegos y El Arrejuntao mediante integración unificada y control por proveedor.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-filter-jump="slots">Ver catálogo</button>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Sportsbook</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Cuotas previas al partido y en vivo, generador de Parley, Mentor de Apuestas, márgenes personalizados y límites por liga o mercado.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-filter-jump="deportes">Abrir Parley</button>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Constructor de sitios y CMS</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Lobbies, banners, páginas deportivas y contenido SEO editables sin necesidad de código, con control de apertura pública/privada.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<a class="sbp-cvip-plat-link" href="<?php echo esc_url( admin_url() ); ?>">Administrar CMS ↗</a>
+								</div>
+							</article>
+						</div>
+					</div>
+
+					<!-- PILAR 3: DINERO -->
+					<div class="sbp-cvip-plat-row">
+						<div class="sbp-cvip-plat-pillar">
+							<span class="sbp-cvip-plat-kicker">DINERO</span>
+							<h3>Cobrar y sacar dinero</h3>
+							<p>Por la parte por la que los jugadores te juzgan.</p>
+						</div>
+						<div class="sbp-cvip-plat-cards">
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Orquestación de pagos</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Enrutamiento de Pago Móvil (BDV 0102 y Bancamiga 0172), respaldo automático entre bancos y acreditación rápida con guía paso a paso.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-filter-jump="recargas">Ver Pago Móvil</button>
+									<a class="sbp-cvip-plat-link" href="<?php echo esc_url( $admin_portal_u ); ?>">Bancos ↗</a>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Cajero y pagos</h4>
+									<span class="sbp-cvip-plat-badge is-cfg">REGLAS</span>
+								</div>
+								<p>Autoaprobación hasta $<span data-plat-val="auto_approve_payout_usd"><?php echo esc_html( number_format( (float) ( $plat_cfg['auto_approve_payout_usd'] ?? 100 ), 0 ) ); ?></span> con revisión manual por encima de $<span data-plat-val="manual_review_threshold_usd"><?php echo esc_html( number_format( (float) ( $plat_cfg['manual_review_threshold_usd'] ?? 250 ), 0 ) ); ?></span>, colas de pago y límites por agente.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-plat-open="cajero">Editar umbrales</button>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Finanzas y conciliación</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Facturas electrónicas, comisiones Pago Móvil, movimientos bancarios y estados de cuenta por cliente exportables en PDF y CSV.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<a class="sbp-cvip-plat-link" href="<?php echo esc_url( $admin_portal_u ); ?>">Ver conciliación ↗</a>
+								</div>
+							</article>
+						</div>
+					</div>
+
+					<!-- PILAR 4: CRECIMIENTO -->
+					<div class="sbp-cvip-plat-row">
+						<div class="sbp-cvip-plat-pillar">
+							<span class="sbp-cvip-plat-kicker">CRECIMIENTO</span>
+							<h3>Recuperarlos</h3>
+							<p>Adquisiciones, bonificaciones y las personas que te envían tráfico.</p>
+						</div>
+						<div class="sbp-cvip-plat-cards">
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Motor de bonificación</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Bienvenida (<span data-plat-val="welcome_bonus_pct"><?php echo esc_html( (string) ( $plat_cfg['welcome_bonus_pct'] ?? 100 ) ); ?></span>%), cashback (<span data-plat-val="cashback_pct"><?php echo esc_html( (string) ( $plat_cfg['cashback_pct'] ?? 10 ) ); ?></span>%), <span data-plat-val="free_spins_welcome"><?php echo esc_html( (string) ( $plat_cfg['free_spins_welcome'] ?? 50 ) ); ?></span> giros gratis y torneos Rally con rollover ×<span data-plat-val="bonus_rollover_x"><?php echo esc_html( (string) ( $plat_cfg['bonus_rollover_x'] ?? 15 ) ); ?></span>.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-plat-open="bonos">Editar bonos</button>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>CRM y viajes</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Segmentación por frecuencia real de apuesta (Muy frecuente, Frecuente, Ocasional) con envío automático de facturas y avisos por Correo y WhatsApp.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<a class="sbp-cvip-plat-link" href="<?php echo esc_url( $admin_portal_u ); ?>">Ver frecuencias ↗</a>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Afiliados y agentes</h4>
+									<span class="sbp-cvip-plat-badge is-cfg">REGLAS</span>
+								</div>
+								<p>Árboles de agentes <strong style="text-transform:uppercase;color:#A3E635;" data-plat-val="agent_model"><?php echo esc_html( (string) ( $plat_cfg['agent_model'] ?? 'revshare' ) ); ?></strong> (<span data-plat-val="agent_revshare_pct"><?php echo esc_html( (string) ( $plat_cfg['agent_revshare_pct'] ?? 30 ) ); ?></span>% / $<span data-plat-val="agent_cpa_usd"><?php echo esc_html( number_format( (float) ( $plat_cfg['agent_cpa_usd'] ?? 15 ), 0 ) ); ?></span> CPA) hasta <span data-plat-val="agent_levels"><?php echo esc_html( (string) ( $plat_cfg['agent_levels'] ?? 3 ) ); ?></span> niveles para distribución en Latinoamérica.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-plat-open="bonos">Configurar agentes</button>
+								</div>
+							</article>
+						</div>
+					</div>
+
+					<!-- PILAR 5: CONTROL -->
+					<div class="sbp-cvip-plat-row">
+						<div class="sbp-cvip-plat-pillar">
+							<span class="sbp-cvip-plat-kicker">CONTROL</span>
+							<h3>Mantenerse alejado de los líos</h3>
+							<p>Cumplimiento, fraude y los números detrás de ambos.</p>
+						</div>
+						<div class="sbp-cvip-plat-cards">
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>KYC y AML</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Verificación obligatoria +18 (Cédula / RIF), KYC en retiros desde $<span data-plat-val="kyc_required_payout_usd"><?php echo esc_html( number_format( (float) ( $plat_cfg['kyc_required_payout_usd'] ?? 100 ), 0 ) ); ?></span>, control de origen de fondos y pista de auditoría verificable.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-plat-open="riesgo">Reglas KYC/AML</button>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Riesgo y fraude</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>Detección de múltiples cuentas, protección anti-abuso de bonos, límite de velocidad (<span data-plat-val="deposit_velocity_limit_hr"><?php echo esc_html( (string) ( $plat_cfg['deposit_velocity_limit_hr'] ?? 5 ) ); ?></span> dep./hora) y banderas de contracargo.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<button type="button" class="sbp-cvip-plat-act" data-cas-plat-open="riesgo">Reglas de riesgo</button>
+								</div>
+							</article>
+							<article class="sbp-cvip-plat-card">
+								<div class="sbp-cvip-plat-card__top">
+									<h4>Informes y BI</h4>
+									<span class="sbp-cvip-plat-badge is-live">ACTIVO</span>
+								</div>
+								<p>GGR y NGR por vertical (Casino y Lotería), volumen por cliente, frecuencia de apuesta, exportaciones PDF/CSV y API REST de lectura.</p>
+								<div class="sbp-cvip-plat-card__foot">
+									<a class="sbp-cvip-plat-link" href="<?php echo esc_url( $admin_portal_u ); ?>">Abrir Monitor BI ↗</a>
+								</div>
+							</article>
+						</div>
+					</div>
+				</div>
+			</section>
+
 			<div class="sbp-cvip-empty" data-cas-empty hidden>
 				No encontramos juegos con ese criterio. <button type="button" class="sbp-cvip-sec__more" data-cas-filter-jump="all">Mostrar todo el catálogo</button>
 			</div>
@@ -703,6 +956,80 @@ $render_poster = static function ( array $g ): void {
 					<button type="button" class="sbp-cvip-cta-lime sbp-cas-play-btn" data-cas-play-btn>JUGAR</button>
 				</div>
 			</div>
+		</div>
+	</div>
+
+	<!-- MODAL CONFIGURADOR DE PLATAFORMA CASINO VIP (SOLO ADMIN) -->
+	<div class="sbp-cas-modal" data-sbp-platform-modal hidden role="dialog" aria-modal="true" aria-labelledby="sbp-plat-modal-title">
+		<div class="sbp-cas-modal__backdrop" data-plat-modal-close></div>
+		<div class="sbp-cas-modal__dialog sbp-plat-modal-dialog">
+			<div class="sbp-cas-modal__head">
+				<div>
+					<h2 id="sbp-plat-modal-title" style="margin:0;font-size:1.05rem;color:#FFFFFF;">Configurador de Plataforma Casino VIP</h2>
+					<small style="color:#B8AED2;">Reglas operativas con firma de auditoría en tiempo real</small>
+				</div>
+				<button type="button" class="sbp-cas-modal__close" data-plat-modal-close aria-label="Cerrar">&times;</button>
+			</div>
+
+			<div class="sbp-plat-modal__tabs">
+				<button type="button" class="sbp-plat-tab is-active" data-plat-tab="limites">Límites &amp; Núcleo</button>
+				<button type="button" class="sbp-plat-tab" data-plat-tab="cajero">Cajero &amp; Pagos</button>
+				<button type="button" class="sbp-plat-tab" data-plat-tab="bonos">Bonos &amp; Agentes</button>
+				<button type="button" class="sbp-plat-tab" data-plat-tab="riesgo">KYC, AML &amp; Riesgo</button>
+			</div>
+
+			<form class="sbp-plat-form" data-sbp-platform-form>
+				<div class="sbp-plat-pane" data-plat-pane="limites">
+					<div class="sbp-plat-fields">
+						<label>Límite diario de depósito por jugador ($ USD)<input type="number" step="10" min="10" name="daily_deposit_limit_usd" value="<?php echo esc_attr( (string) ( $plat_cfg['daily_deposit_limit_usd'] ?? 500 ) ); ?>" /></label>
+						<label>Período de enfriamiento / cooling-off (horas)<input type="number" step="1" min="1" max="720" name="cooling_off_hours" value="<?php echo esc_attr( (string) ( $plat_cfg['cooling_off_hours'] ?? 24 ) ); ?>" /></label>
+					</div>
+					<label class="sbp-plat-check"><input type="checkbox" name="self_exclusion_enabled" value="1" <?php checked( ! empty( $plat_cfg['self_exclusion_enabled'] ) ); ?> /> Habilitar autoexclusión voluntaria (+18) desde Mi Cuenta</label>
+				</div>
+
+				<div class="sbp-plat-pane" data-plat-pane="cajero" hidden>
+					<div class="sbp-plat-fields">
+						<label>Autoaprobación de retiros hasta ($ USD)<input type="number" step="5" min="0" name="auto_approve_payout_usd" value="<?php echo esc_attr( (string) ( $plat_cfg['auto_approve_payout_usd'] ?? 100 ) ); ?>" /></label>
+						<label>Revisión manual obligatoria desde ($ USD)<input type="number" step="10" min="10" name="manual_review_threshold_usd" value="<?php echo esc_attr( (string) ( $plat_cfg['manual_review_threshold_usd'] ?? 250 ) ); ?>" /></label>
+					</div>
+					<label class="sbp-plat-check"><input type="checkbox" name="payment_cascade_enabled" value="1" <?php checked( ! empty( $plat_cfg['payment_cascade_enabled'] ) ); ?> /> Cascada automática entre BDV (0102) y Bancamiga (0172) si falla un banco</label>
+				</div>
+
+				<div class="sbp-plat-pane" data-plat-pane="bonos" hidden>
+					<div class="sbp-plat-fields">
+						<label>Bono de Bienvenida (%)<input type="number" step="5" min="0" max="300" name="welcome_bonus_pct" value="<?php echo esc_attr( (string) ( $plat_cfg['welcome_bonus_pct'] ?? 100 ) ); ?>" /></label>
+						<label>Rollover de Bonificación (×)<input type="number" step="1" min="1" max="60" name="bonus_rollover_x" value="<?php echo esc_attr( (string) ( $plat_cfg['bonus_rollover_x'] ?? 15 ) ); ?>" /></label>
+						<label>Cashback Semanal (%)<input type="number" step="1" min="0" max="50" name="cashback_pct" value="<?php echo esc_attr( (string) ( $plat_cfg['cashback_pct'] ?? 10 ) ); ?>" /></label>
+						<label>Giros Gratis de Bienvenida<input type="number" step="5" min="0" max="500" name="free_spins_welcome" value="<?php echo esc_attr( (string) ( $plat_cfg['free_spins_welcome'] ?? 50 ) ); ?>" /></label>
+						<label>Modelo de Afiliados / Agentes
+							<select name="agent_model">
+								<option value="revshare" <?php selected( (string) ( $plat_cfg['agent_model'] ?? 'revshare' ), 'revshare' ); ?>>RevShare (% sobre NGR)</option>
+								<option value="cpa" <?php selected( (string) ( $plat_cfg['agent_model'] ?? 'revshare' ), 'cpa' ); ?>>CPA (Pago fijo por jugador)</option>
+								<option value="hibrido" <?php selected( (string) ( $plat_cfg['agent_model'] ?? 'revshare' ), 'hibrido' ); ?>>Híbrido (RevShare + CPA)</option>
+							</select>
+						</label>
+						<label>Comisión RevShare Agentes (%)<input type="number" step="1" min="5" max="60" name="agent_revshare_pct" value="<?php echo esc_attr( (string) ( $plat_cfg['agent_revshare_pct'] ?? 30 ) ); ?>" /></label>
+						<label>Bono CPA por jugador ($ USD)<input type="number" step="1" min="0" max="500" name="agent_cpa_usd" value="<?php echo esc_attr( (string) ( $plat_cfg['agent_cpa_usd'] ?? 15 ) ); ?>" /></label>
+						<label>Niveles de Árbol de Agentes (1 – 5)<input type="number" step="1" min="1" max="5" name="agent_levels" value="<?php echo esc_attr( (string) ( $plat_cfg['agent_levels'] ?? 3 ) ); ?>" /></label>
+					</div>
+				</div>
+
+				<div class="sbp-plat-pane" data-plat-pane="riesgo" hidden>
+					<div class="sbp-plat-fields">
+						<label>KYC documental obligatorio para retiros desde ($ USD)<input type="number" step="10" min="0" name="kyc_required_payout_usd" value="<?php echo esc_attr( (string) ( $plat_cfg['kyc_required_payout_usd'] ?? 100 ) ); ?>" /></label>
+						<label>Límite de velocidad de depósitos por hora<input type="number" step="1" min="1" max="50" name="deposit_velocity_limit_hr" value="<?php echo esc_attr( (string) ( $plat_cfg['deposit_velocity_limit_hr'] ?? 5 ) ); ?>" /></label>
+					</div>
+					<label class="sbp-plat-check"><input type="checkbox" name="multi_account_block" value="1" <?php checked( ! empty( $plat_cfg['multi_account_block'] ) ); ?> /> Bloquear detección de múltiples cuentas / misma cédula o dispositivo</label>
+					<label class="sbp-plat-check"><input type="checkbox" name="audit_trail_enabled" value="1" <?php checked( ! empty( $plat_cfg['audit_trail_enabled'] ) ); ?> /> Registrar pista de auditoría firmada para cada cambio operativo</label>
+				</div>
+
+				<div class="sbp-plat-feedback" data-plat-feedback hidden></div>
+
+				<div class="sbp-plat-form__foot">
+					<button type="button" class="sbp-cvip-cta-glass" data-plat-modal-close>Cerrar</button>
+					<button type="submit" class="sbp-cvip-cta-lime" data-plat-save-btn>Guardar Reglas de Plataforma</button>
+				</div>
+			</form>
 		</div>
 	</div>
 	<!-- BARRA INFERIOR APP MÓVIL DEL CASINO (<= 720px) -->

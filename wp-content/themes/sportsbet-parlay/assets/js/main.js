@@ -2153,7 +2153,9 @@
     const arToTaquillaBtn = casLobby.querySelector('[data-cas-ar-to-taquilla]');
     const depPanel = casLobby.querySelector('[data-cas-section-block="deportes"]');
     const recPanel = casLobby.querySelector('[data-cas-section-block="recargas"]');
-    const INTERNAL_PANELS = ['arrejuntao', 'deportes', 'recargas'];
+    const platPanel = casLobby.querySelector('[data-cas-section-block="plataforma"]');
+    const platSoloBar = casLobby.querySelector('[data-cas-plat-solo-bar]');
+    const INTERNAL_PANELS = ['arrejuntao', 'deportes', 'recargas', 'plataforma'];
 
     function activateEmbeddedArrejuntao(mode) {
       if (!arPanel) return;
@@ -2225,6 +2227,7 @@
       if (arPanel) arPanel.hidden = activeFilter !== 'arrejuntao';
       if (depPanel) depPanel.hidden = activeFilter !== 'deportes';
       if (recPanel) recPanel.hidden = activeFilter !== 'recargas';
+      if (platSoloBar) platSoloBar.hidden = activeFilter !== 'plataforma';
 
       if (isInternal) {
         secBlocks.forEach((blk) => {
@@ -2259,6 +2262,10 @@
 
       secBlocks.forEach((blk) => {
         const bKey = blk.getAttribute('data-cas-section-block') || '';
+        if (bKey === 'plataforma') {
+          blk.style.display = (activeFilter === 'all' && !q) ? '' : 'none';
+          return;
+        }
         if (INTERNAL_PANELS.includes(bKey)) {
           blk.style.display = 'none';
           return;
@@ -2802,6 +2809,100 @@
       }
 
       renderBetslip();
+    }
+
+    // 7d. Configurador Interactivo de Plataforma Casino VIP (Límites, Cajero, Bonos, Agentes, KYC/AML y Riesgo).
+    const platModal = casLobby.querySelector('[data-sbp-platform-modal]');
+    if (platModal) {
+      const platTabs = Array.from(platModal.querySelectorAll('[data-plat-tab]'));
+      const platPanes = Array.from(platModal.querySelectorAll('[data-plat-pane]'));
+      const platForm = platModal.querySelector('[data-sbp-platform-form]');
+      const platFb = platModal.querySelector('[data-plat-feedback]');
+      const platSaveBtn = platModal.querySelector('[data-plat-save-btn]');
+
+      function switchPlatTab(key) {
+        const target = key || 'limites';
+        platTabs.forEach((t) => t.classList.toggle('is-active', t.getAttribute('data-plat-tab') === target));
+        platPanes.forEach((p) => { p.hidden = p.getAttribute('data-plat-pane') !== target; });
+      }
+
+      function openPlatModal(tabKey) {
+        switchPlatTab(tabKey || 'limites');
+        if (platFb) platFb.hidden = true;
+        platModal.hidden = false;
+        document.body.classList.add('sbp-no-scroll');
+      }
+
+      function closePlatModal() {
+        platModal.hidden = true;
+        document.body.classList.remove('sbp-no-scroll');
+      }
+
+      casLobby.querySelectorAll('[data-cas-plat-open]').forEach((btn) => {
+        btn.addEventListener('click', () => openPlatModal(btn.getAttribute('data-cas-plat-open') || 'limites'));
+      });
+      platModal.querySelectorAll('[data-plat-modal-close]').forEach((b) => b.addEventListener('click', closePlatModal));
+      platTabs.forEach((t) => t.addEventListener('click', () => switchPlatTab(t.getAttribute('data-plat-tab'))));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !platModal.hidden) closePlatModal();
+      });
+
+      if (platForm) {
+        platForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(platForm);
+          const payload = {
+            daily_deposit_limit_usd: parseFloat(fd.get('daily_deposit_limit_usd') || '500'),
+            cooling_off_hours: parseInt(fd.get('cooling_off_hours') || '24', 10),
+            self_exclusion_enabled: platForm.querySelector('[name="self_exclusion_enabled"]')?.checked ? 1 : 0,
+            auto_approve_payout_usd: parseFloat(fd.get('auto_approve_payout_usd') || '100'),
+            manual_review_threshold_usd: parseFloat(fd.get('manual_review_threshold_usd') || '250'),
+            payment_cascade_enabled: platForm.querySelector('[name="payment_cascade_enabled"]')?.checked ? 1 : 0,
+            welcome_bonus_pct: parseInt(fd.get('welcome_bonus_pct') || '100', 10),
+            bonus_rollover_x: parseInt(fd.get('bonus_rollover_x') || '15', 10),
+            cashback_pct: parseInt(fd.get('cashback_pct') || '10', 10),
+            free_spins_welcome: parseInt(fd.get('free_spins_welcome') || '50', 10),
+            agent_model: String(fd.get('agent_model') || 'revshare'),
+            agent_revshare_pct: parseInt(fd.get('agent_revshare_pct') || '30', 10),
+            agent_cpa_usd: parseFloat(fd.get('agent_cpa_usd') || '15'),
+            agent_levels: parseInt(fd.get('agent_levels') || '3', 10),
+            kyc_required_payout_usd: parseFloat(fd.get('kyc_required_payout_usd') || '100'),
+            deposit_velocity_limit_hr: parseInt(fd.get('deposit_velocity_limit_hr') || '5', 10),
+            multi_account_block: platForm.querySelector('[name="multi_account_block"]')?.checked ? 1 : 0,
+            audit_trail_enabled: platForm.querySelector('[name="audit_trail_enabled"]')?.checked ? 1 : 0,
+          };
+
+          if (platSaveBtn) { platSaveBtn.disabled = true; platSaveBtn.textContent = 'Guardando...'; }
+          try {
+            const res = await fetch(`${cfg.restUrl}casino/platform-config`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce || '' },
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.message || 'No se pudo guardar la configuración.');
+            const saved = data.config || payload;
+            Object.keys(saved).forEach((k) => {
+              casLobby.querySelectorAll(`[data-plat-val="${k}"]`).forEach((el) => {
+                el.textContent = String(saved[k]);
+              });
+            });
+            if (platFb) {
+              platFb.hidden = false;
+              platFb.className = 'sbp-plat-feedback is-ok';
+              platFb.textContent = `✓ ${data.message || 'Reglas guardadas correctamente.'}`;
+            }
+          } catch (err) {
+            if (platFb) {
+              platFb.hidden = false;
+              platFb.className = 'sbp-plat-feedback is-err';
+              platFb.textContent = err.message || 'Error al guardar.';
+            }
+          } finally {
+            if (platSaveBtn) { platSaveBtn.disabled = false; platSaveBtn.textContent = 'Guardar Reglas de Plataforma'; }
+          }
+        });
+      }
     }
   }
 
