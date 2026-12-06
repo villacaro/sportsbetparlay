@@ -22,12 +22,12 @@ $init_broadcast = SBP_Commentators::generate_broadcast( 'futbol', 'live' );
 			<div class="sbp-live-hero-modern__left">
 				<span class="sbp-live-pill-modern">
 					<span class="sbp-live-dot" style="background:#fff;"></span>
-					TRANSMISIÓN EN VIVO · <?php echo esc_html( (string) $live_now_count ); ?> EVENTOS ACTIVOS
+					MARCADORES EN VIVO · <?php echo esc_html( (string) $live_now_count ); ?> EVENTOS ACTIVOS
 				</span>
 				<h2 style="margin:12px 0 6px;font-family:var(--sbp-font-display);font-size:clamp(1.75rem,3vw,2.35rem);text-transform:uppercase;letter-spacing:0.02em;line-height:1.1;">
 					Centro Deportivo En Vivo
 				</h2>
-				<p>Marcadores al instante, resultados oficiales por liga y cabina con 2 comentaristas especialistas narrando antes, durante y después de cada partido.</p>
+				<p>Marcadores al instante, resultados oficiales por liga y análisis en tiempo real con especialistas antes, durante y después de cada partido.</p>
 			</div>
 			<div class="sbp-live-hero-modern__right">
 				<img src="<?php echo esc_url( $logo_url ); ?>" alt="Sportsbet Parlay" class="sbp-live-hero-modern__logo" />
@@ -45,10 +45,6 @@ $init_broadcast = SBP_Commentators::generate_broadcast( 'futbol', 'live' );
 					<p class="sbp-studio__sub" data-studio-match>
 						<?php echo esc_html( $init_broadcast['match']['liga'] . ' · ' . $init_broadcast['match']['title'] . ' (' . $init_broadcast['match']['marcador'] . ')' ); ?>
 					</p>
-				</div>
-				<div class="sbp-studio__audio-controls">
-					<button type="button" class="sbp-btn sbp-btn--primary" data-studio-play>Escuchar Narración en Vivo</button>
-					<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-studio-stop hidden>Detener Audio</button>
 				</div>
 			</div>
 

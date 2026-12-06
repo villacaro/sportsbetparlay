@@ -32,9 +32,9 @@ $sports         = array(
 		<div class="sbp-live-hero-modern" style="background-image:url('<?php echo esc_url( $stadium_bg ); ?>');">
 			<div class="sbp-live-hero-modern__overlay">
 				<div class="sbp-live-hero-modern__left">
-					<span class="sbp-live-pill-modern"><span class="sbp-live-dot" style="background:#fff;"></span> TRANSMISIÓN EN VIVO · <?php echo esc_html( (string) $live_now_count ); ?> EVENTOS ACTIVOS</span>
+					<span class="sbp-live-pill-modern"><span class="sbp-live-dot" style="background:#fff;"></span> MARCADORES EN VIVO · <?php echo esc_html( (string) $live_now_count ); ?> EVENTOS ACTIVOS</span>
 					<h1>Centro Deportivo En Vivo</h1>
-					<p>Marcadores al instante, resultados oficiales por liga y cabina con 2 comentaristas especialistas narrando antes, durante y después de cada partido.</p>
+					<p>Marcadores al instante, resultados oficiales por liga y análisis en tiempo real con especialistas antes, durante y después de cada partido.</p>
 				</div>
 				<div class="sbp-live-hero-modern__right">
 					<img src="<?php echo esc_url( $logo_url ); ?>" alt="Sportsbet Parlay" class="sbp-live-hero-modern__logo" />
@@ -52,10 +52,6 @@ $sports         = array(
 						<p class="sbp-studio__sub" data-studio-match>
 							<?php echo esc_html( $init_broadcast['match']['liga'] . ' · ' . $init_broadcast['match']['title'] . ' (' . $init_broadcast['match']['marcador'] . ')' ); ?>
 						</p>
-					</div>
-					<div class="sbp-studio__audio-controls">
-						<button type="button" class="sbp-btn sbp-btn--primary" data-studio-play>Escuchar Narración en Vivo</button>
-						<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-studio-stop hidden>Detener Audio</button>
 					</div>
 				</div>
 
@@ -160,13 +156,6 @@ $sports         = array(
 						<div class="sbp-score"><?php echo esc_html( $m['marcador'] ?: 'VS' ); ?></div>
 						<div class="sbp-team sbp-team--away"><?php echo esc_html( $m['visitante'] ); ?></div>
 					</div>
-					<?php if ( ! empty( $m['stream_url'] ) && 'en_vivo' === $m['estado'] ) : ?>
-						<div class="sbp-match-card__foot">
-							<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( $m['stream_url'] ); ?>">
-								▶ Seguir transmisión / minuto a minuto
-							</a>
-						</div>
-					<?php endif; ?>
 				</article>
 			<?php endforeach; ?>
 		<?php endif; ?>
