@@ -237,6 +237,13 @@ $u_delivery    = (string) ( $payer_profile['invoice_delivery'] ?? 'both' );
 $u_deliv_lbl   = class_exists( 'SBP_Lottery_Invoices' ) ? SBP_Lottery_Invoices::delivery_label( $u_delivery ) : 'Correo electrónico y WhatsApp';
 $u_code        = (string) ( $payer_profile['user_code'] ?? ( 'USR-' . str_pad( (string) $user->ID, 5, '0', STR_PAD_LEFT ) ) );
 $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
+$bank_cfg      = class_exists( 'SBP_Treasury_Admin' ) ? SBP_Treasury_Admin::get_bank_config() : array();
+$bdv_label     = (string) ( $bank_cfg['bdv_label'] ?? 'BANCO DE VENEZUELA (0102) PAGO A COMERCIOS' );
+$bdv_phone     = (string) ( $bank_cfg['bdv_phone'] ?? '0412-0000102' );
+$bdv_rif       = (string) ( $bank_cfg['bdv_rif'] ?? 'J-40618734-8' );
+$bm_label      = (string) ( $bank_cfg['bm_label'] ?? 'BANCAMIGA (0172) PAGO MÓVIL COMERCIOS' );
+$bm_phone      = (string) ( $bank_cfg['bm_phone'] ?? '0414-0000172' );
+$bm_rif        = (string) ( $bank_cfg['bm_rif'] ?? 'J-40618734-8' );
 ?>
 <section class="sbp-account" data-sbp-account>
 	<?php if ( $msg_ok ) : ?>
@@ -280,6 +287,11 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 				<button type="button" class="sbp-acc-nav-btn" data-open-onboarding-wizard>
 					<span>⚙️</span> Configurar cuenta
 				</button>
+				<?php if ( current_user_can( 'sbp_manage_payments' ) || current_user_can( 'manage_options' ) ) : ?>
+					<a class="sbp-acc-nav-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-clients' ) ); ?>" style="border-color:rgba(200,29,119,0.35);color:var(--sbp-magenta);">
+						<span>🏦</span> Administrativo (Clientes / Banco)
+					</a>
+				<?php endif; ?>
 				<a class="sbp-acc-nav-btn sbp-acc-nav-btn--logout" href="<?php echo esc_url( wp_logout_url( home_url( '/mi-cuenta/' ) ) ); ?>">
 					<span>🚪</span> Cerrar sesión
 				</a>
@@ -320,12 +332,12 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 					<!-- SUB-TAB DEPÓSITO -->
 					<div data-pay-pane="deposito">
 						<div class="sbp-bank-tiles" role="group" aria-label="Selecciona banco para Pago Móvil">
-							<button type="button" class="sbp-bank-tile is-active" data-bank-pick="bdv" data-bank-name="BANCO DE VENEZUELA (0102) PAGO A COMERCIOS" data-bank-phone="0412-0000102" data-bank-rif="J-40618734-8" data-bank-method="Banco de Venezuela">
+							<button type="button" class="sbp-bank-tile is-active" data-bank-pick="bdv" data-bank-name="<?php echo esc_attr( $bdv_label ); ?>" data-bank-phone="<?php echo esc_attr( $bdv_phone ); ?>" data-bank-rif="<?php echo esc_attr( $bdv_rif ); ?>" data-bank-method="Banco de Venezuela">
 								<span class="sbp-bank-tile__badge sbp-bank-tile__badge--bdv">BDV</span>
 								<strong>Banco de Venezuela</strong>
 								<small>Pago Móvil (0102)</small>
 							</button>
-							<button type="button" class="sbp-bank-tile" data-bank-pick="bancamiga" data-bank-name="BANCAMIGA (0172) PAGO MÓVIL COMERCIOS" data-bank-phone="0414-0000172" data-bank-rif="J-40618734-8" data-bank-method="Bancamiga">
+							<button type="button" class="sbp-bank-tile" data-bank-pick="bancamiga" data-bank-name="<?php echo esc_attr( $bm_label ); ?>" data-bank-phone="<?php echo esc_attr( $bm_phone ); ?>" data-bank-rif="<?php echo esc_attr( $bm_rif ); ?>" data-bank-method="Bancamiga">
 								<span class="sbp-bank-tile__badge sbp-bank-tile__badge--bm">BM</span>
 								<strong>Bancamiga</strong>
 								<small>Pago Móvil (0172)</small>
@@ -336,21 +348,21 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 							<div class="sbp-copy-row">
 								<div>
 									<small>Banco</small>
-									<strong data-bank-show-name>BANCO DE VENEZUELA (0102) PAGO A COMERCIOS</strong>
+									<strong data-bank-show-name><?php echo esc_html( $bdv_label ); ?></strong>
 								</div>
 								<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-name]" title="Copiar banco">📋</button>
 							</div>
 							<div class="sbp-copy-row">
 								<div>
 									<small>Nro. Teléfono</small>
-									<strong data-bank-show-phone>0412-0000102</strong>
+									<strong data-bank-show-phone><?php echo esc_html( $bdv_phone ); ?></strong>
 								</div>
 								<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-phone]" title="Copiar teléfono">📋</button>
 							</div>
 							<div class="sbp-copy-row">
 								<div>
 									<small>Cédula / RIF</small>
-									<strong data-bank-show-rif>J-40618734-8</strong>
+									<strong data-bank-show-rif><?php echo esc_html( $bdv_rif ); ?></strong>
 								</div>
 								<button type="button" class="sbp-copy-icon-btn" data-copy-target="[data-bank-show-rif]" title="Copiar RIF">📋</button>
 							</div>

@@ -121,7 +121,7 @@ final class SBP_Payments {
 	 *
 	 * @return bool|WP_Error
 	 */
-	public static function resolve_pending_transaction( int $tx_id, string $decision ) {
+	public static function resolve_pending_transaction( int $tx_id, string $decision, string $bank_ref_override = '', ?float $custom_comm_pct = null ) {
 		global $wpdb;
 
 		if ( ! current_user_can( 'sbp_manage_payments' ) && ! current_user_can( 'manage_options' ) ) {
@@ -240,6 +240,12 @@ final class SBP_Payments {
 			}
 
 			$wpdb->query( 'COMMIT' );
+
+			// Registrar automáticamente en el Libro Bancario con comisión Pago Móvil si fue aprobada.
+			if ( 'approve' === $decision && class_exists( 'SBP_Treasury_Admin' ) && is_array( $tx ) ) {
+				SBP_Treasury_Admin::record_from_approved_wallet_tx( $tx, $bank_ref_override, $custom_comm_pct );
+			}
+
 			return true;
 		} catch ( Throwable $e ) {
 			$wpdb->query( 'ROLLBACK' );

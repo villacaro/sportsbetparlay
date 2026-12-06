@@ -154,6 +154,10 @@ img {
   width: 100%;
 }
 
+.sbp-btn[hidden] {
+  display: none !important;
+}
+
 .sbp-badge {
   display: inline-flex;
   align-items: center;

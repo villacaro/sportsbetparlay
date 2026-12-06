@@ -64,6 +64,7 @@ require_once SBP_CORE_PATH . 'modules/sports/news-sync.php';
 // Módulos Fase 1B: Billetera Única y Loterías.
 require_once SBP_CORE_PATH . 'modules/wallet/class-wallet.php';
 require_once SBP_CORE_PATH . 'modules/wallet/payments.php';
+require_once SBP_CORE_PATH . 'modules/wallet/class-treasury.php';
 require_once SBP_CORE_PATH . 'modules/lottery/cpt-draws.php';
 require_once SBP_CORE_PATH . 'modules/lottery/class-invoices.php';
 require_once SBP_CORE_PATH . 'modules/lottery/class-tickets.php';
@@ -107,6 +108,16 @@ final class SBP_Core {
 		add_action( 'send_headers', array( $this, 'send_nocache_headers_for_dynamic_routes' ) );
 		add_action( 'admin_post_nopriv_sbp_frontend_register', array( $this, 'handle_frontend_registration' ) );
 		add_action( 'admin_post_sbp_frontend_register', array( $this, 'handle_frontend_registration' ) );
+		add_action( 'after_setup_theme', array( $this, 'hide_admin_bar_for_players' ) );
+	}
+
+	/**
+	 * Oculta la barra negra superior de WordPress a jugadores estándar (`sbp_jugador`).
+	 */
+	public function hide_admin_bar_for_players(): void {
+		if ( is_user_logged_in() && ! current_user_can( 'edit_posts' ) && ! current_user_can( 'sbp_manage_lottery' ) ) {
+			show_admin_bar( false );
+		}
 	}
 
 	/**
@@ -119,6 +130,7 @@ final class SBP_Core {
 		SBP_Lottery_CPT::init();
 		SBP_Lottery_Invoices::init();
 		SBP_Payments::init();
+		SBP_Treasury_Admin::init();
 		SBP_Lottery_Admin::init();
 		SBP_Casino_CPT::init();
 	}

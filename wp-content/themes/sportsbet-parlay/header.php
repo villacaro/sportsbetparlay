@@ -201,6 +201,9 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 				</span>
 			</div>
 			<div class="sbp-admin-social-bar__right">
+				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-clients' ) ); ?>">
+					🏦 Clientes y Banco
+				</a>
 				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-social-autoposter' ) ); ?>">
 					Configurar X / IG
 				</a>
