@@ -430,14 +430,19 @@ final class SBP_Lottery_CPT {
 	 * @return array{date: string, slots: array<int, array<string, mixed>>, live_api: bool}
 	 */
 	public static function get_official_arrejuntao_results( string $date = '' ): array {
-		$tz = new DateTimeZone( 'America/Caracas' );
+		$tz    = new DateTimeZone( 'America/Caracas' );
+		$today = ( new DateTimeImmutable( 'now', $tz ) )->format( 'Y-m-d' );
 		if ( '' === $date || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
-			$date = ( new DateTimeImmutable( 'now', $tz ) )->format( 'Y-m-d' );
+			$date = $today;
+		}
+		if ( $date > $today ) {
+			$date = $today;
 		}
 
-		$cache_key = 'sbp_arrejuntao_v2_' . sanitize_key( $date );
+		$cache_key = 'sbp_arrejuntao_v3_' . sanitize_key( $date );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) && isset( $cached['slots'] ) ) {
+			$cached['today'] = $today;
 			return $cached;
 		}
 
@@ -556,13 +561,52 @@ final class SBP_Lottery_CPT {
 			}
 		}
 
+		$published_count = 0;
+		foreach ( $slots as $s ) {
+			if ( ! empty( $s['published'] ) ) {
+				++$published_count;
+			}
+		}
+
 		$payload = array(
-			'date'     => $date,
-			'live_api' => $live_api,
-			'slots'    => $slots,
+			'date'            => $date,
+			'today'           => $today,
+			'live_api'        => $live_api,
+			'published_count' => $published_count,
+			'slots'           => $slots,
 		);
 
-		set_transient( $cache_key, $payload, 90 );
+		$is_past = ( $date < $today );
+		$ttl     = ( $is_past && $live_api ) ? 6 * HOUR_IN_SECONDS : 90;
+		set_transient( $cache_key, $payload, $ttl );
 		return $payload;
+	}
+
+	/**
+	 * Devuelve los resultados oficiales de El Arrejuntao para un rango de días anteriores (ej. Esta semana = 7 días).
+	 *
+	 * @return array{range: string, today: string, days: array<int, array<string, mixed>>}
+	 */
+	public static function get_official_arrejuntao_range( int $days = 7, string $end_date = '' ): array {
+		$tz    = new DateTimeZone( 'America/Caracas' );
+		$today = ( new DateTimeImmutable( 'now', $tz ) )->format( 'Y-m-d' );
+		$days  = max( 1, min( 14, $days ) );
+
+		if ( '' === $end_date || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $end_date ) || $end_date > $today ) {
+			$end_date = $today;
+		}
+
+		$end_dt = new DateTimeImmutable( $end_date, $tz );
+		$out    = array();
+		for ( $i = 0; $i < $days; $i++ ) {
+			$d     = $end_dt->modify( '-' . $i . ' day' )->format( 'Y-m-d' );
+			$out[] = self::get_official_arrejuntao_results( $d );
+		}
+
+		return array(
+			'range' => 'week',
+			'today' => $today,
+			'days'  => $out,
+		);
 	}
 }

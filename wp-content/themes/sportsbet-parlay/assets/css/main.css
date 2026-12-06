@@ -2138,30 +2138,402 @@ img {
   color: #2BE085;
 }
 
-/* ---------- Official El Arrejuntao Live Results Board (elarrejuntao.com) ---------- */
-.sbp-results-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+/* ---------- Official El Arrejuntao Live Results Board & Calendar (elarrejuntao.com) ---------- */
+.sbp-ar-results-shell {
+  background: #14161D;
+  border: 1px solid #262A36;
+  border-radius: 18px;
+  padding: 20px;
 }
 
-.sbp-results-datebar {
+.sbp-ar-toolbar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.sbp-ar-toolbar__title-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.sbp-ar-toolbar__heading {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+
+.sbp-ar-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.2);
+  border: 1px solid rgba(74, 222, 128, 0.25);
+  color: #6EE7B7;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.sbp-ar-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ADE80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2);
+}
+
+.sbp-ar-toolbar__brand {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #9CA3AF;
+}
+
+.sbp-ar-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sbp-ar-search-icon {
+  position: absolute;
+  left: 15px;
+  color: #9CA3AF;
+  pointer-events: none;
+}
+
+.sbp-ar-search-input {
+  width: 100%;
+  padding: 13px 40px 13px 44px;
+  border-radius: 13px;
+  border: 1px solid #353947;
+  background: #1B1E27;
+  color: #F3F4F6;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sbp-ar-search-input::placeholder {
+  color: #9CA3AF;
+}
+
+.sbp-ar-search-input:focus {
+  border-color: #34D399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+}
+
+.sbp-ar-search-clear {
+  position: absolute;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: #2C303D;
+  color: #E5E7EB;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sbp-ar-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
-.sbp-results-datebar input[type="date"] {
-  padding: 7px 11px;
-  border-radius: 9px;
-  border: 1px solid var(--sbp-dark-border);
-  background: var(--sbp-dark-2);
-  color: #fff;
+.sbp-ar-preset {
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 1px solid #2F3340;
+  background: #252832;
+  color: #E5E7EB;
+  font-family: inherit;
+  font-size: 0.88rem;
   font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.sbp-ar-preset:hover {
+  background: #2E3240;
+  border-color: #414758;
+}
+
+.sbp-ar-preset.is-active {
+  background: linear-gradient(180deg, #3B8258 0%, #276443 100%);
+  border-color: #469B6A;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(39, 100, 67, 0.35);
+}
+
+.sbp-ar-date-nav {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  border-radius: 13px;
+  border: 1px solid #2F3340;
+  background: #242731;
+  overflow: hidden;
+}
+
+.sbp-ar-date-nav__arrow,
+.sbp-ar-date-nav__center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  border: none;
+  background: transparent;
+  color: #F3F4F6;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.sbp-ar-date-nav__arrow:first-child {
+  border-right: 1px solid #323644;
+}
+
+.sbp-ar-date-nav__arrow:last-child {
+  border-left: 1px solid #323644;
+}
+
+.sbp-ar-date-nav__arrow:hover:not(:disabled),
+.sbp-ar-date-nav__center:hover {
+  background: #2D313E;
+}
+
+.sbp-ar-date-nav__arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sbp-ar-date-nav__center svg {
+  color: #9CA3AF;
+  flex-shrink: 0;
+}
+
+/* Interactive Monthly Calendar Popover */
+.sbp-ar-cal-popover {
+  margin-top: 2px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid #353A4A;
+  background: #1B1E28;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+.sbp-ar-cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sbp-ar-cal__month {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  text-transform: capitalize;
+}
+
+.sbp-ar-cal__nav {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #323644;
+  background: #252834;
+  color: #F3F4F6;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sbp-ar-cal__nav:hover:not(:disabled) {
+  background: #303545;
+}
+
+.sbp-ar-cal__nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.sbp-ar-cal__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #8E97AE;
+  text-transform: uppercase;
+}
+
+.sbp-ar-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sbp-ar-cal__day {
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #232734;
+  color: #E5E7EB;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sbp-ar-cal__day:hover:not(:disabled) {
+  background: #303647;
+  border-color: #4B5563;
+}
+
+.sbp-ar-cal__day.is-today {
+  border-color: #34D399;
+  color: #6EE7B7;
+}
+
+.sbp-ar-cal__day.is-selected {
+  background: linear-gradient(180deg, #3B8258 0%, #276443 100%);
+  border-color: #469B6A;
+  color: #FFFFFF;
+}
+
+.sbp-ar-cal__day.is-empty {
+  background: transparent;
+  cursor: default;
+}
+
+.sbp-ar-cal__day:disabled:not(.is-empty) {
+  background: rgba(35, 39, 52, 0.45);
+  color: #52596B;
+  cursor: not-allowed;
+}
+
+.sbp-ar-cal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #2B303E;
+}
+
+.sbp-ar-cal__quick {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #353A4A;
+  background: #252834;
+  color: #E5E7EB;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sbp-ar-cal__quick:hover {
+  background: #303545;
+}
+
+.sbp-ar-cal__quick--close {
+  margin-left: auto;
+  color: #9CA3AF;
+}
+
+.sbp-ar-status-bar {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  color: #A7F3D0;
   font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.sbp-ar-day-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #1D212D;
+  border-left: 4px solid #34D399;
+  color: #F3F4F6;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-transform: capitalize;
+}
+
+.sbp-ar-day-heading small {
+  color: #9CA3AF;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.sbp-ar-pending-cta {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(39, 100, 67, 0.35);
+  color: #A7F3D0;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sbp-ar-pending-cta:hover {
+  background: rgba(39, 100, 67, 0.6);
+}
+
+@media (max-width: 540px) {
+  .sbp-ar-results-shell { padding: 14px; }
+  .sbp-ar-toolbar__brand { margin-left: 0; width: 100%; }
+  .sbp-ar-presets {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+  .sbp-ar-presets::-webkit-scrollbar { display: none; }
+  .sbp-ar-preset {
+    flex: 1 0 auto;
+    padding: 11px 14px;
+    font-size: 0.85rem;
+  }
 }
 
 .sbp-arrejuntao-board {

@@ -19,6 +19,21 @@ $next_draw        = $open_draws[0] ?? null;
 $next_close_ts    = $next_draw ? (int) $next_draw['close_ts'] : 0;
 $next_close_label = $next_draw ? (string) $next_draw['hora_label'] : '7:00 PM';
 $official_results = SBP_Lottery_CPT::get_official_arrejuntao_results();
+$ar_today_iso     = (string) ( $official_results['today'] ?? $official_results['date'] );
+$ar_date_iso      = (string) $official_results['date'];
+$ar_days_es       = array( 'dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb' );
+$ar_months_es     = array( 1 => 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic' );
+try {
+	$ar_dt_obj     = new DateTimeImmutable( $ar_date_iso, new DateTimeZone( 'America/Caracas' ) );
+	$ar_date_human = sprintf(
+		'Hoy · %s, %d %s',
+		$ar_days_es[ (int) $ar_dt_obj->format( 'w' ) ],
+		(int) $ar_dt_obj->format( 'j' ),
+		$ar_months_es[ (int) $ar_dt_obj->format( 'n' ) ]
+	);
+} catch ( Throwable $e ) {
+	$ar_date_human = 'Hoy · ' . $ar_date_iso;
+}
 $animalitos       = SBP_Lottery_CPT::get_animalitos();
 $zodiac_signs     = SBP_Lottery_CPT::get_zodiac_signs();
 $is_logged_in       = is_user_logged_in();
@@ -256,22 +271,94 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 			<?php endif; ?>
 
 			<!-- Resultados Oficiales en Tiempo Real de El Arrejuntao (elarrejuntao.com / API Triple 7) -->
-			<div class="sbp-results-box" id="resultados-arrejuntao" data-arrejuntao-results-box>
-				<div class="sbp-results-head">
-					<div>
-						<span class="sbp-badge sbp-badge--green">● EN DIRECTO · ELARREJUNTAO.COM</span>
-						<h2 class="sbp-dark-heading" style="margin:6px 0 0;">Resultados Oficiales — El Arrejuntao</h2>
+			<div class="sbp-results-box sbp-ar-results-shell" id="resultados-arrejuntao" data-arrejuntao-results-box data-ar-today="<?php echo esc_attr( $ar_today_iso ); ?>" data-ar-selected="<?php echo esc_attr( $ar_date_iso ); ?>">
+				<div class="sbp-ar-toolbar">
+					<div class="sbp-ar-toolbar__title-row">
+						<h2 class="sbp-ar-toolbar__heading">Resultados</h2>
+						<span class="sbp-ar-live-pill"><span class="sbp-ar-live-dot" aria-hidden="true"></span> EN VIVO</span>
+						<span class="sbp-ar-toolbar__brand">El Arrejuntao · Lotería de Cojedes</span>
 					</div>
-					<div class="sbp-results-datebar">
-						<label for="sbp-arrejuntao-date" style="font-size:0.78rem;color:#B4BDD6;font-weight:700;">Fecha:</label>
-						<input type="date" id="sbp-arrejuntao-date" data-arrejuntao-date value="<?php echo esc_attr( $official_results['date'] ); ?>" />
+
+					<div class="sbp-ar-search-wrap">
+						<svg class="sbp-ar-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+						<input
+							type="search"
+							id="sbp-ar-search-input"
+							class="sbp-ar-search-input"
+							data-ar-search
+							placeholder="Buscar número, animal o modalidad..."
+							autocomplete="off"
+							aria-label="Buscar número, animal o modalidad en los resultados de El Arrejuntao"
+						/>
+						<button type="button" class="sbp-ar-search-clear" data-ar-search-clear hidden aria-label="Limpiar búsqueda">&times;</button>
 					</div>
+
+					<div class="sbp-ar-presets" role="tablist" aria-label="Filtro rápido de fechas">
+						<button type="button" class="sbp-ar-preset is-active" data-ar-preset="today" role="tab" aria-selected="true">Hoy</button>
+						<button type="button" class="sbp-ar-preset" data-ar-preset="yesterday" role="tab" aria-selected="false">Ayer</button>
+						<button type="button" class="sbp-ar-preset" data-ar-preset="week" role="tab" aria-selected="false">Esta semana</button>
+						<button type="button" class="sbp-ar-preset" data-ar-preset="archive" role="tab" aria-selected="false">Anteriores</button>
+					</div>
+
+					<div class="sbp-ar-date-nav">
+						<button type="button" class="sbp-ar-date-nav__arrow" data-ar-prev-day aria-label="Día anterior">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+						</button>
+						<button type="button" class="sbp-ar-date-nav__center" data-ar-cal-toggle aria-expanded="false" aria-controls="sbp-ar-calendar-popover">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+							<span data-ar-date-label><?php echo esc_html( $ar_date_human ); ?></span>
+						</button>
+						<button type="button" class="sbp-ar-date-nav__arrow" data-ar-next-day disabled aria-label="Día siguiente">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+						</button>
+					</div>
+
+					<div class="sbp-ar-cal-popover" id="sbp-ar-calendar-popover" data-ar-calendar hidden>
+						<div class="sbp-ar-cal__head">
+							<button type="button" class="sbp-ar-cal__nav" data-ar-cal-prev-month aria-label="Mes anterior">&#8249;</button>
+							<strong class="sbp-ar-cal__month" data-ar-cal-month-label>Diciembre 2026</strong>
+							<button type="button" class="sbp-ar-cal__nav" data-ar-cal-next-month aria-label="Mes siguiente">&#8250;</button>
+						</div>
+						<div class="sbp-ar-cal__weekdays" aria-hidden="true">
+							<span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+						</div>
+						<div class="sbp-ar-cal__grid" data-ar-cal-grid></div>
+						<div class="sbp-ar-cal__foot">
+							<button type="button" class="sbp-ar-cal__quick" data-ar-cal-jump="today">Ir a Hoy</button>
+							<button type="button" class="sbp-ar-cal__quick" data-ar-cal-jump="yesterday">Ver Ayer</button>
+							<button type="button" class="sbp-ar-cal__quick sbp-ar-cal__quick--close" data-ar-cal-close>Cerrar</button>
+						</div>
+					</div>
+					<input type="hidden" id="sbp-arrejuntao-date" data-arrejuntao-date value="<?php echo esc_attr( $ar_date_iso ); ?>" />
 				</div>
+
+				<div class="sbp-ar-status-bar" data-ar-status-bar hidden></div>
 
 				<div class="sbp-arrejuntao-board" data-arrejuntao-board>
 					<?php foreach ( $official_results['slots'] as $slot ) : ?>
 						<?php if ( ! empty( $slot['published'] ) ) : ?>
-							<article class="sbp-ar-card">
+							<?php
+							$search_blob = strtolower(
+								implode(
+									' ',
+									array(
+										'el arrejuntao',
+										$slot['draw_time'] ?? '',
+										$slot['draw_number'] ?? '',
+										$slot['draw_date'] ?? $ar_date_iso,
+										$slot['triple_a'] ?? '',
+										$slot['triple_b'] ?? '',
+										$slot['triple_signo']['number'] ?? '',
+										$slot['triple_signo']['name'] ?? '',
+										$slot['el_arrimao'] ?? '',
+										$slot['el_pegadito'] ?? '',
+										$slot['animalito']['number'] ?? '',
+										$slot['animalito']['name'] ?? '',
+									)
+								)
+							);
+							?>
+							<article class="sbp-ar-card" data-ar-search-text="<?php echo esc_attr( $search_blob ); ?>">
 								<div class="sbp-ar-card__top">
 									<strong>🕒 <?php echo esc_html( $slot['draw_time'] ); ?></strong>
 									<span class="sbp-ar-card__num">Sorteo #<?php echo esc_html( $slot['draw_number'] ); ?></span>
@@ -296,10 +383,21 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 												<small><?php echo esc_html( $slot['triple_signo']['name'] ); ?></small>
 											</div>
 										</div>
-										<div class="sbp-ar-stat sbp-ar-stat--wide">
-											<span>El Pegadito</span>
-											<strong style="color:#FFD54F;"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
-										</div>
+										<?php if ( ! empty( $slot['el_arrimao'] ) ) : ?>
+											<div class="sbp-ar-stat">
+												<span>El Arrimao</span>
+												<strong style="color:#93C5FD;"><?php echo esc_html( $slot['el_arrimao'] ); ?></strong>
+											</div>
+											<div class="sbp-ar-stat">
+												<span>El Pegadito</span>
+												<strong style="color:#FFD54F;"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
+											</div>
+										<?php else : ?>
+											<div class="sbp-ar-stat sbp-ar-stat--wide">
+												<span>El Pegadito</span>
+												<strong style="color:#FFD54F;"><?php echo esc_html( $slot['el_pegadito'] ?: '-----' ); ?></strong>
+											</div>
+										<?php endif; ?>
 									</div>
 
 									<div class="sbp-ar-animal">
@@ -313,13 +411,14 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 								</div>
 							</article>
 						<?php else : ?>
-							<article class="sbp-ar-card sbp-ar-card--pending">
+							<article class="sbp-ar-card sbp-ar-card--pending" data-ar-search-text="<?php echo esc_attr( strtolower( 'en espera ' . ( $slot['draw_time'] ?? '' ) . ' ' . $ar_date_iso ) ); ?>">
 								<div class="sbp-ar-card__top">
 									<strong>🕒 <?php echo esc_html( $slot['draw_time'] ); ?></strong>
 									<span class="sbp-ar-pending-pill">En espera</span>
 								</div>
 								<div class="sbp-ar-pending-body">
 									<p>Sorteo oficial pendiente de publicación en <strong>elarrejuntao.com</strong>.</p>
+									<button type="button" class="sbp-ar-pending-cta" data-ar-preset-jump="yesterday">Ver resultados de ayer →</button>
 								</div>
 							</article>
 						<?php endif; ?>

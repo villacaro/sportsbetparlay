@@ -533,71 +533,472 @@
       });
     }
 
-    // Selector de fecha en vivo para Resultados Oficiales de El Arrejuntao (elarrejuntao.com).
-    const arDateInput = taquilla.querySelector('[data-arrejuntao-date]');
+    // Explorador interactivo de Resultados Oficiales de El Arrejuntao con Calendario, Buscador y Rango Semanal.
+    const arBox = taquilla.querySelector('[data-arrejuntao-results-box]');
     const arBoard = taquilla.querySelector('[data-arrejuntao-board]');
-    if (arDateInput && arBoard) {
-      arDateInput.addEventListener('change', async () => {
-        const dateVal = arDateInput.value;
-        if (!dateVal) return;
-        arBoard.innerHTML = '<p class="sbp-muted" style="color:#C7CEE0;">Consultando resultados oficiales de El Arrejuntao...</p>';
+    if (arBox && arBoard) {
+      const arDateInput = arBox.querySelector('[data-arrejuntao-date]');
+      const searchInput = arBox.querySelector('[data-ar-search]');
+      const searchClear = arBox.querySelector('[data-ar-search-clear]');
+      const presetBtns = Array.from(arBox.querySelectorAll('[data-ar-preset]'));
+      const prevDayBtn = arBox.querySelector('[data-ar-prev-day]');
+      const nextDayBtn = arBox.querySelector('[data-ar-next-day]');
+      const calToggleBtn = arBox.querySelector('[data-ar-cal-toggle]');
+      const dateLabelEl = arBox.querySelector('[data-ar-date-label]');
+      const calPopover = arBox.querySelector('[data-ar-calendar]');
+      const calMonthLabel = arBox.querySelector('[data-ar-cal-month-label]');
+      const calPrevMonth = arBox.querySelector('[data-ar-cal-prev-month]');
+      const calNextMonth = arBox.querySelector('[data-ar-cal-next-month]');
+      const calGrid = arBox.querySelector('[data-ar-cal-grid]');
+      const calCloseBtn = arBox.querySelector('[data-ar-cal-close]');
+      const calJumpBtns = Array.from(arBox.querySelectorAll('[data-ar-cal-jump]'));
+      const statusBar = arBox.querySelector('[data-ar-status-bar]');
+
+      const DAYS_SHORT = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+      const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+      const todayIso = arBox.getAttribute('data-ar-today') || (arDateInput ? arDateInput.value : '');
+      let selectedIso = arBox.getAttribute('data-ar-selected') || todayIso;
+      let activeMode = 'today'; // today | yesterday | week | archive
+      let viewYear = parseInt(selectedIso.slice(0, 4), 10) || 2026;
+      let viewMonth = (parseInt(selectedIso.slice(5, 7), 10) || 1) - 1; // 0..11
+
+      function parseIso(iso) {
+        const parts = String(iso || '').split('-').map((n) => parseInt(n, 10));
+        if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+        return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0));
+      }
+
+      function toIso(d) {
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function shiftIso(iso, deltaDays) {
+        const d = parseIso(iso);
+        d.setUTCDate(d.getUTCDate() + deltaDays);
+        return toIso(d);
+      }
+
+      const yesterdayIso = shiftIso(todayIso, -1);
+
+      function formatHumanDate(iso) {
+        const d = parseIso(iso);
+        const dow = DAYS_SHORT[d.getUTCDay()];
+        const num = d.getUTCDate();
+        const mon = MONTHS_SHORT[d.getUTCMonth()];
+        const yr = d.getUTCFullYear();
+        const todayYr = parseIso(todayIso).getUTCFullYear();
+        if (iso === todayIso) return `Hoy · ${dow}, ${num} ${mon}`;
+        if (iso === yesterdayIso) return `Ayer · ${dow}, ${num} ${mon}`;
+        return yr === todayYr ? `${dow}, ${num} ${mon}` : `${dow}, ${num} ${mon} ${yr}`;
+      }
+
+      function formatLongDate(iso) {
+        const d = parseIso(iso);
+        const dow = DAYS_SHORT[d.getUTCDay()];
+        const num = d.getUTCDate();
+        const mon = MONTHS_LONG[d.getUTCMonth()];
+        const yr = d.getUTCFullYear();
+        if (iso === todayIso) return `Hoy · ${dow}, ${num} de ${mon}`;
+        if (iso === yesterdayIso) return `Ayer · ${dow}, ${num} de ${mon}`;
+        return `${dow}, ${num} de ${mon} ${yr}`;
+      }
+
+      function normStr(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setPresetActive(key) {
+        activeMode = key;
+        presetBtns.forEach((btn) => {
+          const isAct = btn.getAttribute('data-ar-preset') === key;
+          btn.classList.toggle('is-active', isAct);
+          btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+      }
+
+      function syncNavState() {
+        if (arDateInput) arDateInput.value = selectedIso;
+        arBox.setAttribute('data-ar-selected', selectedIso);
+        if (dateLabelEl) {
+          dateLabelEl.textContent = activeMode === 'week'
+            ? 'Esta semana · Últimos 7 días'
+            : formatHumanDate(selectedIso);
+        }
+        if (nextDayBtn) {
+          nextDayBtn.disabled = activeMode === 'week' || selectedIso >= todayIso;
+        }
+      }
+
+      function setCalendarOpen(open) {
+        if (!calPopover || !calToggleBtn) return;
+        calPopover.hidden = !open;
+        calToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          const selDt = parseIso(selectedIso);
+          viewYear = selDt.getUTCFullYear();
+          viewMonth = selDt.getUTCMonth();
+          renderCalendar();
+        }
+      }
+
+      function renderCalendar() {
+        if (!calGrid || !calMonthLabel) return;
+        calMonthLabel.textContent = `${MONTHS_LONG[viewMonth]} ${viewYear}`;
+        const todayDt = parseIso(todayIso);
+        const maxY = todayDt.getUTCFullYear();
+        const maxM = todayDt.getUTCMonth();
+        if (calNextMonth) {
+          calNextMonth.disabled = (viewYear > maxY) || (viewYear === maxY && viewMonth >= maxM);
+        }
+
+        const firstDow = (new Date(Date.UTC(viewYear, viewMonth, 1, 12)).getUTCDay() + 6) % 7; // Mon=0..Sun=6
+        const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0, 12)).getUTCDate();
+        const cells = [];
+
+        for (let i = 0; i < firstDow; i++) {
+          cells.push('<span class="sbp-ar-cal__day is-empty" aria-hidden="true"></span>');
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const isFuture = iso > todayIso;
+          const isToday = iso === todayIso;
+          const isSelected = activeMode !== 'week' && iso === selectedIso;
+          const cls = [
+            'sbp-ar-cal__day',
+            isToday ? 'is-today' : '',
+            isSelected ? 'is-selected' : '',
+          ].filter(Boolean).join(' ');
+          cells.push(`<button type="button" class="${cls}" data-ar-cal-pick="${iso}" ${isFuture ? 'disabled' : ''}>${day}</button>`);
+        }
+
+        calGrid.innerHTML = cells.join('');
+        calGrid.querySelectorAll('[data-ar-cal-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pick = btn.getAttribute('data-ar-cal-pick');
+            if (!pick || pick > todayIso) return;
+            setCalendarOpen(false);
+            loadSingleDate(pick);
+          });
+        });
+      }
+
+      function renderSlotCard(slot, fallbackDate) {
+        const slotDate = slot.draw_date || fallbackDate || selectedIso;
+        if (!slot.published) {
+          const blob = normStr(`en espera ${slot.draw_time || ''} ${slotDate}`);
+          return `
+            <article class="sbp-ar-card sbp-ar-card--pending" data-ar-search-text="${escapeHtml(blob)}" data-ar-day-group="${escapeHtml(slotDate)}">
+              <div class="sbp-ar-card__top">
+                <strong>🕒 ${escapeHtml(slot.draw_time || '')}</strong>
+                <span class="sbp-ar-pending-pill">En espera</span>
+              </div>
+              <div class="sbp-ar-pending-body">
+                <p>Sorteo oficial pendiente de publicación en <strong>elarrejuntao.com</strong>.</p>
+                ${slotDate === todayIso ? '<button type="button" class="sbp-ar-pending-cta" data-ar-preset-jump="yesterday">Ver resultados de ayer →</button>' : ''}
+              </div>
+            </article>
+          `;
+        }
+        const z = slot.triple_signo || {};
+        const a = slot.animalito || {};
+        const blob = normStr([
+          'el arrejuntao',
+          slot.draw_time,
+          slot.draw_number,
+          slotDate,
+          slot.triple_a,
+          slot.triple_b,
+          z.number,
+          z.name,
+          slot.el_arrimao,
+          slot.el_pegadito,
+          a.number,
+          a.name,
+        ].join(' '));
+
+        const bottomStats = slot.el_arrimao
+          ? `
+              <div class="sbp-ar-stat"><span>El Arrimao</span><strong style="color:#93C5FD;">${escapeHtml(slot.el_arrimao)}</strong></div>
+              <div class="sbp-ar-stat"><span>El Pegadito</span><strong style="color:#FFD54F;">${escapeHtml(slot.el_pegadito || '-----')}</strong></div>
+            `
+          : `
+              <div class="sbp-ar-stat sbp-ar-stat--wide">
+                <span>El Pegadito</span>
+                <strong style="color:#FFD54F;">${escapeHtml(slot.el_pegadito || '-----')}</strong>
+              </div>
+            `;
+
+        return `
+          <article class="sbp-ar-card" data-ar-search-text="${escapeHtml(blob)}" data-ar-day-group="${escapeHtml(slotDate)}">
+            <div class="sbp-ar-card__top">
+              <strong>🕒 ${escapeHtml(slot.draw_time || '')}</strong>
+              <span class="sbp-ar-card__num">Sorteo #${escapeHtml(slot.draw_number || '')}</span>
+            </div>
+            <div class="sbp-ar-card__body">
+              <div class="sbp-ar-numbers">
+                <div class="sbp-ar-stat"><span>Triple A</span><strong>${escapeHtml(slot.triple_a || '---')}</strong></div>
+                <div class="sbp-ar-stat"><span>Triple B</span><strong>${escapeHtml(slot.triple_b || '---')}</strong></div>
+                <div class="sbp-ar-stat sbp-ar-stat--wide">
+                  <span>Triple + Signo</span>
+                  <div class="sbp-ar-zodiac">
+                    <strong>${escapeHtml(z.number || '---')}</strong>
+                    ${z.icon ? `<img src="${escapeHtml(z.icon)}" alt="${escapeHtml(z.name || '')}" width="22" height="22" loading="lazy" />` : ''}
+                    <small>${escapeHtml(z.name || '')}</small>
+                  </div>
+                </div>
+                ${bottomStats}
+              </div>
+              <div class="sbp-ar-animal">
+                <span class="sbp-ar-animal__kicker">Animalito</span>
+                ${a.image ? `<img src="${escapeHtml(a.image)}" alt="${escapeHtml(a.name || '')}" width="72" height="72" loading="lazy" />` : ''}
+                <strong>${escapeHtml(a.number || '')}</strong>
+                <small>${escapeHtml(a.name || '')}</small>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function applySearchFilter() {
+        const raw = searchInput ? searchInput.value.trim() : '';
+        const q = normStr(raw);
+        if (searchClear) searchClear.hidden = !raw;
+
+        const cards = Array.from(arBoard.querySelectorAll('.sbp-ar-card'));
+        let visibleCount = 0;
+        const visibleGroups = new Set();
+
+        cards.forEach((card) => {
+          const hay = normStr(card.getAttribute('data-ar-search-text') || card.textContent || '');
+          const match = !q || hay.includes(q);
+          card.style.display = match ? '' : 'none';
+          if (match) {
+            visibleCount++;
+            const grp = card.getAttribute('data-ar-day-group');
+            if (grp) visibleGroups.add(grp);
+          }
+        });
+
+        arBoard.querySelectorAll('.sbp-ar-day-heading').forEach((hd) => {
+          const grp = hd.getAttribute('data-ar-day-heading');
+          hd.style.display = !q || visibleGroups.has(grp) ? '' : 'none';
+        });
+
+        const existingEmpty = arBoard.querySelector('[data-ar-empty-search]');
+        if (q && visibleCount === 0) {
+          if (!existingEmpty) {
+            const msg = document.createElement('div');
+            msg.className = 'sbp-alert';
+            msg.setAttribute('data-ar-empty-search', '1');
+            msg.style.gridColumn = '1 / -1';
+            msg.textContent = `No se encontraron resultados para "${raw}" en las fechas visibles. Prueba con "Ayer", "Esta semana" o elige otra fecha en el calendario.`;
+            arBoard.appendChild(msg);
+          }
+        } else if (existingEmpty) {
+          existingEmpty.remove();
+        }
+      }
+
+      function bindPendingJumpButtons() {
+        arBoard.querySelectorAll('[data-ar-preset-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-ar-preset-jump');
+            if (target === 'yesterday') loadSingleDate(yesterdayIso);
+          });
+        });
+      }
+
+      function showStatus(text) {
+        if (!statusBar) return;
+        if (!text) {
+          statusBar.hidden = true;
+          statusBar.textContent = '';
+        } else {
+          statusBar.hidden = false;
+          statusBar.textContent = text;
+        }
+      }
+
+      async function loadSingleDate(iso) {
+        if (!iso || iso > todayIso) return;
+        selectedIso = iso;
+        if (iso === todayIso) setPresetActive('today');
+        else if (iso === yesterdayIso) setPresetActive('yesterday');
+        else setPresetActive('archive');
+        syncNavState();
+
+        showStatus('');
+        arBoard.innerHTML = '<p class="sbp-muted" style="color:#C7CEE0;grid-column:1/-1;">Consultando resultados oficiales de El Arrejuntao...</p>';
         try {
-          const res = await fetch(`${cfg.restUrl}arrejuntao/results?date=${encodeURIComponent(dateVal)}`);
+          const res = await fetch(`${cfg.restUrl}arrejuntao/results?date=${encodeURIComponent(iso)}`);
           const data = await res.json();
           if (!res.ok || !Array.isArray(data.slots)) throw new Error('Error');
-          arBoard.innerHTML = data.slots.map((slot) => {
-            if (!slot.published) {
-              return `
-                <article class="sbp-ar-card sbp-ar-card--pending">
-                  <div class="sbp-ar-card__top">
-                    <strong>🕒 ${slot.draw_time || ''}</strong>
-                    <span class="sbp-ar-pending-pill">En espera</span>
-                  </div>
-                  <div class="sbp-ar-pending-body">
-                    <p>Sorteo oficial pendiente de publicación en <strong>elarrejuntao.com</strong>.</p>
-                  </div>
-                </article>
-              `;
-            }
-            const z = slot.triple_signo || {};
-            const a = slot.animalito || {};
-            return `
-              <article class="sbp-ar-card">
-                <div class="sbp-ar-card__top">
-                  <strong>🕒 ${slot.draw_time || ''}</strong>
-                  <span class="sbp-ar-card__num">Sorteo #${slot.draw_number || ''}</span>
-                </div>
-                <div class="sbp-ar-card__body">
-                  <div class="sbp-ar-numbers">
-                    <div class="sbp-ar-stat"><span>Triple A</span><strong>${slot.triple_a || '---'}</strong></div>
-                    <div class="sbp-ar-stat"><span>Triple B</span><strong>${slot.triple_b || '---'}</strong></div>
-                    <div class="sbp-ar-stat sbp-ar-stat--wide">
-                      <span>Triple + Signo</span>
-                      <div class="sbp-ar-zodiac">
-                        <strong>${z.number || '---'}</strong>
-                        ${z.icon ? `<img src="${z.icon}" alt="${z.name || ''}" width="22" height="22" loading="lazy" />` : ''}
-                        <small>${z.name || ''}</small>
-                      </div>
-                    </div>
-                    <div class="sbp-ar-stat sbp-ar-stat--wide">
-                      <span>El Pegadito</span>
-                      <strong style="color:#FFD54F;">${slot.el_pegadito || '-----'}</strong>
-                    </div>
-                  </div>
-                  <div class="sbp-ar-animal">
-                    <span class="sbp-ar-animal__kicker">Animalito</span>
-                    ${a.image ? `<img src="${a.image}" alt="${a.name || ''}" width="72" height="72" loading="lazy" />` : ''}
-                    <strong>${a.number || ''}</strong>
-                    <small>${a.name || ''}</small>
-                  </div>
-                </div>
-              </article>
-            `;
-          }).join('');
+          const pubCount = data.slots.filter((s) => s.published).length;
+          if (pubCount > 0) {
+            showStatus(`${formatLongDate(iso)} · ${pubCount} ${pubCount === 1 ? 'sorteo oficial publicado' : 'sorteos oficiales publicados'}`);
+          } else {
+            showStatus(`${formatLongDate(iso)} · Sorteos aún pendientes de publicación`);
+          }
+          arBoard.innerHTML = data.slots.map((slot) => renderSlotCard(slot, iso)).join('');
+          bindPendingJumpButtons();
+          applySearchFilter();
         } catch (err) {
-          arBoard.innerHTML = '<div class="sbp-alert sbp-alert--error">No se pudieron cargar los resultados para esa fecha.</div>';
+          showStatus('');
+          arBoard.innerHTML = '<div class="sbp-alert sbp-alert--error" style="grid-column:1/-1;">No se pudieron cargar los resultados para esa fecha.</div>';
+        }
+      }
+
+      async function loadWeekRange() {
+        setPresetActive('week');
+        setCalendarOpen(false);
+        syncNavState();
+        showStatus('Cargando historial de los últimos 7 días...');
+        arBoard.innerHTML = '<p class="sbp-muted" style="color:#C7CEE0;grid-column:1/-1;">Consultando historial semanal oficial de El Arrejuntao...</p>';
+        try {
+          const res = await fetch(`${cfg.restUrl}arrejuntao/results?range=week&days=7`);
+          const data = await res.json();
+          if (!res.ok || !Array.isArray(data.days)) throw new Error('Error');
+
+          let totalPublished = 0;
+          const chunks = [];
+          data.days.forEach((dayObj) => {
+            const dIso = dayObj.date || '';
+            const publishedSlots = (dayObj.slots || []).filter((s) => s.published);
+            const slotsToShow = publishedSlots.length > 0 ? publishedSlots : (dIso === todayIso ? (dayObj.slots || []) : []);
+            if (slotsToShow.length === 0) return;
+            totalPublished += publishedSlots.length;
+            chunks.push(`
+              <div class="sbp-ar-day-heading" data-ar-day-heading="${escapeHtml(dIso)}">
+                <span>📅 ${escapeHtml(formatLongDate(dIso))}</span>
+                <small>${publishedSlots.length > 0 ? `${publishedSlots.length} ${publishedSlots.length === 1 ? 'sorteo' : 'sorteos'}` : 'Pendiente'}</small>
+              </div>
+            `);
+            slotsToShow.forEach((slot) => chunks.push(renderSlotCard(slot, dIso)));
+          });
+
+          showStatus(`Esta semana · ${totalPublished} sorteos oficiales publicados en los últimos 7 días`);
+          arBoard.innerHTML = chunks.length > 0
+            ? chunks.join('')
+            : '<div class="sbp-alert" style="grid-column:1/-1;">No hay sorteos publicados en los últimos 7 días.</div>';
+          bindPendingJumpButtons();
+          applySearchFilter();
+        } catch (err) {
+          showStatus('');
+          arBoard.innerHTML = '<div class="sbp-alert sbp-alert--error" style="grid-column:1/-1;">No se pudo cargar el historial de esta semana.</div>';
+        }
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.getAttribute('data-ar-preset');
+          if (preset === 'today') {
+            setCalendarOpen(false);
+            loadSingleDate(todayIso);
+          } else if (preset === 'yesterday') {
+            setCalendarOpen(false);
+            loadSingleDate(yesterdayIso);
+          } else if (preset === 'week') {
+            loadWeekRange();
+          } else if (preset === 'archive') {
+            setPresetActive('archive');
+            setCalendarOpen(true);
+          }
+        });
+      });
+
+      if (prevDayBtn) {
+        prevDayBtn.addEventListener('click', () => {
+          setCalendarOpen(false);
+          const base = activeMode === 'week' ? todayIso : selectedIso;
+          loadSingleDate(shiftIso(base, -1));
+        });
+      }
+
+      if (nextDayBtn) {
+        nextDayBtn.addEventListener('click', () => {
+          if (selectedIso >= todayIso) return;
+          setCalendarOpen(false);
+          loadSingleDate(shiftIso(selectedIso, 1));
+        });
+      }
+
+      if (calToggleBtn) {
+        calToggleBtn.addEventListener('click', () => {
+          const willOpen = calPopover ? calPopover.hidden : false;
+          setCalendarOpen(willOpen);
+        });
+      }
+
+      if (calPrevMonth) {
+        calPrevMonth.addEventListener('click', () => {
+          viewMonth -= 1;
+          if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+          renderCalendar();
+        });
+      }
+
+      if (calNextMonth) {
+        calNextMonth.addEventListener('click', () => {
+          viewMonth += 1;
+          if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+          renderCalendar();
+        });
+      }
+
+      if (calCloseBtn) {
+        calCloseBtn.addEventListener('click', () => setCalendarOpen(false));
+      }
+
+      calJumpBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const j = btn.getAttribute('data-ar-cal-jump');
+          setCalendarOpen(false);
+          if (j === 'today') loadSingleDate(todayIso);
+          else if (j === 'yesterday') loadSingleDate(yesterdayIso);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (calPopover && !calPopover.hidden && !arBox.querySelector('.sbp-ar-toolbar')?.contains(e.target)) {
+          setCalendarOpen(false);
         }
       });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && calPopover && !calPopover.hidden) {
+          setCalendarOpen(false);
+        }
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applySearchFilter);
+      }
+      if (searchClear && searchInput) {
+        searchClear.addEventListener('click', () => {
+          searchInput.value = '';
+          applySearchFilter();
+          searchInput.focus();
+        });
+      }
+
+      bindPendingJumpButtons();
+      syncNavState();
     }
   }
 

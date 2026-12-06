@@ -319,8 +319,14 @@ final class SBP_REST_API {
 	}
 
 	public static function get_arrejuntao_results( WP_REST_Request $request ): WP_REST_Response {
-		$date     = sanitize_text_field( (string) ( $request->get_param( 'date' ) ?: '' ) );
-		$data     = SBP_Lottery_CPT::get_official_arrejuntao_results( $date );
+		$range = sanitize_key( (string) ( $request->get_param( 'range' ) ?: '' ) );
+		$date  = sanitize_text_field( (string) ( $request->get_param( 'date' ) ?: '' ) );
+		if ( 'week' === $range ) {
+			$days = (int) ( $request->get_param( 'days' ) ?: 7 );
+			$data = SBP_Lottery_CPT::get_official_arrejuntao_range( $days, $date );
+		} else {
+			$data = SBP_Lottery_CPT::get_official_arrejuntao_results( $date );
+		}
 		$response = new WP_REST_Response( $data, 200 );
 		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate' );
 		return $response;

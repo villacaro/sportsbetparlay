@@ -36,8 +36,8 @@ foreach ( array_reverse( $official_results['slots'] ) as $s ) {
 					<?php endif; ?>
 				</p>
 			</div>
-			<a class="sbp-btn sbp-btn--green" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
-				<?php echo $betting_open ? 'Jugar El Arrejuntao →' : 'Ver Resultados Oficiales →'; ?>
+			<a class="sbp-btn sbp-btn--green" href="<?php echo esc_url( home_url( '/loterias/#resultados-arrejuntao' ) ); ?>">
+				<?php echo $betting_open ? 'Jugar El Arrejuntao →' : 'Resultados y Calendario →'; ?>
 			</a>
 		</div>
 
