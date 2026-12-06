@@ -9205,93 +9205,135 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
 }
 
 /* ---------- Botón Especial Responsive "Lotería y Casino" + Modal Hub (+18) ---------- */
-.sbp-header-special-play {
+.sbp-header__pills-group,
+.sbp-header__util-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 13px;
+}
+
+.sbp-header-special-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   background: linear-gradient(135deg, #C81D77 0%, #8E1B8E 55%, #5B21B6 100%);
   color: #FFFFFF;
-  font-size: 0.8rem;
+  font-size: 0.77rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(200, 29, 119, 0.28);
+  box-shadow: 0 6px 14px rgba(200, 29, 119, 0.26);
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
 
 .sbp-header-special-play:hover,
 .sbp-header-special-play.is-active {
   transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(200, 29, 119, 0.38);
+  box-shadow: 0 10px 20px rgba(200, 29, 119, 0.36);
   filter: brightness(1.06);
 }
 
 .sbp-header-special-play__icon {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   line-height: 1;
 }
 
-.sbp-header-special-play__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: #FACC15;
-  color: #1E1B4B;
-  font-size: 0.65rem;
-  font-weight: 900;
-  line-height: 1.1;
+@media (max-width: 1380px) and (min-width: 901px) {
+  .sbp-mega-nav {
+    gap: 2px;
+  }
+  .sbp-mega-item__link {
+    padding: 6px 6px;
+    font-size: 0.79rem;
+  }
+  .sbp-header-pill {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+  .sbp-header-special-play {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+  .sbp-theme-toggle {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
+  .sbp-theme-toggle__label {
+    display: none;
+  }
+  .sbp-brand__logo {
+    width: 132px;
+    height: auto;
+  }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .sbp-header__inner {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
     gap: 8px;
     padding-top: 8px;
-    padding-bottom: 8px;
+    padding-bottom: 10px;
+  }
+
+  .sbp-header__left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sbp-brand__logo {
+    width: 122px;
+    height: auto;
   }
 
   .sbp-header__actions {
-    width: 100%;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+    display: contents;
   }
 
-  .sbp-header__actions::-webkit-scrollbar {
-    display: none;
+  .sbp-header__util-group {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sbp-header__pills-group {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid var(--sbp-border);
   }
 
   .sbp-header-pill {
     padding: 6px 9px;
     font-size: 0.74rem;
-    flex-shrink: 0;
+    justify-content: center;
+    white-space: nowrap;
   }
 
   .sbp-header-special-play {
-    padding: 6px 10px;
-    font-size: 0.74rem;
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 0.75rem;
     gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .sbp-header-special-play__badge {
-    display: none;
   }
 
   .sbp-theme-toggle {
     padding: 6px 8px;
-    flex-shrink: 0;
   }
 
   .sbp-theme-toggle__label {
@@ -9299,9 +9341,8 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   }
 
   .sbp-header-login-btn {
-    padding: 6px 9px;
-    font-size: 0.74rem;
-    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 0.75rem;
   }
 }
 
@@ -9322,7 +9363,7 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
 .sbp-play-modal__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(11, 15, 25, 0.68);
+  background: rgba(11, 15, 25, 0.72);
   backdrop-filter: blur(4px);
 }
 
@@ -9333,12 +9374,18 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   max-width: 680px;
   max-height: 92vh;
   overflow-y: auto;
-  background: var(--sbp-surface);
-  color: var(--sbp-ink);
-  border: 1px solid var(--sbp-border);
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid #E2E8F0;
   border-radius: 22px;
   padding: 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+html[data-sbp-theme="dark"] .sbp-play-modal__dialog {
+  background: #141824;
+  color: #F1F5F9;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .sbp-play-modal__head {
@@ -9367,7 +9414,7 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   border-radius: 10px;
   border: 1px solid var(--sbp-border);
   background: var(--sbp-bg);
-  color: var(--sbp-ink);
+  color: inherit;
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
@@ -9396,10 +9443,15 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   padding: 18px;
   border-radius: 16px;
   border: 1.5px solid var(--sbp-border);
-  background: var(--sbp-bg);
+  background: #F8FAFC;
   text-decoration: none;
-  color: var(--sbp-ink);
+  color: #0F172A;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+html[data-sbp-theme="dark"] .sbp-play-choice {
+  background: #1C2233;
+  color: #F1F5F9;
 }
 
 .sbp-play-choice:hover {
@@ -9478,13 +9530,18 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   margin-top: 16px;
   padding: 16px 18px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(200, 29, 119, 0.09) 0%, rgba(124, 58, 237, 0.08) 100%);
-  border: 1px solid rgba(200, 29, 119, 0.25);
+  background: #FDF2F8;
+  border: 1px solid rgba(200, 29, 119, 0.28);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+html[data-sbp-theme="dark"] .sbp-play-modal__auth {
+  background: rgba(200, 29, 119, 0.14);
+  border-color: rgba(200, 29, 119, 0.35);
 }
 
 .sbp-play-modal__auth strong {
@@ -9566,7 +9623,7 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   padding: 7px 11px;
   border-radius: 999px;
   border: 1px solid var(--sbp-border);
-  background: var(--sbp-surface);
+  background: var(--sbp-card, #FFFFFF);
   font-size: 0.79rem;
   font-weight: 700;
   cursor: pointer;

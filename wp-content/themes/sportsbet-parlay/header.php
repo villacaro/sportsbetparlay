@@ -295,44 +295,47 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 
 		<!-- Accesos de Plataforma (En Vivo, Pronósticos, Botón Especial Lotería y Casino, Tema, Cuenta) -->
 		<div class="sbp-header__actions">
-			<a class="sbp-header-pill sbp-header-pill--live <?php echo is_page( 'en-vivo' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( $base_live ); ?>">
-				<span class="sbp-live-dot" aria-hidden="true"></span>
-				En Vivo <small>(<?php echo esc_html( (string) $live_count ); ?>)</small>
-			</a>
-			<a class="sbp-header-pill sbp-header-pill--parley <?php echo is_page( 'pronosticos-parley' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">
-				Pronósticos
-			</a>
-			<button
-				type="button"
-				class="sbp-header-special-play <?php echo is_page( array( 'loterias', 'casino' ) ) ? 'is-active' : ''; ?>"
-				data-sbp-play-hub-open
-				aria-haspopup="dialog"
-				aria-controls="sbp-play-hub-modal"
-			>
-				<span class="sbp-header-special-play__icon" aria-hidden="true">🎰</span>
-				<span class="sbp-header-special-play__txt">Lotería y Casino</span>
-				<span class="sbp-header-special-play__badge">+18</span>
-			</button>
-
-			<button
-				type="button"
-				class="sbp-theme-toggle"
-				data-sbp-theme-toggle
-				aria-label="Cambiar entre tema claro y oscuro"
-				title="Cambiar tema Claro / Oscuro"
-			>
-				<span class="sbp-theme-toggle__icon" data-theme-icon aria-hidden="true">🌙</span>
-				<span class="sbp-theme-toggle__label" data-theme-label>Oscuro</span>
-			</button>
-
-			<?php if ( is_user_logged_in() && $wallet ) : ?>
-				<a class="sbp-wallet-chip" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
-					<span>Saldo:</span>
-					<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?></strong>
+			<div class="sbp-header__pills-group">
+				<a class="sbp-header-pill sbp-header-pill--live <?php echo is_page( 'en-vivo' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( $base_live ); ?>">
+					<span class="sbp-live-dot" aria-hidden="true"></span>
+					En Vivo <small>(<?php echo esc_html( (string) $live_count ); ?>)</small>
 				</a>
-			<?php else : ?>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-header-login-btn" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Entrar</a>
-			<?php endif; ?>
+				<a class="sbp-header-pill sbp-header-pill--parley <?php echo is_page( 'pronosticos-parley' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">
+					Pronósticos
+				</a>
+				<button
+					type="button"
+					class="sbp-header-special-play <?php echo is_page( array( 'loterias', 'casino' ) ) ? 'is-active' : ''; ?>"
+					data-sbp-play-hub-open
+					aria-haspopup="dialog"
+					aria-controls="sbp-play-hub-modal"
+				>
+					<span class="sbp-header-special-play__icon" aria-hidden="true">🎰</span>
+					<span class="sbp-header-special-play__txt">Lotería y Casino</span>
+				</button>
+			</div>
+
+			<div class="sbp-header__util-group">
+				<button
+					type="button"
+					class="sbp-theme-toggle"
+					data-sbp-theme-toggle
+					aria-label="Cambiar entre tema claro y oscuro"
+					title="Cambiar tema Claro / Oscuro"
+				>
+					<span class="sbp-theme-toggle__icon" data-theme-icon aria-hidden="true">🌙</span>
+					<span class="sbp-theme-toggle__label" data-theme-label>Oscuro</span>
+				</button>
+
+				<?php if ( is_user_logged_in() && $wallet ) : ?>
+					<a class="sbp-wallet-chip" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
+						<span>Saldo:</span>
+						<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?></strong>
+					</a>
+				<?php else : ?>
+					<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-header-login-btn" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Entrar</a>
+				<?php endif; ?>
+			</div>
 		</div>
 	</div>
 </header>
