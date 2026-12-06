@@ -9209,11 +9209,17 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
 }
 
 /* ---------- Botón Especial Responsive "Lotería y Casino" + Modal Hub (+18) ---------- */
+.sbp-header__inner {
+  max-width: 1420px;
+  gap: 8px;
+}
+
 .sbp-header__pills-group,
 .sbp-header__util-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .sbp-header-special-play {
@@ -9221,12 +9227,12 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   background: linear-gradient(135deg, #C81D77 0%, #8E1B8E 55%, #5B21B6 100%);
   color: #FFFFFF;
-  font-size: 0.77rem;
+  font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -9243,25 +9249,31 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
 }
 
 .sbp-header-special-play__icon {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1;
 }
 
-@media (max-width: 1380px) and (min-width: 901px) {
+@media (max-width: 1500px) and (min-width: 901px) {
+  .sbp-brand__logo {
+    width: 126px;
+    height: auto;
+  }
   .sbp-mega-nav {
-    gap: 2px;
+    gap: 1px;
+    min-width: 0;
   }
   .sbp-mega-item__link {
     padding: 6px 6px;
-    font-size: 0.79rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
   .sbp-header-pill {
     padding: 5px 8px;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
   }
   .sbp-header-special-play {
-    padding: 6px 10px;
-    font-size: 0.74rem;
+    padding: 5px 10px;
+    font-size: 0.73rem;
   }
   .sbp-theme-toggle {
     padding: 5px 8px;
@@ -9270,9 +9282,28 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   .sbp-theme-toggle__label {
     display: none;
   }
-  .sbp-brand__logo {
-    width: 132px;
-    height: auto;
+  .sbp-wallet-chip {
+    padding: 5px 9px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .sbp-header-login-btn {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 1240px) and (min-width: 901px) {
+  .sbp-mega-nav .sbp-mega-item:nth-child(6),
+  .sbp-mega-nav .sbp-mega-item:nth-child(7) {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) and (min-width: 901px) {
+  .sbp-mega-nav .sbp-mega-item:nth-child(4),
+  .sbp-mega-nav .sbp-mega-item:nth-child(5) {
+    display: none;
   }
 }
 

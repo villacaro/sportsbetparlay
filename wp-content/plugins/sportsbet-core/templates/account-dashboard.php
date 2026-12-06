@@ -288,8 +288,8 @@ $bm_rif        = (string) ( $bank_cfg['bm_rif'] ?? 'J-40618734-8' );
 					<span>⚙️</span> Configurar cuenta
 				</button>
 				<?php if ( current_user_can( 'sbp_manage_payments' ) || current_user_can( 'manage_options' ) ) : ?>
-					<a class="sbp-acc-nav-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-clients' ) ); ?>" style="border-color:rgba(200,29,119,0.35);color:var(--sbp-magenta);">
-						<span>🏦</span> Administrativo (Clientes / Banco)
+					<a class="sbp-acc-nav-btn" href="<?php echo esc_url( home_url( '/administrativo/' ) ); ?>" style="border-color:rgba(124,58,237,0.35);color:#7C3AED;">
+						<span>🏦</span> Portal Administrativo
 					</a>
 				<?php endif; ?>
 				<a class="sbp-acc-nav-btn sbp-acc-nav-btn--logout" href="<?php echo esc_url( wp_logout_url( home_url( '/mi-cuenta/' ) ) ); ?>">

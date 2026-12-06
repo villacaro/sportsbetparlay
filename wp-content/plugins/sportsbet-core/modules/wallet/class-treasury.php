@@ -25,10 +25,86 @@ final class SBP_Treasury_Admin {
 	public static function init(): void {
 		self::maybe_create_table();
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ), 20 );
+		add_action( 'template_redirect', array( __CLASS__, 'maybe_render_standalone_portal' ), 1 );
+		add_action( 'admin_post_nopriv_sbp_portal_login', array( __CLASS__, 'handle_portal_login' ) );
+		add_action( 'admin_post_sbp_portal_login', array( __CLASS__, 'handle_portal_login' ) );
 		add_action( 'admin_post_sbp_treasury_save_config', array( __CLASS__, 'handle_save_config' ) );
 		add_action( 'admin_post_sbp_treasury_add_movement', array( __CLASS__, 'handle_add_movement' ) );
 		add_action( 'admin_post_sbp_treasury_resolve_tx', array( __CLASS__, 'handle_resolve_tx' ) );
 		add_action( 'admin_post_sbp_treasury_export_csv', array( __CLASS__, 'handle_export_csv' ) );
+	}
+
+	/**
+	 * Sirve el portal administrativo independiente en `/administrativo/` sin pasar por wp-admin.
+	 */
+	public static function maybe_render_standalone_portal(): void {
+		$req_uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$path    = trim( (string) wp_parse_url( $req_uri, PHP_URL_PATH ), '/' );
+		if ( 'administrativo' !== $path ) {
+			return;
+		}
+		status_header( 200 );
+		include SBP_CORE_PATH . 'templates/admin-portal.php';
+		exit;
+	}
+
+	/**
+	 * Procesa el inicio de sesión exclusivo del portal `/administrativo/`.
+	 */
+	public static function handle_portal_login(): void {
+		$portal_url = home_url( '/administrativo/' );
+		if ( ! isset( $_POST['sbp_portal_login_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sbp_portal_login_nonce'] ) ), 'sbp_portal_login_action' ) ) {
+			wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'Sesión expirada. Recarga e intenta nuevamente.' ), $portal_url ) );
+			exit;
+		}
+
+		$login    = trim( sanitize_text_field( wp_unslash( $_POST['log'] ?? '' ) ) );
+		$password = (string) wp_unslash( $_POST['pwd'] ?? '' );
+		$remember = ! empty( $_POST['rememberme'] );
+
+		if ( '' === $login || '' === $password ) {
+			wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'Ingresa tu usuario y contraseña.' ), $portal_url ) );
+			exit;
+		}
+
+		$user = wp_signon(
+			array(
+				'user_login'    => $login,
+				'user_password' => $password,
+				'remember'      => $remember,
+			),
+			is_ssl()
+		);
+
+		if ( is_wp_error( $user ) ) {
+			wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'Credenciales incorrectas. Verifica tu usuario y contraseña.' ), $portal_url ) );
+			exit;
+		}
+
+		if ( ! user_can( $user, 'manage_options' ) && ! user_can( $user, 'sbp_manage_payments' ) && ! user_can( $user, 'sbp_manage_lottery' ) ) {
+			wp_logout();
+			wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'Tu cuenta no tiene permisos administrativos.' ), $portal_url ) );
+			exit;
+		}
+
+		wp_safe_redirect( $portal_url );
+		exit;
+	}
+
+	/**
+	 * Determina si el formulario fue enviado desde el portal independiente `/administrativo/`.
+	 */
+	private static function portal_redirect_base( string $portal_sec, string $wp_tab ): string {
+		if ( ! empty( $_POST['sbp_portal_return'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return add_query_arg( 'sec', $portal_sec, home_url( '/administrativo/' ) );
+		}
+		return add_query_arg(
+			array(
+				'page' => 'sbp-clients',
+				'tab'  => $wp_tab,
+			),
+			admin_url( 'admin.php' )
+		);
 	}
 
 	public static function table(): string {
@@ -322,12 +398,9 @@ final class SBP_Treasury_Admin {
 
 		wp_safe_redirect(
 			add_query_arg(
-				array(
-					'page'   => 'sbp-clients',
-					'tab'    => 'config',
-					'sbp_ok' => rawurlencode( 'Cuentas bancarias y comisiones de Pago Móvil actualizadas. Ya están visibles en /mi-cuenta/.' ),
-				),
-				admin_url( 'admin.php' )
+				'sbp_ok',
+				rawurlencode( 'Cuentas bancarias y comisiones de Pago Móvil actualizadas. Ya están visibles en /mi-cuenta/.' ),
+				self::portal_redirect_base( 'config', 'config' )
 			)
 		);
 		exit;
@@ -350,7 +423,7 @@ final class SBP_Treasury_Admin {
 			: null;
 
 		$res = SBP_Payments::resolve_pending_transaction( $tx_id, $decision, $bank_ref, $comm_raw );
-		$url = admin_url( 'admin.php?page=sbp-clients&tab=movimientos' );
+		$url = self::portal_redirect_base( 'movimientos', 'movimientos' );
 		if ( is_wp_error( $res ) ) {
 			$url = add_query_arg( 'sbp_err', rawurlencode( $res->get_error_message() ), $url );
 		} else {
@@ -384,10 +457,11 @@ final class SBP_Treasury_Admin {
 		$cp_doc      = strtoupper( sanitize_text_field( wp_unslash( $_POST['counterparty_doc'] ?? '' ) ) );
 		$cp_account  = sanitize_text_field( wp_unslash( $_POST['counterparty_account'] ?? '' ) );
 		$notes       = sanitize_text_field( wp_unslash( $_POST['notes'] ?? '' ) );
-		$redirect_to = admin_url( 'admin.php?page=sbp-clients&tab=movimientos' );
+		$redirect_to = self::portal_redirect_base( 'movimientos', 'movimientos' );
+		$err_to      = self::portal_redirect_base( 'registrar', 'registrar' );
 
 		if ( $amount_usd <= 0 ) {
-			wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'El monto debe ser mayor a $0.00.' ), admin_url( 'admin.php?page=sbp-clients&tab=registrar' ) ) );
+			wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'El monto debe ser mayor a $0.00.' ), $err_to ) );
 			exit;
 		}
 		if ( '' === $ref_no ) {
@@ -400,7 +474,7 @@ final class SBP_Treasury_Admin {
 
 		if ( in_array( $procedure, array( 'recarga_cliente', 'retiro_premio' ), true ) ) {
 			if ( $user_id <= 0 ) {
-				wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'Selecciona un cliente registrado para este procedimiento.' ), admin_url( 'admin.php?page=sbp-clients&tab=registrar' ) ) );
+				wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( 'Selecciona un cliente registrado para este procedimiento.' ), $err_to ) );
 				exit;
 			}
 			$profile = class_exists( 'SBP_Lottery_Invoices' ) ? SBP_Lottery_Invoices::get_player_payment_profile( $user_id ) : array();
@@ -424,7 +498,7 @@ final class SBP_Treasury_Admin {
 			}
 
 			if ( is_wp_error( $w_res ) ) {
-				wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( $w_res->get_error_message() ), admin_url( 'admin.php?page=sbp-clients&tab=registrar' ) ) );
+				wp_safe_redirect( add_query_arg( 'sbp_err', rawurlencode( $w_res->get_error_message() ), $err_to ) );
 				exit;
 			}
 			$tx_id = (int) ( $w_res['transaction_id'] ?? 0 );
