@@ -10,26 +10,131 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! is_user_logged_in() ) :
+	$auth_mode   = isset( $_GET['modo'] ) ? sanitize_key( wp_unslash( $_GET['modo'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$is_reg_tab  = ( 'registro' === $auth_mode );
+	$redirect_to = isset( $_GET['redirect_to'] ) ? wp_validate_redirect( sanitize_text_field( wp_unslash( $_GET['redirect_to'] ) ), home_url( '/mi-cuenta/' ) ) : home_url( '/mi-cuenta/' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$auth_err    = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_GET['sbp_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$auth_ok     = isset( $_GET['sbp_ok'] ) ? sanitize_text_field( wp_unslash( $_GET['sbp_ok'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	?>
-	<section class="sbp-auth-box">
+	<section class="sbp-auth-box" data-sbp-auth-box>
 		<div class="sbp-card sbp-auth-card">
-			<span class="sbp-badge sbp-badge--magenta">BILLETERA ÚNICA SPORTSBET</span>
-			<h1>Accede a Mi Cuenta</h1>
-			<p>Consulta tu saldo disponible, revisa tus comprobantes de lotería y solicita recargas o retiros al instante.</p>
-			<?php
-			wp_login_form(
-				array(
-					'redirect'       => home_url( '/mi-cuenta/' ),
-					'label_username' => 'Usuario o Correo',
-					'label_password' => 'Contraseña',
-					'label_remember' => 'Recordar sesión',
-					'label_log_in'   => 'Entrar a mi Billetera',
-				)
-			);
-			?>
-			<p class="sbp-auth-footer">
-				¿Aún no tienes cuenta? <a href="<?php echo esc_url( wp_registration_url() ); ?>">Regístrate aquí (+18)</a>
-			</p>
+			<div class="sbp-auth-card__head">
+				<span class="sbp-badge sbp-badge--magenta">BILLETERA ÚNICA SPORTSBET · +18</span>
+				<h1><?php echo $is_reg_tab ? 'Crea tu Cuenta (+18)' : 'Accede a Mi Cuenta'; ?></h1>
+				<p>Consulta tus comprobantes de <strong>El Arrejuntao</strong>, recibe tu <strong>Factura Electrónica</strong> y gestiona recargas o retiros por Pago Móvil, Banco de Venezuela o Bancamiga.</p>
+			</div>
+
+			<div class="sbp-auth-tabs" role="tablist" aria-label="Acceso o Registro">
+				<button type="button" class="sbp-auth-tab <?php echo ! $is_reg_tab ? 'is-active' : ''; ?>" data-auth-tab="login" role="tab" aria-selected="<?php echo ! $is_reg_tab ? 'true' : 'false'; ?>">
+					Iniciar Sesión
+				</button>
+				<button type="button" class="sbp-auth-tab <?php echo $is_reg_tab ? 'is-active' : ''; ?>" data-auth-tab="registro" role="tab" aria-selected="<?php echo $is_reg_tab ? 'true' : 'false'; ?>">
+					Crear Cuenta (+18)
+				</button>
+			</div>
+
+			<?php if ( $auth_ok ) : ?>
+				<div class="sbp-alert sbp-alert--success" style="margin-bottom:14px;"><?php echo esc_html( $auth_ok ); ?></div>
+			<?php endif; ?>
+			<?php if ( $auth_err ) : ?>
+				<div class="sbp-alert sbp-alert--error" style="margin-bottom:14px;"><?php echo esc_html( $auth_err ); ?></div>
+			<?php endif; ?>
+
+			<!-- PANEL 1: INICIAR SESIÓN -->
+			<div class="sbp-auth-panel" data-auth-panel="login" <?php echo $is_reg_tab ? 'hidden' : ''; ?>>
+				<?php
+				wp_login_form(
+					array(
+						'redirect'       => $redirect_to,
+						'label_username' => 'Usuario o Correo Electrónico',
+						'label_password' => 'Contraseña',
+						'label_remember' => 'Recordar mi sesión',
+						'label_log_in'   => 'Entrar a mi Billetera',
+					)
+				);
+				?>
+				<p class="sbp-auth-footer">
+					¿Aún no tienes cuenta? <button type="button" class="sbp-auth-link-btn" data-auth-tab-jump="registro">Regístrate gratis aquí (+18)</button>
+					· <a href="<?php echo esc_url( wp_lostpassword_url( home_url( '/mi-cuenta/' ) ) ); ?>">¿Olvidaste tu contraseña?</a>
+				</p>
+			</div>
+
+			<!-- PANEL 2: FORMULARIO COMPLETO DE REGISTRO (+18) -->
+			<div class="sbp-auth-panel" data-auth-panel="registro" <?php echo ! $is_reg_tab ? 'hidden' : ''; ?>>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="sbp-form sbp-register-form" data-sbp-register-form>
+					<input type="hidden" name="action" value="sbp_frontend_register" />
+					<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>" />
+					<?php wp_nonce_field( 'sbp_register_action', 'sbp_register_nonce' ); ?>
+					<!-- Campo trampa anti-bot -->
+					<div style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true">
+						<label>Sitio web <input type="text" name="sbp_company_website" tabindex="-1" autocomplete="off" /></label>
+					</div>
+
+					<label>
+						Nombre y Apellido Completo *
+						<input type="text" name="full_name" placeholder="Ej. María Alejandra Rodríguez" required autocomplete="name" />
+					</label>
+
+					<div class="sbp-auth-row-2">
+						<label>
+							Cédula / RIF (para Factura Electrónica) *
+							<div class="sbp-auth-doc-row">
+								<select name="doc_type" aria-label="Tipo de documento">
+									<option value="V">V-</option>
+									<option value="E">E-</option>
+									<option value="J">J-</option>
+									<option value="P">P-</option>
+								</select>
+								<input type="text" name="doc_number" placeholder="18.456.789" required inputmode="numeric" />
+							</div>
+						</label>
+
+						<label>
+							Teléfono (Pago Móvil) *
+							<input type="tel" name="phone" placeholder="Ej. 0414-1234567" required autocomplete="tel" />
+						</label>
+					</div>
+
+					<div class="sbp-auth-row-2">
+						<label>
+							Correo Electrónico *
+							<input type="email" name="email" placeholder="tu@correo.com" required autocomplete="email" />
+						</label>
+
+						<label>
+							Usuario (opcional)
+							<input type="text" name="username" placeholder="Ej. mrodriguez" autocomplete="username" />
+						</label>
+					</div>
+
+					<div class="sbp-auth-row-2">
+						<label>
+							Contraseña (mín. 8 caracteres) *
+							<input type="password" name="password" placeholder="••••••••" minlength="8" required autocomplete="new-password" />
+						</label>
+
+						<label>
+							Confirmar Contraseña *
+							<input type="password" name="password_confirm" placeholder="••••••••" minlength="8" required autocomplete="new-password" />
+						</label>
+					</div>
+
+					<label class="sbp-auth-check">
+						<input type="checkbox" name="sbp_age_confirm" value="1" required />
+						<span>Confirmo que soy <strong>mayor de 18 años (+18)</strong> y acepto los Términos de Uso y Políticas de Juego Responsable de Sportsbet Parlay.</span>
+					</label>
+
+					<div class="sbp-auth-client-err" data-register-error hidden></div>
+
+					<button type="submit" class="sbp-btn sbp-btn--green sbp-btn--block sbp-btn--lg">
+						Crear mi Cuenta y Activar Billetera (+18)
+					</button>
+				</form>
+
+				<p class="sbp-auth-footer">
+					¿Ya tienes cuenta? <button type="button" class="sbp-auth-link-btn" data-auth-tab-jump="login">Inicia sesión aquí</button>
+				</p>
+			</div>
 		</div>
 	</section>
 	<?php
@@ -49,7 +154,17 @@ $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_G
 		<div>
 			<span class="sbp-badge sbp-badge--magenta">CUENTA VERIFICADA +18</span>
 			<h1>Hola, <?php echo esc_html( $user->display_name ?: $user->user_login ); ?></h1>
-			<p>Billetera única compatible con Loterías (Fase 1) y Casino Online (Fase 2).</p>
+			<p>
+				Billetera única compatible con El Arrejuntao (Fase 1) y Casino Online (Fase 2).
+				<?php if ( ! empty( $payer_profile['cedula_rif'] ) ) : ?>
+					<br /><small style="opacity:0.85;">C.I./RIF: <strong><?php echo esc_html( (string) $payer_profile['cedula_rif'] ); ?></strong><?php
+					$u_phone = (string) get_user_meta( $user->ID, '_sbp_phone', true );
+					if ( '' !== $u_phone ) :
+						?> · Teléfono: <strong><?php echo esc_html( $u_phone ); ?></strong><?php endif; ?> · <a href="<?php echo esc_url( wp_logout_url( home_url( '/mi-cuenta/' ) ) ); ?>" style="text-decoration:underline;">Cerrar sesión</a></small>
+				<?php else : ?>
+					· <a href="<?php echo esc_url( wp_logout_url( home_url( '/mi-cuenta/' ) ) ); ?>" style="text-decoration:underline;">Cerrar sesión</a>
+				<?php endif; ?>
+			</p>
 		</div>
 		<div class="sbp-wallet-metrics">
 			<div class="sbp-metric-box">

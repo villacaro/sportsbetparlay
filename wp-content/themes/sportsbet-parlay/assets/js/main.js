@@ -1433,6 +1433,52 @@
     }
   }
 
+  // 5c. Pestañas de Acceso / Registro (+18) en `/mi-cuenta/` con validación instantánea.
+  const authBox = document.querySelector('[data-sbp-auth-box]');
+  if (authBox) {
+    const tabs = Array.from(authBox.querySelectorAll('[data-auth-tab]'));
+    const panels = Array.from(authBox.querySelectorAll('[data-auth-panel]'));
+    const heading = authBox.querySelector('h1');
+    const regForm = authBox.querySelector('[data-sbp-register-form]');
+    const regErr = authBox.querySelector('[data-register-error]');
+
+    function switchAuthTab(mode) {
+      const target = mode === 'registro' ? 'registro' : 'login';
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-auth-tab') === target;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        p.hidden = p.getAttribute('data-auth-panel') !== target;
+      });
+      if (heading) {
+        heading.textContent = target === 'registro' ? 'Crea tu Cuenta (+18)' : 'Accede a Mi Cuenta';
+      }
+    }
+
+    tabs.forEach((t) => t.addEventListener('click', () => switchAuthTab(t.getAttribute('data-auth-tab'))));
+    authBox.querySelectorAll('[data-auth-tab-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => switchAuthTab(btn.getAttribute('data-auth-tab-jump')));
+    });
+
+    if (regForm) {
+      regForm.addEventListener('submit', (e) => {
+        const p1 = regForm.querySelector('input[name="password"]')?.value || '';
+        const p2 = regForm.querySelector('input[name="password_confirm"]')?.value || '';
+        if (p1 !== p2) {
+          e.preventDefault();
+          if (regErr) {
+            regErr.textContent = 'Las contraseñas no coinciden. Verifica ambos campos.';
+            regErr.hidden = false;
+          }
+        } else if (regErr) {
+          regErr.hidden = true;
+        }
+      });
+    }
+  }
+
   // 6. Cabina en Vivo — 2 Agentes Comentaristas Especialistas por Deporte (Pre / En Vivo / Post + Audio).
   const studio = document.querySelector('[data-sbp-studio]');
   if (studio) {

@@ -69,8 +69,8 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 					<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--green">+ Recargar</a>
 				<?php else : ?>
 					<span>¿Listo para jugar?</span>
-					<a href="<?php echo esc_url( wp_login_url( home_url( '/loterias/' ) ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--primary">Iniciar Sesión</a>
-					<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--ghost">Crear Cuenta (+18)</a>
+					<a href="<?php echo esc_url( home_url( '/mi-cuenta/?redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--primary">Iniciar Sesión</a>
+					<a href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--ghost">Crear Cuenta (+18)</a>
 				<?php endif; ?>
 			</div>
 		<?php else : ?>
@@ -526,8 +526,8 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 					Confirmar y Emitir Ticket
 				</button>
 			<?php else : ?>
-				<a href="<?php echo esc_url( wp_login_url( home_url( '/loterias/' ) ) ); ?>" class="sbp-btn sbp-btn--primary sbp-btn--block sbp-btn--lg">
-					Inicia Sesión para Apostar
+				<a href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>" class="sbp-btn sbp-btn--primary sbp-btn--block sbp-btn--lg">
+					Regístrate o Inicia Sesión (+18)
 				</a>
 			<?php endif; ?>
 			<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--block sbp-btn--sm" style="margin-top:10px;" data-open-invoice-sample="modelo_web">

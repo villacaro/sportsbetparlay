@@ -8253,6 +8253,187 @@ html[data-sbp-theme="dark"] .sbp-ani-summary__total-bar strong {
   color: #FFFFFF;
 }
 
+/* ---------- Autenticación y Registro (+18) en /mi-cuenta/ ---------- */
+.sbp-auth-box {
+  max-width: 640px;
+  margin: 28px auto 40px;
+}
+
+.sbp-auth-card {
+  padding: 28px 26px;
+  border-radius: 18px;
+}
+
+.sbp-auth-card__head h1 {
+  margin: 10px 0 6px;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--sbp-ink);
+}
+
+.sbp-auth-card__head p {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  color: var(--sbp-muted);
+}
+
+.sbp-auth-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--sbp-bg);
+  border: 1px solid var(--sbp-border);
+  margin-bottom: 18px;
+}
+
+.sbp-auth-tab {
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--sbp-muted);
+  font-family: var(--sbp-font-sans);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sbp-auth-tab.is-active {
+  background: var(--sbp-magenta);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(200, 29, 119, 0.28);
+}
+
+.sbp-auth-panel #loginform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sbp-auth-panel #loginform p {
+  margin: 0;
+}
+
+.sbp-auth-panel #loginform label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--sbp-ink);
+  margin-bottom: 5px;
+}
+
+.sbp-auth-panel #loginform input[type="text"],
+.sbp-auth-panel #loginform input[type="password"] {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--sbp-border);
+  background: var(--sbp-bg);
+  color: var(--sbp-ink);
+  font-size: 0.94rem;
+}
+
+.sbp-auth-panel #loginform .login-remember label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: var(--sbp-muted);
+}
+
+.sbp-auth-panel #loginform input[type="submit"] {
+  width: 100%;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--sbp-magenta);
+  color: #FFFFFF;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sbp-auth-panel #loginform input[type="submit"]:hover {
+  background: var(--sbp-magenta-hover);
+}
+
+.sbp-auth-row-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 560px) {
+  .sbp-auth-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sbp-auth-doc-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 6px;
+}
+
+.sbp-auth-check {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sbp-bg);
+  border: 1px solid var(--sbp-border);
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  color: var(--sbp-muted) !important;
+  cursor: pointer;
+}
+
+.sbp-auth-check input[type="checkbox"] {
+  width: 18px !important;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--sbp-green);
+}
+
+.sbp-auth-client-err {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.sbp-auth-footer {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--sbp-muted);
+}
+
+.sbp-auth-link-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--sbp-magenta);
+  font-weight: 800;
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (max-width: 540px) {
+  .sbp-auth-card { padding: 18px 14px; }
+}
+
 @media (max-width: 600px) {
   .sbp-fiscal-doc {
     padding: 14px 12px;

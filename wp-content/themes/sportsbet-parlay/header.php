@@ -326,8 +326,8 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 					<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?></strong>
 				</a>
 			<?php else : ?>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-hide-xs" href="<?php echo esc_url( wp_login_url( home_url( '/mi-cuenta/' ) ) ); ?>">Entrar</a>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( wp_registration_url() ); ?>">+18</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-hide-xs" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Entrar</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro' ) ); ?>">+18</a>
 			<?php endif; ?>
 		</div>
 	</div>

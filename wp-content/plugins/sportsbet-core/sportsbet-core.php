@@ -105,6 +105,8 @@ final class SBP_Core {
 		add_filter( 'registration_errors', array( $this, 'validate_age_verification' ), 10, 3 );
 		add_action( 'init', array( $this, 'register_shortcodes' ) );
 		add_action( 'send_headers', array( $this, 'send_nocache_headers_for_dynamic_routes' ) );
+		add_action( 'admin_post_nopriv_sbp_frontend_register', array( $this, 'handle_frontend_registration' ) );
+		add_action( 'admin_post_sbp_frontend_register', array( $this, 'handle_frontend_registration' ) );
 	}
 
 	/**
@@ -183,6 +185,146 @@ final class SBP_Core {
 		ob_start();
 		include SBP_CORE_PATH . 'templates/account-dashboard.php';
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Procesa el registro nativo desde `/mi-cuenta/?modo=registro` con validación +18,
+	 * creación inmediata de Billetera Única y guardado de perfil fiscal para Factura Electrónica.
+	 */
+	public function handle_frontend_registration(): void {
+		$redirect_raw = isset( $_POST['redirect_to'] ) ? wp_unslash( $_POST['redirect_to'] ) : '';
+		$redirect_to  = wp_validate_redirect( (string) $redirect_raw, home_url( '/mi-cuenta/' ) );
+		$fail_base    = add_query_arg( 'modo', 'registro', home_url( '/mi-cuenta/' ) );
+
+		$fail = static function ( string $msg ) use ( $fail_base ): void {
+			wp_safe_redirect( add_query_arg( 'sbp_msg', rawurlencode( $msg ), $fail_base ) );
+			exit;
+		};
+
+		if ( ! isset( $_POST['sbp_register_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['sbp_register_nonce'] ) ), 'sbp_register_action' ) ) {
+			$fail( 'Tu sesión de seguridad expiró. Recarga la página e inténtalo nuevamente.' );
+		}
+
+		// Honeypot anti-bot silencioso.
+		if ( ! empty( $_POST['sbp_company_website'] ) ) {
+			$fail( 'No se pudo completar el registro.' );
+		}
+
+		// Rate limit básico por IP (máx. 6 registros/hora).
+		$ip       = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0' ) );
+		$rate_key = 'sbp_reg_rl_' . md5( $ip );
+		$attempts = (int) get_transient( $rate_key );
+		if ( $attempts >= 6 ) {
+			$fail( 'Has realizado demasiados intentos de registro. Intenta nuevamente en una hora.' );
+		}
+
+		$full_name = trim( sanitize_text_field( wp_unslash( $_POST['full_name'] ?? '' ) ) );
+		$doc_type  = strtoupper( sanitize_text_field( wp_unslash( $_POST['doc_type'] ?? 'V' ) ) );
+		$doc_num   = preg_replace( '/[^0-9.\-]/', '', sanitize_text_field( wp_unslash( $_POST['doc_number'] ?? '' ) ) );
+		$phone     = trim( sanitize_text_field( wp_unslash( $_POST['phone'] ?? '' ) ) );
+		$email     = trim( sanitize_email( wp_unslash( $_POST['email'] ?? '' ) ) );
+		$username  = trim( sanitize_user( wp_unslash( $_POST['username'] ?? '' ), true ) );
+		$pass      = (string) wp_unslash( $_POST['password'] ?? '' );
+		$pass2     = (string) wp_unslash( $_POST['password_confirm'] ?? '' );
+		$age_ok    = ! empty( $_POST['sbp_age_confirm'] );
+
+		if ( ! in_array( $doc_type, array( 'V', 'E', 'J', 'P' ), true ) ) {
+			$doc_type = 'V';
+		}
+		if ( mb_strlen( $full_name ) < 4 ) {
+			$fail( 'Ingresa tu Nombre y Apellido completo.' );
+		}
+		if ( strlen( preg_replace( '/\D/', '', (string) $doc_num ) ) < 6 ) {
+			$fail( 'Ingresa un número de Cédula o RIF válido (ej. 18.456.789).' );
+		}
+		if ( strlen( preg_replace( '/\D/', '', $phone ) ) < 10 ) {
+			$fail( 'Ingresa un teléfono venezolano válido (Pago Móvil, ej. 0414-1234567).' );
+		}
+		if ( ! is_email( $email ) ) {
+			$fail( 'Ingresa un correo electrónico válido.' );
+		}
+		if ( email_exists( $email ) ) {
+			$fail( 'Ese correo electrónico ya está registrado. Inicia sesión con tu cuenta.' );
+		}
+		if ( strlen( $pass ) < 8 ) {
+			$fail( 'La contraseña debe tener al menos 8 caracteres.' );
+		}
+		if ( $pass !== $pass2 ) {
+			$fail( 'Las contraseñas no coinciden.' );
+		}
+		if ( ! $age_ok ) {
+			$fail( 'Debes confirmar que eres mayor de 18 años para crear tu cuenta.' );
+		}
+
+		// Auto-generar usuario limpio si no fue indicado.
+		if ( '' === $username ) {
+			$base     = sanitize_user( strstr( $email, '@', true ) ?: 'jugador', true );
+			$base     = $base ?: 'jugador';
+			$username = $base;
+			$suffix   = 1;
+			while ( username_exists( $username ) ) {
+				$username = $base . $suffix;
+				++$suffix;
+			}
+		} elseif ( username_exists( $username ) ) {
+			$fail( 'Ese nombre de usuario ya existe. Elige otro o déjalo vacío.' );
+		}
+
+		$parts      = preg_split( '/\s+/', $full_name, 2 );
+		$first_name = (string) ( $parts[0] ?? $full_name );
+		$last_name  = (string) ( $parts[1] ?? '' );
+
+		$user_id = wp_insert_user(
+			array(
+				'user_login'   => $username,
+				'user_email'   => $email,
+				'user_pass'    => $pass,
+				'display_name' => $full_name,
+				'first_name'   => $first_name,
+				'last_name'    => $last_name,
+				'role'         => 'sbp_jugador',
+			)
+		);
+
+		if ( is_wp_error( $user_id ) || ! $user_id ) {
+			$err_msg = is_wp_error( $user_id ) ? $user_id->get_error_message() : 'No se pudo crear tu cuenta.';
+			$fail( $err_msg );
+		}
+
+		set_transient( $rate_key, $attempts + 1, HOUR_IN_SECONDS );
+
+		$cedula_full = $doc_type . '-' . $doc_num;
+		update_user_meta( $user_id, '_sbp_phone', $phone );
+		update_user_meta( $user_id, '_sbp_age_verified_18', current_time( 'mysql' ) );
+
+		if ( class_exists( 'SBP_Lottery_Invoices' ) ) {
+			SBP_Lottery_Invoices::save_player_payment_profile(
+				(int) $user_id,
+				array(
+					'payer_name'     => $full_name,
+					'payer_cedula'   => $cedula_full,
+					'payer_email'    => $email,
+					'payment_method' => 'Pago Móvil',
+				)
+			);
+		}
+
+		if ( class_exists( 'SBP_Wallet' ) ) {
+			SBP_Wallet::ensure_wallet( (int) $user_id );
+		}
+
+		// Iniciar sesión automáticamente al recién registrado.
+		wp_set_current_user( (int) $user_id );
+		wp_set_auth_cookie( (int) $user_id, true );
+
+		wp_safe_redirect(
+			add_query_arg(
+				'sbp_ok',
+				rawurlencode( '¡Bienvenido a Sportsbet Parlay, ' . $first_name . '! Tu cuenta +18 y tu billetera única ya están activas.' ),
+				$redirect_to
+			)
+		);
+		exit;
 	}
 
 	/**
