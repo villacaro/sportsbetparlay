@@ -33,7 +33,7 @@ final class SBP_Lottery_Tickets {
 	 * @param array<int, array<string,mixed>> $items   Lista de jugadas: draw_id, bet_type, selection, stake.
 	 * @return array<string, mixed>|WP_Error
 	 */
-	public static function place_cart( int $user_id, array $items ) {
+	public static function place_cart( int $user_id, array $items, array $payer_data = array() ) {
 		global $wpdb;
 
 		if ( function_exists( 'sbp_is_public_lottery_open' ) && ! sbp_is_public_lottery_open() && ! user_can( $user_id, 'manage_options' ) ) {
@@ -172,7 +172,7 @@ final class SBP_Lottery_Tickets {
 
 		$updated_wallet = SBP_Wallet::get_wallet( $user_id );
 		$invoice        = class_exists( 'SBP_Lottery_Invoices' )
-			? SBP_Lottery_Invoices::create_sale_ticket_invoice( $user_id, $created_tickets, $total )
+			? SBP_Lottery_Invoices::create_sale_ticket_invoice( $user_id, $created_tickets, $total, $payer_data )
 			: null;
 
 		return array(

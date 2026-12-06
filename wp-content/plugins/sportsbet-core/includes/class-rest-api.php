@@ -229,8 +229,9 @@ final class SBP_REST_API {
 
 		$params = $request->get_json_params();
 		$items  = isset( $params['items'] ) && is_array( $params['items'] ) ? $params['items'] : array();
+		$payer  = isset( $params['payer'] ) && is_array( $params['payer'] ) ? $params['payer'] : array();
 
-		$result = SBP_Lottery_Tickets::place_cart( get_current_user_id(), $items );
+		$result = SBP_Lottery_Tickets::place_cart( get_current_user_id(), $items, $payer );
 		if ( is_wp_error( $result ) ) {
 			return new WP_REST_Response( array( 'message' => $result->get_error_message() ), 400 );
 		}
@@ -247,7 +248,7 @@ final class SBP_REST_API {
 		$doc_id      = absint( $request->get_param( 'id' ) ?: 0 );
 		$ticket_code = sanitize_text_field( (string) ( $request->get_param( 'ticket_code' ) ?: '' ) );
 
-		if ( 'modelo_3' === $sample || 'modelo_4' === $sample ) {
+		if ( in_array( $sample, array( 'modelo_web', 'modelo_3', 'modelo_4' ), true ) ) {
 			$doc               = SBP_Lottery_Invoices::get_sample_document( $sample );
 			$doc['html']       = SBP_Lottery_Invoices::render_document_html( $doc );
 			$doc['plain_text'] = SBP_Lottery_Invoices::render_document_text( $doc );
@@ -277,12 +278,23 @@ final class SBP_REST_API {
 	}
 
 	public static function request_deposit( WP_REST_Request $request ): WP_REST_Response {
-		$params = $request->get_json_params();
-		$amount = isset( $params['amount'] ) ? (float) $params['amount'] : 0.0;
-		$method = isset( $params['method'] ) ? sanitize_text_field( (string) $params['method'] ) : 'Pago Móvil';
-		$ref    = isset( $params['reference'] ) ? sanitize_text_field( (string) $params['reference'] ) : '';
+		$params       = $request->get_json_params();
+		$amount       = isset( $params['amount'] ) ? (float) $params['amount'] : 0.0;
+		$method       = isset( $params['method'] ) ? sanitize_text_field( (string) $params['method'] ) : 'Pago Móvil';
+		$ref          = isset( $params['reference'] ) ? sanitize_text_field( (string) $params['reference'] ) : '';
+		$payer_name   = isset( $params['payer_name'] ) ? sanitize_text_field( (string) $params['payer_name'] ) : '';
+		$payer_cedula = isset( $params['payer_cedula'] ) ? sanitize_text_field( (string) $params['payer_cedula'] ) : '';
 
-		$result = SBP_Payments::create_deposit_request( get_current_user_id(), $amount, $method, $ref );
+		$result = SBP_Payments::create_deposit_request(
+			get_current_user_id(),
+			$amount,
+			$method,
+			$ref,
+			array(
+				'payer_name'   => $payer_name,
+				'payer_cedula' => $payer_cedula,
+			)
+		);
 		if ( is_wp_error( $result ) ) {
 			return new WP_REST_Response( array( 'message' => $result->get_error_message() ), 400 );
 		}

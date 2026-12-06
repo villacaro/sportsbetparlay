@@ -278,13 +278,17 @@ final class SBP_Lottery_Admin {
 			return;
 		}
 
-		$cfg      = SBP_Lottery_Invoices::get_issuer_config();
-		$next_seq = (int) get_option( SBP_Lottery_Invoices::SEQ_OPTION, 12450 ) + 1;
-		$view_id  = isset( $_GET['view_doc'] ) ? absint( $_GET['view_doc'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$tab_mod  = isset( $_GET['preview_model'] ) ? sanitize_key( wp_unslash( $_GET['preview_model'] ) ) : 'modelo_4'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$active   = $view_id > 0 ? SBP_Lottery_Invoices::get_invoice( $view_id ) : null;
+		$cfg          = SBP_Lottery_Invoices::get_issuer_config();
+		$next_seq     = (int) get_option( SBP_Lottery_Invoices::SEQ_OPTION, 12450 ) + 1;
+		$next_web_seq = (int) get_option( SBP_Lottery_Invoices::WEB_SEQ_OPT, 98411 ) + 1;
+		$view_id      = isset( $_GET['view_doc'] ) ? absint( $_GET['view_doc'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab_mod      = isset( $_GET['preview_model'] ) ? sanitize_key( wp_unslash( $_GET['preview_model'] ) ) : 'modelo_web'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! in_array( $tab_mod, array( 'modelo_web', 'modelo_3', 'modelo_4' ), true ) ) {
+			$tab_mod = 'modelo_web';
+		}
+		$active       = $view_id > 0 ? SBP_Lottery_Invoices::get_invoice( $view_id ) : null;
 		if ( ! $active ) {
-			$active = SBP_Lottery_Invoices::get_sample_document( 'modelo_3' === $tab_mod ? 'modelo_3' : 'modelo_4' );
+			$active = SBP_Lottery_Invoices::get_sample_document( $tab_mod );
 		}
 		$history  = SBP_Lottery_Invoices::get_invoices( 0, 30 );
 		$tz       = new DateTimeZone( 'America/Caracas' );
@@ -316,6 +320,9 @@ final class SBP_Lottery_Admin {
 				.sbp-fiscal-doc__grand { margin-top: 4px; font-size: 14.5px; }
 				.sbp-fiscal-doc__usdref { margin-top: 4px; color: #475569; font-size: 12px; }
 				.sbp-fiscal-doc__footnote { font-size: 12px; color: #334155; }
+				.sbp-fiscal-doc__hash { margin-top: 4px; word-break: break-word; }
+				.sbp-fiscal-doc__web-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
+				.sbp-fiscal-doc__web-footer { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 				.sbp-inv-grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
 				@media (min-width: 1120px) { .sbp-inv-grid { grid-template-columns: 1.3fr 1fr; align-items: start; } }
 				.sbp-inv-card { background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 18px; }
@@ -336,11 +343,14 @@ final class SBP_Lottery_Admin {
 			<div class="sbp-inv-grid">
 				<div class="sbp-inv-card">
 					<div class="sbp-inv-actions">
+						<a class="button <?php echo ( 0 === $view_id && 'modelo_web' === $tab_mod ) ? 'button-primary' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-invoices&preview_model=modelo_web' ) ); ?>">
+							Factura Electrónica (Canal Virtual)
+						</a>
 						<a class="button <?php echo ( 0 === $view_id && 'modelo_4' === $tab_mod ) ? 'button-primary' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-invoices&preview_model=modelo_4' ) ); ?>">
-							Modelo 4: Factura B2B (Liquidación)
+							Modelo 4: B2B Liquidación
 						</a>
 						<a class="button <?php echo ( 0 === $view_id && 'modelo_3' === $tab_mod ) ? 'button-primary' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-invoices&preview_model=modelo_3' ) ); ?>">
-							Modelo 3: Ticket de Venta (Taquilla Propia)
+							Modelo 3: Taquilla Propia
 						</a>
 						<button type="button" class="button button-primary" onclick="window.print()" style="margin-left:auto;">
 							Imprimir / Guardar PDF
@@ -457,6 +467,50 @@ final class SBP_Lottery_Admin {
 									<th><label for="sbp_iss_tax">Nota Fiscal Subtotal</label></th>
 									<td><input type="text" id="sbp_iss_tax" name="tax_note" value="<?php echo esc_attr( (string) $cfg['tax_note'] ); ?>" class="large-text" /></td>
 								</tr>
+								<tr>
+									<th colspan="2" style="padding-top:16px;border-top:1px solid #e2e8f0;"><strong>Canal Virtual — Centro de Apuestas Virtual (Factura Electrónica WEB-)</strong></th>
+								</tr>
+								<tr>
+									<th><label for="sbp_virt_co">Razón Social Plataforma</label></th>
+									<td><input type="text" id="sbp_virt_co" name="virtual_company" value="<?php echo esc_attr( (string) $cfg['virtual_company'] ); ?>" class="large-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_virt_rif">RIF Plataforma Virtual</label></th>
+									<td><input type="text" id="sbp_virt_rif" name="virtual_rif" value="<?php echo esc_attr( (string) $cfg['virtual_rif'] ); ?>" class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_virt_portal">Portal Web Autorizado</label></th>
+									<td><input type="text" id="sbp_virt_portal" name="virtual_portal" value="<?php echo esc_attr( (string) $cfg['virtual_portal'] ); ?>" class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_virt_cav">Licencia RUNLOT CAV</label></th>
+									<td><input type="text" id="sbp_virt_cav" name="virtual_runlot_cav" value="<?php echo esc_attr( (string) $cfg['virtual_runlot_cav'] ); ?>" class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_virt_seq">Correlativo WEB</label></th>
+									<td>
+										<input type="text" name="web_series" value="<?php echo esc_attr( (string) $cfg['web_series'] ); ?>" style="width:65px;" /> -
+										<input type="number" min="1" id="sbp_virt_seq" name="next_web_seq" value="<?php echo esc_attr( (string) $next_web_seq ); ?>" style="width:110px;" />
+										&nbsp; Control: <input type="text" name="web_control_series" value="<?php echo esc_attr( (string) $cfg['web_control_series'] ); ?>" style="width:48px;" />
+									</td>
+								</tr>
+								<tr>
+									<th><label for="sbp_virt_snat">Providencia SNAT</label></th>
+									<td><input type="text" id="sbp_virt_snat" name="snat_providencia" value="<?php echo esc_attr( (string) $cfg['snat_providencia'] ); ?>" class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_virt_imp">Imprenta Digital</label></th>
+									<td><input type="text" id="sbp_virt_imp" name="digital_printer_info" value="<?php echo esc_attr( (string) $cfg['digital_printer_info'] ); ?>" class="large-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_def_sale">Modelo al Emitir Ticket</label></th>
+									<td>
+										<select id="sbp_def_sale" name="default_sale_model">
+											<option value="modelo_web" <?php selected( (string) ( $cfg['default_sale_model'] ?? 'modelo_web' ), 'modelo_web' ); ?>>Factura Electrónica Canal Virtual (WEB- + Hash CONALOT + QR)</option>
+											<option value="modelo_3" <?php selected( (string) ( $cfg['default_sale_model'] ?? 'modelo_web' ), 'modelo_3' ); ?>>Modelo 3 — Taquilla Propia Operadora (0000-)</option>
+										</select>
+									</td>
+								</tr>
 							</table>
 							<p><button type="submit" class="button">Guardar Datos Fiscales</button></p>
 						</form>
@@ -487,7 +541,7 @@ final class SBP_Lottery_Admin {
 								<tr>
 									<td><code><?php echo esc_html( (string) $h['invoice_number'] ); ?></code></td>
 									<td><code><?php echo esc_html( (string) $h['control_number'] ); ?></code></td>
-									<td><strong><?php echo 'modelo_3' === $h['model'] ? 'Modelo 3 · Taquilla' : 'Modelo 4 · B2B'; ?></strong></td>
+									<td><strong><?php echo 'modelo_web' === $h['model'] ? 'Canal Virtual · WEB' : ( 'modelo_3' === $h['model'] ? 'Modelo 3 · Taquilla' : 'Modelo 4 · B2B' ); ?></strong></td>
 									<td><?php echo esc_html( (string) $h['acquirer_name'] ); ?></td>
 									<td><?php echo esc_html( (string) $h['modality'] ); ?></td>
 									<td><strong>Bs. <?php echo esc_html( SBP_Lottery_Invoices::format_bs( (float) $h['total'] ) ); ?></strong></td>

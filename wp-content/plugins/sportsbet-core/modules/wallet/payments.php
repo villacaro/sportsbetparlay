@@ -30,7 +30,7 @@ final class SBP_Payments {
 	 *
 	 * @return array<string, mixed>|WP_Error
 	 */
-	public static function create_deposit_request( int $user_id, float $amount, string $method, string $reference ) {
+	public static function create_deposit_request( int $user_id, float $amount, string $method, string $reference, array $payer_meta = array() ) {
 		global $wpdb;
 
 		$method = sanitize_text_field( $method );
@@ -43,8 +43,31 @@ final class SBP_Payments {
 			return new WP_Error( 'sbp_invalid_deposit', __( 'El monto de recarga debe estar entre $5.00 y $50,000.00.', 'sportsbet-core' ) );
 		}
 
+		// Extracción automática de datos fiscales y de pago para Factura Electrónica.
+		if ( class_exists( 'SBP_Lottery_Invoices' ) ) {
+			SBP_Lottery_Invoices::save_player_payment_profile(
+				$user_id,
+				array(
+					'payer_name'     => (string) ( $payer_meta['payer_name'] ?? '' ),
+					'payer_cedula'   => (string) ( $payer_meta['payer_cedula'] ?? '' ),
+					'payer_email'    => (string) ( $payer_meta['payer_email'] ?? '' ),
+					'payment_method' => $method,
+					'payment_ref'    => $reference,
+				)
+			);
+		}
+
 		$wallet = SBP_Wallet::get_wallet( $user_id );
 		$tx_tbl = SBP_Wallet::transactions_table();
+		$ced    = sanitize_text_field( (string) ( $payer_meta['payer_cedula'] ?? '' ) );
+		$pname  = sanitize_text_field( (string) ( $payer_meta['payer_name'] ?? '' ) );
+		$notes  = sprintf( 'Método: %s', $method );
+		if ( '' !== $pname ) {
+			$notes .= ' | Titular: ' . $pname;
+		}
+		if ( '' !== $ced ) {
+			$notes .= ' | C.I./RIF: ' . strtoupper( $ced );
+		}
 
 		$inserted = $wpdb->insert(
 			$tx_tbl,
@@ -54,7 +77,7 @@ final class SBP_Payments {
 				'amount'        => $amount,
 				'balance_after' => $wallet ? $wallet['balance_available'] : 0.00,
 				'reference_id'  => sanitize_text_field( $reference ),
-				'notes'         => sprintf( 'Método: %s', sanitize_text_field( $method ) ),
+				'notes'         => $notes,
 				'status'        => 'pending',
 				'created_at'    => current_time( 'mysql' ),
 			),
@@ -234,11 +257,22 @@ final class SBP_Payments {
 		}
 		check_admin_referer( 'sbp_deposit_action', 'sbp_deposit_nonce' );
 
-		$amount = isset( $_POST['amount'] ) ? (float) wp_unslash( $_POST['amount'] ) : 0.0;
-		$method = isset( $_POST['method'] ) ? sanitize_text_field( wp_unslash( $_POST['method'] ) ) : 'Pago Móvil';
-		$ref    = isset( $_POST['reference'] ) ? sanitize_text_field( wp_unslash( $_POST['reference'] ) ) : '';
+		$amount       = isset( $_POST['amount'] ) ? (float) wp_unslash( $_POST['amount'] ) : 0.0;
+		$method       = isset( $_POST['method'] ) ? sanitize_text_field( wp_unslash( $_POST['method'] ) ) : 'Pago Móvil';
+		$ref          = isset( $_POST['reference'] ) ? sanitize_text_field( wp_unslash( $_POST['reference'] ) ) : '';
+		$payer_name   = isset( $_POST['payer_name'] ) ? sanitize_text_field( wp_unslash( $_POST['payer_name'] ) ) : '';
+		$payer_cedula = isset( $_POST['payer_cedula'] ) ? sanitize_text_field( wp_unslash( $_POST['payer_cedula'] ) ) : '';
 
-		$res = self::create_deposit_request( get_current_user_id(), $amount, $method, $ref );
+		$res = self::create_deposit_request(
+			get_current_user_id(),
+			$amount,
+			$method,
+			$ref,
+			array(
+				'payer_name'   => $payer_name,
+				'payer_cedula' => $payer_cedula,
+			)
+		);
 		$url = home_url( '/mi-cuenta/' );
 		if ( is_wp_error( $res ) ) {
 			$url = add_query_arg( 'sbp_msg', rawurlencode( $res->get_error_message() ), $url );

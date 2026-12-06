@@ -38,6 +38,7 @@ $animalitos       = SBP_Lottery_CPT::get_animalitos();
 $zodiac_signs     = SBP_Lottery_CPT::get_zodiac_signs();
 $is_logged_in       = is_user_logged_in();
 $wallet             = $is_logged_in ? SBP_Wallet::get_wallet( get_current_user_id() ) : null;
+$payer_profile      = ( $is_logged_in && class_exists( 'SBP_Lottery_Invoices' ) ) ? SBP_Lottery_Invoices::get_player_payment_profile( get_current_user_id() ) : array();
 $public_betting_on  = function_exists( 'sbp_is_public_lottery_open' ) && sbp_is_public_lottery_open();
 $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) && sbp_can_user_access_lottery_taquilla();
 ?>
@@ -449,6 +450,21 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 			</div>
 			<div class="sbp-ticket-slip__feedback" data-cart-feedback></div>
 			<?php if ( $is_logged_in ) : ?>
+				<div class="sbp-payer-extract-box">
+					<div class="sbp-payer-extract-box__title">Datos para Factura Electrónica (extraídos del pago)</div>
+					<input type="text" id="sbp-payer-name" data-payer-name value="<?php echo esc_attr( (string) ( $payer_profile['full_name'] ?? '' ) ); ?>" placeholder="Nombre y Apellido" />
+					<div class="sbp-payer-extract-box__row">
+						<input type="text" id="sbp-payer-cedula" data-payer-cedula value="<?php echo esc_attr( (string) ( $payer_profile['cedula_rif'] ?? '' ) ); ?>" placeholder="C.I. / RIF (Ej. V-18.456.789)" />
+						<select id="sbp-payer-method" data-payer-method aria-label="Método de pago">
+							<?php
+							$cur_pm = (string) ( $payer_profile['payment_method'] ?? 'Pago Móvil' );
+							foreach ( array( 'Pago Móvil', 'Banco de Venezuela', 'Bancamiga' ) as $pm_opt ) :
+								?>
+								<option value="<?php echo esc_attr( $pm_opt ); ?>" <?php selected( $cur_pm, $pm_opt ); ?>><?php echo esc_html( $pm_opt ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</div>
+				</div>
 				<button type="button" class="sbp-btn sbp-btn--green sbp-btn--block sbp-btn--lg" data-submit-cart disabled>
 					Confirmar y Emitir Ticket
 				</button>
@@ -457,7 +473,7 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 					Inicia Sesión para Apostar
 				</a>
 			<?php endif; ?>
-			<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--block sbp-btn--sm" style="margin-top:10px;" data-open-invoice-sample="modelo_3">
+			<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--block sbp-btn--sm" style="margin-top:10px;" data-open-invoice-sample="modelo_web">
 				📄 Ver Modelo de Factura / Ticket
 			</button>
 			<p class="sbp-slip-legal">Solo mayores de 18 años. Producto único autorizado: El Arrejuntao (Lotería de Cojedes).</p>
@@ -471,14 +487,15 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 		<div class="sbp-invoice-modal__dialog">
 			<div class="sbp-invoice-modal__head">
 				<div>
-					<h3 id="sbp-invoice-modal-title" style="margin:0;font-size:1.05rem;">Factura Digital / Ticket de Venta</h3>
-					<small style="color:var(--sbp-muted);">Servicios Integrados Triple 7, C.A. · El Arrejuntao</small>
+					<h3 id="sbp-invoice-modal-title" style="margin:0;font-size:1.05rem;">Factura Electrónica / Ticket de Venta</h3>
+					<small style="color:var(--sbp-muted);">Canal Virtual + Operadora Servicios Integrados Triple 7, C.A.</small>
 				</div>
 				<button type="button" class="sbp-invoice-modal__close" data-invoice-close aria-label="Cerrar">&times;</button>
 			</div>
 			<div class="sbp-invoice-modal__tabs" data-invoice-model-tabs hidden>
-				<button type="button" class="sbp-chip sbp-chip--accent" data-invoice-switch="modelo_3">Modelo 3 · Ticket Taquilla Propia</button>
-				<button type="button" class="sbp-chip" data-invoice-switch="modelo_4">Modelo 4 · Factura B2B Liquidación</button>
+				<button type="button" class="sbp-chip sbp-chip--accent" data-invoice-switch="modelo_web">Factura Electrónica (Canal Virtual)</button>
+				<button type="button" class="sbp-chip" data-invoice-switch="modelo_3">Modelo 3 · Taquilla Propia</button>
+				<button type="button" class="sbp-chip" data-invoice-switch="modelo_4">Modelo 4 · B2B Liquidación</button>
 			</div>
 			<div class="sbp-invoice-modal__body" id="sbp-printable-ticket" data-invoice-render></div>
 			<div class="sbp-invoice-modal__foot">

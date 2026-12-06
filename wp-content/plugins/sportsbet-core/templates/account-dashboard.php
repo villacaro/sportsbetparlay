@@ -36,9 +36,10 @@ if ( ! is_user_logged_in() ) :
 	return;
 endif;
 
-$user         = wp_get_current_user();
-$wallet       = SBP_Wallet::get_wallet( $user->ID );
-$tickets      = SBP_Lottery_Tickets::get_user_tickets( $user->ID, 25 );
+$user          = wp_get_current_user();
+$wallet        = SBP_Wallet::get_wallet( $user->ID );
+$payer_profile = class_exists( 'SBP_Lottery_Invoices' ) ? SBP_Lottery_Invoices::get_player_payment_profile( $user->ID ) : array();
+$tickets       = SBP_Lottery_Tickets::get_user_tickets( $user->ID, 25 );
 $transactions = SBP_Wallet::get_transactions( $user->ID, 25 );
 $msg_ok       = isset( $_GET['sbp_ok'] ) ? sanitize_text_field( wp_unslash( $_GET['sbp_ok'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_GET['sbp_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -88,9 +89,18 @@ $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_G
 					</select>
 				</label>
 				<label>
+					Nombre y Apellido del titular (para Factura Electrónica)
+					<input type="text" name="payer_name" value="<?php echo esc_attr( (string) ( $payer_profile['full_name'] ?? '' ) ); ?>" placeholder="Ej. María Alejandra Rodríguez" required />
+				</label>
+				<label>
+					C.I. / RIF del titular
+					<input type="text" name="payer_cedula" value="<?php echo esc_attr( (string) ( $payer_profile['cedula_rif'] ?? '' ) ); ?>" placeholder="Ej. V-18.456.789" required />
+				</label>
+				<label>
 					Número de referencia / comprobante
 					<input type="text" name="reference" placeholder="Ej. REF-849201" required />
 				</label>
+				<p style="margin:-4px 0 6px;font-size:0.75rem;color:var(--sbp-muted);">Estos datos se extraen automáticamente al pagar para emitir tu Factura Electrónica oficial de El Arrejuntao.</p>
 				<button type="submit" class="sbp-btn sbp-btn--green sbp-btn--block">Enviar Solicitud de Recarga</button>
 			</form>
 		</div>

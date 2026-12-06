@@ -7652,6 +7652,73 @@ html[data-sbp-theme="dark"] .sbp-btn--outline {
   color: #334155;
 }
 
+.sbp-fiscal-doc__hash {
+  margin-top: 4px;
+  word-break: break-word;
+}
+
+.sbp-fiscal-doc__web-row {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.sbp-fiscal-doc__web-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.sbp-payer-extract-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--sbp-border);
+  background: var(--sbp-white);
+}
+
+html[data-sbp-theme="dark"] .sbp-payer-extract-box {
+  background: var(--sbp-dark);
+  border-color: var(--sbp-dark-border);
+}
+
+.sbp-payer-extract-box__title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--sbp-muted);
+}
+
+.sbp-payer-extract-box input,
+.sbp-payer-extract-box select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--sbp-border);
+  background: var(--sbp-bg);
+  color: var(--sbp-ink);
+  font-size: 0.8rem;
+}
+
+html[data-sbp-theme="dark"] .sbp-payer-extract-box input,
+html[data-sbp-theme="dark"] .sbp-payer-extract-box select {
+  background: var(--sbp-dark-2);
+  border-color: var(--sbp-dark-border);
+  color: #FFFFFF;
+}
+
+.sbp-payer-extract-box__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
 @media (max-width: 600px) {
   .sbp-fiscal-doc {
     padding: 14px 12px;

@@ -541,6 +541,11 @@
                 selection: c.selection,
                 stake: c.stake,
               })),
+              payer: {
+                payer_name: (taquilla.querySelector('[data-payer-name]')?.value || '').trim(),
+                payer_cedula: (taquilla.querySelector('[data-payer-cedula]')?.value || '').trim(),
+                payment_method: (taquilla.querySelector('[data-payer-method]')?.value || 'Pago Móvil').trim(),
+              },
             }),
           });
           const data = await res.json();
