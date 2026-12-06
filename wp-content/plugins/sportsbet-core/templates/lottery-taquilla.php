@@ -75,8 +75,15 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 			</div>
 		<?php else : ?>
 			<div class="sbp-taquilla__wallet-pill sbp-taquilla__wallet-pill--config">
-				<span class="sbp-config-kicker">Taquilla en Configuración</span>
-				<strong style="font-size:1rem;">Apuestas Próximamente</strong>
+				<?php if ( $is_logged_in && $wallet ) : ?>
+					<span>Saldo disponible</span>
+					<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?> <?php echo esc_html( $wallet['currency'] ); ?></strong>
+					<a href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--green">Mi Billetera</a>
+				<?php else : ?>
+					<span>¿Quieres jugar El Arrejuntao?</span>
+					<a href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--primary">Crear Cuenta (+18)</a>
+					<a href="<?php echo esc_url( home_url( '/mi-cuenta/?redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>" class="sbp-btn sbp-btn--sm sbp-btn--ghost">Iniciar Sesión</a>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 	</div>
@@ -87,9 +94,13 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 			<h2 class="sbp-dark-heading" style="margin:10px 0 8px;">Taquilla de Apuestas Online en Configuración Oficial</h2>
 			<p class="sbp-taquilla-readonly-desc">
 				Estamos finalizando la configuración de horarios, topes y modalidades oficiales de <strong>El Arrejuntao</strong> (El Pegadito, 77 Animalitos y Triple A, B, C y Triple con Signo) para garantizar una experiencia segura y transparente.
-				Mientras tanto, puedes consultar todos los <strong>resultados oficiales en vivo</strong> aquí abajo.
+				Mientras tanto, puedes crear tu cuenta <strong>(+18)</strong> para recibir tu <strong>Factura Electrónica</strong> por <strong>Correo o WhatsApp</strong> y consultar todos los resultados oficiales en vivo aquí abajo.
 			</p>
 			<div style="display:flex;flex-wrap:wrap;gap:10px;">
+				<?php if ( ! $is_logged_in ) : ?>
+					<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>">Crear Cuenta (+18)</a>
+					<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( home_url( '/mi-cuenta/?redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>">Iniciar Sesión</a>
+				<?php endif; ?>
 				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( home_url( '/en-vivo/' ) ); ?>">Ver Marcadores En Vivo</a>
 				<a class="sbp-btn sbp-btn--sm sbp-btn--outline" href="<?php echo esc_url( home_url( '/' ) ); ?>">Volver a Noticias Deportivas</a>
 			</div>
@@ -508,7 +519,7 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 			<div class="sbp-ticket-slip__feedback" data-cart-feedback></div>
 			<?php if ( $is_logged_in ) : ?>
 				<div class="sbp-payer-extract-box">
-					<div class="sbp-payer-extract-box__title">Datos para Factura Electrónica (extraídos del pago)</div>
+					<div class="sbp-payer-extract-box__title">Datos y Envío de Factura Electrónica (Correo / WhatsApp)</div>
 					<input type="text" id="sbp-payer-name" data-payer-name value="<?php echo esc_attr( (string) ( $payer_profile['full_name'] ?? '' ) ); ?>" placeholder="Nombre y Apellido" />
 					<div class="sbp-payer-extract-box__row">
 						<input type="text" id="sbp-payer-cedula" data-payer-cedula value="<?php echo esc_attr( (string) ( $payer_profile['cedula_rif'] ?? '' ) ); ?>" placeholder="C.I. / RIF (Ej. V-18.456.789)" />
@@ -519,6 +530,17 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 								?>
 								<option value="<?php echo esc_attr( $pm_opt ); ?>" <?php selected( $cur_pm, $pm_opt ); ?>><?php echo esc_html( $pm_opt ); ?></option>
 							<?php endforeach; ?>
+						</select>
+					</div>
+					<div class="sbp-payer-extract-box__row">
+						<input type="tel" id="sbp-payer-phone" data-payer-phone value="<?php echo esc_attr( (string) ( $payer_profile['phone'] ?? '' ) ); ?>" placeholder="WhatsApp (Ej. 0414-1234567)" />
+						<select id="sbp-payer-delivery" data-payer-delivery aria-label="Envío de factura electrónica">
+							<?php
+							$cur_deliv = (string) ( $payer_profile['invoice_delivery'] ?? 'both' );
+							?>
+							<option value="both" <?php selected( $cur_deliv, 'both' ); ?>>📧 + 💬 Correo y WhatsApp</option>
+							<option value="email" <?php selected( $cur_deliv, 'email' ); ?>>📧 Solo por Correo</option>
+							<option value="whatsapp" <?php selected( $cur_deliv, 'whatsapp' ); ?>>💬 Solo por WhatsApp</option>
 						</select>
 					</div>
 				</div>
@@ -555,9 +577,12 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 				<button type="button" class="sbp-chip" data-invoice-switch="modelo_4">Modelo 4 · B2B Liquidación</button>
 			</div>
 			<div class="sbp-invoice-modal__body" id="sbp-printable-ticket" data-invoice-render></div>
+			<div class="sbp-invoice-modal__status" data-invoice-send-status hidden></div>
 			<div class="sbp-invoice-modal__foot">
-				<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--sm" data-invoice-print>🖨️ Imprimir / Guardar PDF</button>
-				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-copy>📋 Copiar Texto</button>
+				<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--sm" data-invoice-send-email>📧 Enviar por Correo</button>
+				<a href="#" target="_blank" rel="noopener noreferrer" class="sbp-btn sbp-btn--whatsapp sbp-btn--sm" data-invoice-whatsapp>💬 Enviar por WhatsApp</a>
+				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-print>🖨️ Imprimir / PDF</button>
+				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-copy>📋 Copiar</button>
 				<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-invoice-close style="margin-left:auto;">Cerrar</button>
 			</div>
 		</div>

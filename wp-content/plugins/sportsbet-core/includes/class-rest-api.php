@@ -75,6 +75,16 @@ final class SBP_REST_API {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/lottery/invoice/send',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'send_lottery_invoice' ),
+				'permission_callback' => array( __CLASS__, 'check_logged_in' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/wallet/deposit',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -259,9 +269,11 @@ final class SBP_REST_API {
 		$ticket_code = sanitize_text_field( (string) ( $request->get_param( 'ticket_code' ) ?: '' ) );
 
 		if ( in_array( $sample, array( 'modelo_web', 'modelo_3', 'modelo_4' ), true ) ) {
-			$doc               = SBP_Lottery_Invoices::get_sample_document( $sample );
-			$doc['html']       = SBP_Lottery_Invoices::render_document_html( $doc );
-			$doc['plain_text'] = SBP_Lottery_Invoices::render_document_text( $doc );
+			$doc                  = SBP_Lottery_Invoices::get_sample_document( $sample );
+			$doc['html']          = SBP_Lottery_Invoices::render_document_html( $doc );
+			$doc['plain_text']    = SBP_Lottery_Invoices::render_document_text( $doc );
+			$doc['whatsapp_text'] = SBP_Lottery_Invoices::build_whatsapp_text( $doc );
+			$doc['whatsapp_url']  = SBP_Lottery_Invoices::get_whatsapp_url( $doc );
 			return new WP_REST_Response( array( 'invoice' => $doc ), 200 );
 		}
 
@@ -285,6 +297,51 @@ final class SBP_REST_API {
 		}
 
 		return new WP_REST_Response( array( 'invoice' => $doc ), 200 );
+	}
+
+	/**
+	 * Envía una Factura Electrónica oficial al correo del apostador autenticado.
+	 */
+	public static function send_lottery_invoice( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! class_exists( 'SBP_Lottery_Invoices' ) ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'Módulo de facturación no disponible.' ), 500 );
+		}
+		$params      = $request->get_json_params();
+		$doc_id      = absint( $params['invoice_id'] ?? 0 );
+		$ticket_code = sanitize_text_field( (string) ( $params['ticket_code'] ?? '' ) );
+		$sample      = sanitize_key( (string) ( $params['sample'] ?? '' ) );
+		$custom_mail = sanitize_email( (string) ( $params['email'] ?? '' ) );
+		$user        = wp_get_current_user();
+
+		$doc = null;
+		if ( $doc_id > 0 ) {
+			$doc = SBP_Lottery_Invoices::get_invoice( $doc_id );
+		} elseif ( '' !== $ticket_code ) {
+			$doc = SBP_Lottery_Invoices::get_invoice_by_ticket_code( $ticket_code );
+		} elseif ( in_array( $sample, array( 'modelo_web', 'modelo_3', 'modelo_4' ), true ) ) {
+			$doc = SBP_Lottery_Invoices::get_sample_document( $sample );
+		}
+
+		if ( ! $doc ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'No se encontró la factura electrónica solicitada.' ), 404 );
+		}
+
+		if ( ! empty( $doc['id'] ) && ! current_user_can( 'manage_options' ) && (int) $doc['user_id'] !== (int) $user->ID ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'No tienes permiso para enviar esta factura.' ), 403 );
+		}
+
+		$target_email = is_email( $custom_mail ) ? $custom_mail : ( (string) ( $doc['player_email'] ?? '' ) ?: (string) $user->user_email );
+		$res          = SBP_Lottery_Invoices::send_invoice_email( $doc, $target_email );
+
+		return new WP_REST_Response(
+			array(
+				'ok'           => $res['ok'],
+				'sent_to'      => $res['sent_to'],
+				'message'      => $res['message'],
+				'whatsapp_url' => SBP_Lottery_Invoices::get_whatsapp_url( $doc ),
+			),
+			$res['ok'] ? 200 : 500
+		);
 	}
 
 	public static function request_deposit( WP_REST_Request $request ): WP_REST_Response {
@@ -469,6 +526,10 @@ final class SBP_REST_API {
 		$bank       = trim( sanitize_text_field( (string) ( $params['bank'] ?? 'Pago Móvil' ) ) );
 		$cedula     = strtoupper( trim( sanitize_text_field( (string) ( $params['cedula'] ?? '' ) ) ) );
 		$referral   = strtoupper( trim( sanitize_text_field( (string) ( $params['referral'] ?? '' ) ) ) );
+		$delivery   = sanitize_key( (string) ( $params['invoice_delivery'] ?? 'both' ) );
+		if ( ! in_array( $delivery, array( 'email', 'whatsapp', 'both' ), true ) ) {
+			$delivery = 'both';
+		}
 
 		$full_name = trim( $first_name . ' ' . $last_name );
 		if ( mb_strlen( $full_name ) < 3 ) {
@@ -488,6 +549,7 @@ final class SBP_REST_API {
 		);
 
 		update_user_meta( $user_id, '_sbp_phone', $phone );
+		update_user_meta( $user_id, '_sbp_invoice_delivery', $delivery );
 		if ( '' !== $birth_date ) {
 			update_user_meta( $user_id, '_sbp_birth_date', $birth_date );
 		}
@@ -505,10 +567,12 @@ final class SBP_REST_API {
 			SBP_Lottery_Invoices::save_player_payment_profile(
 				$user_id,
 				array(
-					'payer_name'     => $full_name,
-					'payer_cedula'   => $cedula,
-					'payer_email'    => $user ? (string) $user->user_email : '',
-					'payment_method' => $bank ?: 'Pago Móvil',
+					'payer_name'       => $full_name,
+					'payer_cedula'     => $cedula,
+					'payer_email'      => $user ? (string) $user->user_email : '',
+					'payer_phone'      => $phone,
+					'invoice_delivery' => $delivery,
+					'payment_method'   => $bank ?: 'Pago Móvil',
 				)
 			);
 		}

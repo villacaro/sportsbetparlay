@@ -126,11 +126,13 @@ final class SBP_Lottery_Invoices {
 		if ( $user_id <= 0 ) {
 			return;
 		}
-		$name   = sanitize_text_field( (string) ( $data['payer_name'] ?? '' ) );
-		$cedula = strtoupper( sanitize_text_field( (string) ( $data['payer_cedula'] ?? '' ) ) );
-		$email  = sanitize_email( (string) ( $data['payer_email'] ?? '' ) );
-		$method = sanitize_text_field( (string) ( $data['payment_method'] ?? '' ) );
-		$ref    = sanitize_text_field( (string) ( $data['payment_ref'] ?? '' ) );
+		$name     = sanitize_text_field( (string) ( $data['payer_name'] ?? '' ) );
+		$cedula   = strtoupper( sanitize_text_field( (string) ( $data['payer_cedula'] ?? '' ) ) );
+		$email    = sanitize_email( (string) ( $data['payer_email'] ?? '' ) );
+		$phone    = trim( sanitize_text_field( (string) ( $data['payer_phone'] ?? '' ) ) );
+		$delivery = sanitize_key( (string) ( $data['invoice_delivery'] ?? '' ) );
+		$method   = sanitize_text_field( (string) ( $data['payment_method'] ?? '' ) );
+		$ref      = sanitize_text_field( (string) ( $data['payment_ref'] ?? '' ) );
 
 		if ( '' !== $name ) {
 			update_user_meta( $user_id, '_sbp_full_name', $name );
@@ -140,6 +142,12 @@ final class SBP_Lottery_Invoices {
 		}
 		if ( '' !== $email && is_email( $email ) ) {
 			update_user_meta( $user_id, '_sbp_billing_email', $email );
+		}
+		if ( '' !== $phone ) {
+			update_user_meta( $user_id, '_sbp_phone', $phone );
+		}
+		if ( in_array( $delivery, array( 'email', 'whatsapp', 'both' ), true ) ) {
+			update_user_meta( $user_id, '_sbp_invoice_delivery', $delivery );
 		}
 		if ( '' !== $method ) {
 			update_user_meta( $user_id, '_sbp_last_payment_method', $method );
@@ -196,15 +204,23 @@ final class SBP_Lottery_Invoices {
 			? $method
 			: ( $method . ' / Billetera Interna' );
 
+		$phone    = $user_id > 0 ? trim( (string) get_user_meta( $user_id, '_sbp_phone', true ) ) : '';
+		$delivery = $user_id > 0 ? sanitize_key( (string) get_user_meta( $user_id, '_sbp_invoice_delivery', true ) ) : 'both';
+		if ( ! in_array( $delivery, array( 'email', 'whatsapp', 'both' ), true ) ) {
+			$delivery = 'both';
+		}
+
 		return array(
-			'full_name'      => $full_name,
-			'cedula_rif'     => $cedula,
-			'email'          => $email,
-			'payment_method' => $method,
-			'method_display' => $method_display,
-			'user_code'      => 'USR-' . str_pad( (string) max( 1, $user_id ), 5, '0', STR_PAD_LEFT ),
-			'ip_status'      => 'Verificada',
-			'client_ip'      => self::detect_client_ip(),
+			'full_name'        => $full_name,
+			'cedula_rif'       => $cedula,
+			'email'            => $email,
+			'phone'            => $phone,
+			'invoice_delivery' => $delivery,
+			'payment_method'   => $method,
+			'method_display'   => $method_display,
+			'user_code'        => 'USR-' . str_pad( (string) max( 1, $user_id ), 5, '0', STR_PAD_LEFT ),
+			'ip_status'        => 'Verificada',
+			'client_ip'        => self::detect_client_ip(),
 		);
 	}
 
@@ -370,13 +386,25 @@ final class SBP_Lottery_Invoices {
 			array( '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%f', '%f', '%s', '%s', '%s' )
 		);
 
-		$record['id']         = (int) $wpdb->insert_id;
-		$record['items']      = $line_items;
-		$record['issuer']     = $cfg;
-		$record['total_usd']  = $total_usd;
-		$record['user_code']  = $profile['user_code'];
-		$record['html']       = self::render_document_html( $record );
-		$record['plain_text'] = self::render_document_text( $record );
+		$record['id']            = (int) $wpdb->insert_id;
+		$record['items']         = $line_items;
+		$record['issuer']        = $cfg;
+		$record['total_usd']     = $total_usd;
+		$record['user_code']     = $profile['user_code'];
+		$record['player_phone']  = $profile['phone'];
+		$record['delivery_pref'] = $profile['invoice_delivery'];
+		$record['html']          = self::render_document_html( $record );
+		$record['plain_text']    = self::render_document_text( $record );
+		$record['whatsapp_text'] = self::build_whatsapp_text( $record );
+		$record['whatsapp_url']  = self::get_whatsapp_url( $record, $profile['phone'] );
+
+		// Envío automático por correo electrónico si el jugador eligió Correo o Ambos.
+		$record['email_sent'] = false;
+		$record['email_to']   = $profile['email'];
+		if ( in_array( $profile['invoice_delivery'], array( 'email', 'both' ), true ) && is_email( $profile['email'] ) ) {
+			$mail_res             = self::send_invoice_email( $record, $profile['email'] );
+			$record['email_sent'] = ! empty( $mail_res['ok'] );
+		}
 
 		return $record;
 	}
@@ -479,10 +507,12 @@ final class SBP_Lottery_Invoices {
 			$name    = ! empty( $profile['full_name'] ) ? strtoupper( $profile['full_name'] ) : 'MARÍA ALEJANDRA RODRÍGUEZ';
 			$ced     = ! empty( $profile['cedula_rif'] ) ? $profile['cedula_rif'] : 'V-18.456.789';
 			$email   = ! empty( $profile['email'] ) ? $profile['email'] : 'm.rodriguez@correo.com';
+			$phone   = ! empty( $profile['phone'] ) ? $profile['phone'] : '0414-1234567';
+			$deliv   = ! empty( $profile['invoice_delivery'] ) ? $profile['invoice_delivery'] : 'both';
 			$method  = ! empty( $profile['method_display'] ) ? $profile['method_display'] : 'Pago Móvil / Billetera Interna';
 			$ucode   = ! empty( $profile['user_code'] ) ? $profile['user_code'] : 'USR-77412';
 
-			return array(
+			$sample_doc = array(
 				'id'               => 0,
 				'invoice_number'   => 'WEB-00098412',
 				'control_number'   => '00-00098412',
@@ -494,6 +524,8 @@ final class SBP_Lottery_Invoices {
 				'acquirer_name'    => $name,
 				'acquirer_rif'     => $ced,
 				'player_email'     => $email,
+				'player_phone'     => $phone,
+				'delivery_pref'    => $deliv,
 				'payment_method'   => $method,
 				'client_ip'        => 'Verificada',
 				'conalot_hash'     => '4E91-B72A-990C-118D-TR7',
@@ -515,6 +547,9 @@ final class SBP_Lottery_Invoices {
 				'tax_note'         => 'Monto Exento / No Sujeto a IVA (E):',
 				'issuer'           => $cfg,
 			);
+			$sample_doc['whatsapp_text'] = self::build_whatsapp_text( $sample_doc );
+			$sample_doc['whatsapp_url']  = self::get_whatsapp_url( $sample_doc, $phone );
+			return $sample_doc;
 		}
 
 		if ( 'modelo_3' === $model ) {
@@ -676,9 +711,156 @@ final class SBP_Lottery_Invoices {
 			$row['total_usd'] = round( $usd_sum, 2 );
 		}
 
-		$row['html']       = self::render_document_html( $row );
-		$row['plain_text'] = self::render_document_text( $row );
+		$row['player_phone']  = $uid > 0 ? trim( (string) get_user_meta( $uid, '_sbp_phone', true ) ) : '';
+		$deliv                = $uid > 0 ? sanitize_key( (string) get_user_meta( $uid, '_sbp_invoice_delivery', true ) ) : 'both';
+		$row['delivery_pref'] = in_array( $deliv, array( 'email', 'whatsapp', 'both' ), true ) ? $deliv : 'both';
+		$row['html']          = self::render_document_html( $row );
+		$row['plain_text']    = self::render_document_text( $row );
+		$row['whatsapp_text'] = self::build_whatsapp_text( $row );
+		$row['whatsapp_url']  = self::get_whatsapp_url( $row, $row['player_phone'] );
 		return $row;
+	}
+
+	/**
+	 * Etiqueta legible del canal de envío de Factura Electrónica.
+	 */
+	public static function delivery_label( string $pref ): string {
+		if ( 'email' === $pref ) {
+			return 'Correo electrónico';
+		}
+		if ( 'whatsapp' === $pref ) {
+			return 'WhatsApp';
+		}
+		return 'Correo electrónico y WhatsApp';
+	}
+
+	/**
+	 * Normaliza un número venezolano al formato internacional para wa.me (58XXXXXXXXXX).
+	 */
+	public static function normalize_ve_whatsapp_phone( string $phone ): string {
+		$digits = preg_replace( '/\D/', '', $phone );
+		if ( ! is_string( $digits ) || strlen( $digits ) < 10 ) {
+			return '';
+		}
+		if ( str_starts_with( $digits, '0058' ) ) {
+			$digits = substr( $digits, 2 );
+		}
+		if ( str_starts_with( $digits, '0' ) && 11 === strlen( $digits ) ) {
+			return '58' . substr( $digits, 1 );
+		}
+		if ( 10 === strlen( $digits ) && str_starts_with( $digits, '4' ) ) {
+			return '58' . $digits;
+		}
+		if ( str_starts_with( $digits, '58' ) && strlen( $digits ) >= 12 ) {
+			return $digits;
+		}
+		return $digits;
+	}
+
+	/**
+	 * Genera el mensaje oficial de Factura Electrónica listo para WhatsApp.
+	 *
+	 * @param array<string, mixed> $doc Documento hidratado o de muestra.
+	 */
+	public static function build_whatsapp_text( array $doc ): string {
+		$issuer = is_array( $doc['issuer'] ?? null ) ? $doc['issuer'] : self::get_issuer_config();
+		$lines  = array(
+			'🧾 *FACTURA ELECTRÓNICA — EL ARREJUNTAO*',
+			'*' . (string) ( $issuer['virtual_company'] ?? 'SPORTSBET PARLAY' ) . '*',
+			'Factura N°: `' . (string) ( $doc['invoice_number'] ?? '' ) . '` | Control: `' . (string) ( $doc['control_number'] ?? '' ) . '`',
+			'Fecha: ' . (string) ( $doc['emission_date'] ?? '' ),
+			'Apostador: *' . (string) ( $doc['acquirer_name'] ?? '' ) . '* (' . (string) ( $doc['acquirer_rif'] ?? '' ) . ')',
+			'--------------------------------',
+			'*DETALLE DE JUGADAS:*',
+		);
+
+		$items = is_array( $doc['items'] ?? null ) ? $doc['items'] : array();
+		if ( 'modelo_web' === (string) ( $doc['model'] ?? 'modelo_web' ) ) {
+			foreach ( self::group_ticket_detail_rows( $items ) as $grp ) {
+				$nums = ! empty( $grp['selections'] ) ? implode( ', ', $grp['selections'] ) : 'Jugada';
+				$hr   = '' !== $grp['hora_label'] ? ' (' . $grp['hora_label'] . ')' : '';
+				$lines[] = sprintf(
+					'• *%s* — Bs %s (%s%s × %d)',
+					(string) $grp['modality_label'],
+					self::format_ticket_bs( (float) $grp['total_bs'] ),
+					$nums,
+					$hr,
+					(int) $grp['count']
+				);
+			}
+		} else {
+			foreach ( $items as $it ) {
+				$lines[] = '• ' . (string) ( $it['concept'] ?? '' ) . ' — Bs. ' . self::format_bs( (float) ( $it['amount_bs'] ?? 0 ) );
+			}
+		}
+
+		$lines[] = '--------------------------------';
+		$lines[] = '*TOTAL PAGADO: Bs. ' . self::format_bs( (float) ( $doc['total'] ?? 0 ) ) . '*';
+		if ( ! empty( $doc['conalot_hash'] ) ) {
+			$lines[] = 'Certificación CONALOT: `' . (string) $doc['conalot_hash'] . '`';
+		}
+		$lines[] = 'Operadora: ' . (string) ( $issuer['company_name'] ?? 'SERVICIOS INTEGRADOS TRIPLE 7, C.A.' ) . ' (' . (string) ( $issuer['rif'] ?? '' ) . ')';
+		$lines[] = 'Portal: https://sportsbetparlay.com/mi-cuenta/';
+
+		return implode( "\n", $lines );
+	}
+
+	/**
+	 * Devuelve el enlace directo de WhatsApp (`https://wa.me/...`) con la factura prellenada.
+	 *
+	 * @param array<string, mixed> $doc   Documento.
+	 * @param string               $phone Teléfono opcional del apostador.
+	 */
+	public static function get_whatsapp_url( array $doc, string $phone = '' ): string {
+		$wa_num = self::normalize_ve_whatsapp_phone( $phone ?: (string) ( $doc['player_phone'] ?? '' ) );
+		$text   = self::build_whatsapp_text( $doc );
+		$base   = '' !== $wa_num ? ( 'https://wa.me/' . $wa_num ) : 'https://wa.me/';
+		return $base . '?text=' . rawurlencode( $text );
+	}
+
+	/**
+	 * Envía la Factura Electrónica oficial en HTML al correo electrónico del apostador.
+	 *
+	 * @param array<string, mixed> $doc      Documento hidratado o de muestra.
+	 * @param string               $to_email Correo destinatario.
+	 * @return array{ok: bool, sent_to: string, message: string}
+	 */
+	public static function send_invoice_email( array $doc, string $to_email = '' ): array {
+		$target = sanitize_email( $to_email ?: (string) ( $doc['player_email'] ?? '' ) );
+		if ( ! is_email( $target ) ) {
+			return array(
+				'ok'      => false,
+				'sent_to' => '',
+				'message' => 'No se encontró un correo electrónico válido para enviar la factura.',
+			);
+		}
+
+		$inv_no  = (string) ( $doc['invoice_number'] ?? 'WEB' );
+		$subject = sprintf( 'Factura Electrónica %s — El Arrejuntao | Sportsbet Parlay', $inv_no );
+		$doc_html = ! empty( $doc['html'] ) ? (string) $doc['html'] : self::render_document_html( $doc );
+		$body = '<!doctype html><html lang="es"><body style="margin:0;padding:24px;background:#f4f6fa;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">'
+			. '<div style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #d5dbe6;border-radius:14px;padding:22px;">'
+			. '<div style="margin-bottom:14px;border-bottom:2px solid #c81d77;padding-bottom:10px;">'
+			. '<strong style="color:#c81d77;font-size:15px;">SPORTSBET PARLAY · EL ARREJUNTAO</strong><br/>'
+			. '<span style="font-size:12px;color:#475569;">Comprobante oficial enviado automáticamente a tu correo registrado.</span>'
+			. '</div>'
+			. '<div style="font-family:Consolas,Courier New,monospace;font-size:12.5px;line-height:1.55;color:#111827;">' . $doc_html . '</div>'
+			. '<p style="margin:18px 0 0;font-size:12px;color:#64748b;">Puedes consultar todas tus facturas en cualquier momento desde <a href="' . esc_url( home_url( '/mi-cuenta/' ) ) . '" style="color:#c81d77;">Mi Cuenta</a>.</p>'
+			. '</div></body></html>';
+
+		$headers = array(
+			'Content-Type: text/html; charset=UTF-8',
+		);
+
+		$sent = wp_mail( $target, $subject, $body, $headers );
+
+		return array(
+			'ok'      => (bool) $sent,
+			'sent_to' => $target,
+			'message' => $sent
+				? sprintf( 'Factura Electrónica %s enviada correctamente a %s.', $inv_no, $target )
+				: sprintf( 'No se pudo despachar el correo a %s desde el servidor. Puedes enviarla ahora mismo por WhatsApp o imprimirla.', $target ),
+		);
 	}
 
 	/**
@@ -831,7 +1013,13 @@ final class SBP_Lottery_Invoices {
 					</div>
 					<div>
 						Correo de Envío: <?php echo esc_html( $email ?: 'No registrado' ); ?>
+						<?php if ( ! empty( $doc['player_phone'] ) ) : ?>
+							&nbsp;|&nbsp; WhatsApp: <?php echo esc_html( (string) $doc['player_phone'] ); ?>
+						<?php endif; ?>
 						&nbsp;|&nbsp; Método Pago: <?php echo esc_html( $pmethod ); ?>
+					</div>
+					<div>
+						Envío Digital: <strong><?php echo esc_html( self::delivery_label( (string) ( $doc['delivery_pref'] ?? 'both' ) ) ); ?></strong>
 					</div>
 				</div>
 

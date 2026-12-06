@@ -292,9 +292,14 @@ final class SBP_Core {
 		set_transient( $rate_key, $attempts + 1, HOUR_IN_SECONDS );
 
 		$cedula_full = $doc_type . '-' . $doc_num;
+		$delivery    = sanitize_key( wp_unslash( $_POST['invoice_delivery'] ?? 'both' ) );
+		if ( ! in_array( $delivery, array( 'email', 'whatsapp', 'both' ), true ) ) {
+			$delivery = 'both';
+		}
 		if ( '' !== $phone ) {
 			update_user_meta( $user_id, '_sbp_phone', $phone );
 		}
+		update_user_meta( $user_id, '_sbp_invoice_delivery', $delivery );
 		update_user_meta( $user_id, '_sbp_age_verified_18', current_time( 'mysql' ) );
 		update_user_meta( $user_id, '_sbp_onboarding_pending', '1' );
 
@@ -302,10 +307,12 @@ final class SBP_Core {
 			SBP_Lottery_Invoices::save_player_payment_profile(
 				(int) $user_id,
 				array(
-					'payer_name'     => $full_name,
-					'payer_cedula'   => $cedula_full,
-					'payer_email'    => $email,
-					'payment_method' => 'Pago Móvil',
+					'payer_name'       => $full_name,
+					'payer_cedula'     => $cedula_full,
+					'payer_email'      => $email,
+					'payer_phone'      => $phone,
+					'invoice_delivery' => $delivery,
+					'payment_method'   => 'Pago Móvil',
 				)
 			);
 		}

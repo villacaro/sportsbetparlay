@@ -838,6 +838,8 @@
               payer: {
                 payer_name: (taquilla.querySelector('[data-payer-name]')?.value || '').trim(),
                 payer_cedula: (taquilla.querySelector('[data-payer-cedula]')?.value || '').trim(),
+                payer_phone: (taquilla.querySelector('[data-payer-phone]')?.value || '').trim(),
+                invoice_delivery: (taquilla.querySelector('[data-payer-delivery]')?.value || 'both').trim(),
                 payment_method: (taquilla.querySelector('[data-payer-method]')?.value || 'Pago Móvil').trim(),
               },
             }),
@@ -850,10 +852,16 @@
           if (data.invoice && window.SBP_OPEN_INVOICE) {
             window.SBP_OPEN_INVOICE(data.invoice, false);
           }
-          const invBtn = data.invoice
-            ? ` <button type="button" class="sbp-btn sbp-btn--sm sbp-btn--outline" style="margin-top:8px;" data-reopen-last-invoice>📄 Ver Factura ${data.invoice.invoice_number || ''}</button>`
+          const mailNote = (data.invoice && data.invoice.email_sent && data.invoice.email_to)
+            ? `<div style="margin-top:4px;font-size:0.82rem;">📧 Factura enviada automáticamente a <strong>${data.invoice.email_to}</strong>.</div>`
             : '';
-          showFeedback(`<div class="sbp-alert sbp-alert--success">¡Ticket oficial de El Arrejuntao emitido! Código(s): <strong>${codes}</strong>${invBtn}</div>`);
+          const invActions = data.invoice
+            ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                <button type="button" class="sbp-btn sbp-btn--sm sbp-btn--outline" data-reopen-last-invoice>📄 Ver Factura ${data.invoice.invoice_number || ''}</button>
+                ${data.invoice.whatsapp_url ? `<a href="${data.invoice.whatsapp_url}" target="_blank" rel="noopener noreferrer" class="sbp-btn sbp-btn--sm sbp-btn--whatsapp">💬 Enviar por WhatsApp</a>` : ''}
+              </div>`
+            : '';
+          showFeedback(`<div class="sbp-alert sbp-alert--success">¡Ticket oficial de El Arrejuntao emitido! Código(s): <strong>${codes}</strong>${mailNote}${invActions}</div>`);
           if (data.invoice && feedbackEl) {
             const reopenBtn = feedbackEl.querySelector('[data-reopen-last-invoice]');
             if (reopenBtn) {
@@ -1352,7 +1360,23 @@
     const invCloseBtns = Array.from(invModal.querySelectorAll('[data-invoice-close]'));
     const invPrintBtn = invModal.querySelector('[data-invoice-print]');
     const invCopyBtn = invModal.querySelector('[data-invoice-copy]');
+    const invEmailBtn = invModal.querySelector('[data-invoice-send-email]');
+    const invWaBtn = invModal.querySelector('[data-invoice-whatsapp]');
+    const invStatusEl = invModal.querySelector('[data-invoice-send-status]');
     let currentPlainText = '';
+    let currentInvoiceDoc = null;
+
+    function showInvStatus(msg, isError) {
+      if (!invStatusEl) return;
+      if (!msg) {
+        invStatusEl.hidden = true;
+        invStatusEl.textContent = '';
+        return;
+      }
+      invStatusEl.hidden = false;
+      invStatusEl.className = `sbp-invoice-modal__status ${isError ? 'is-error' : 'is-ok'}`;
+      invStatusEl.textContent = msg;
+    }
 
     function closeInvoiceModal() {
       invModal.hidden = true;
@@ -1361,11 +1385,23 @@
 
     function openInvoiceDoc(doc, showModelTabs) {
       if (!invRenderEl) return;
+      currentInvoiceDoc = doc || null;
       invRenderEl.innerHTML = (doc && doc.html) ? doc.html : '<div class="sbp-alert sbp-alert--error">No se pudo renderizar la factura digital.</div>';
       currentPlainText = (doc && doc.plain_text) ? doc.plain_text : invRenderEl.textContent || '';
       if (invTabsWrap) invTabsWrap.hidden = !showModelTabs;
       if (showModelTabs && doc && doc.model) {
         invSwitchBtns.forEach((b) => b.classList.toggle('sbp-chip--accent', b.getAttribute('data-invoice-switch') === doc.model));
+      }
+      if (invWaBtn) {
+        const waHref = (doc && doc.whatsapp_url)
+          ? doc.whatsapp_url
+          : `https://wa.me/?text=${encodeURIComponent(currentPlainText)}`;
+        invWaBtn.setAttribute('href', waHref);
+      }
+      if (doc && doc.email_sent && doc.email_to) {
+        showInvStatus(`✓ Factura enviada automáticamente por correo a ${doc.email_to}. También puedes enviarla por WhatsApp.`, false);
+      } else {
+        showInvStatus('', false);
       }
       invModal.hidden = false;
       document.body.classList.add('sbp-no-scroll');
@@ -1431,6 +1467,70 @@
         });
       });
     }
+
+    if (invEmailBtn) {
+      invEmailBtn.addEventListener('click', async () => {
+        if (!currentInvoiceDoc) return;
+        if (!cfg.isLoggedIn) {
+          showInvStatus('Inicia sesión o regístrate (+18) para enviar la factura oficial a tu correo electrónico.', true);
+          return;
+        }
+        const origText = invEmailBtn.textContent;
+        invEmailBtn.disabled = true;
+        invEmailBtn.textContent = 'Enviando correo...';
+        showInvStatus('', false);
+        try {
+          const payload = {};
+          if (currentInvoiceDoc.id && Number(currentInvoiceDoc.id) > 0) {
+            payload.invoice_id = Number(currentInvoiceDoc.id);
+          } else if (currentInvoiceDoc.model) {
+            payload.sample = currentInvoiceDoc.model;
+          }
+          if (currentInvoiceDoc.player_email) {
+            payload.email = currentInvoiceDoc.player_email;
+          }
+          const res = await fetch(`${cfg.restUrl}lottery/invoice/send`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-WP-Nonce': cfg.nonce || '',
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.message || 'No se pudo enviar la factura por correo.');
+          }
+          showInvStatus(`✓ ${data.message || 'Factura electrónica enviada a tu correo.'}`, false);
+        } catch (err) {
+          showInvStatus(err.message || 'No se pudo enviar el correo. Puedes usar WhatsApp ahora mismo.', true);
+        } finally {
+          invEmailBtn.disabled = false;
+          invEmailBtn.textContent = origText;
+        }
+      });
+    }
+  }
+
+  // 5b-hub. Modal especial responsive de "Lotería y Casino (+18)" en el encabezado.
+  const playHubModal = document.querySelector('[data-sbp-play-hub-modal]');
+  if (playHubModal) {
+    const openHubBtns = Array.from(document.querySelectorAll('[data-sbp-play-hub-open]'));
+    const closeHubBtns = Array.from(playHubModal.querySelectorAll('[data-sbp-play-hub-close]'));
+    const closePlayHub = () => {
+      playHubModal.hidden = true;
+      document.body.classList.remove('sbp-no-scroll');
+    };
+    openHubBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playHubModal.hidden = false;
+        document.body.classList.add('sbp-no-scroll');
+      });
+    });
+    closeHubBtns.forEach((btn) => btn.addEventListener('click', closePlayHub));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !playHubModal.hidden) closePlayHub();
+    });
   }
 
   // 5c. Registro rápido en 2 pasos (+18) y Asistente Post-Registro ("Configura tu cuenta") en `/mi-cuenta/`.
@@ -1660,6 +1760,7 @@
               birth_date: (profForm.querySelector('[data-prof-birth]')?.value || '').trim(),
               gender: (profForm.querySelector('[data-prof-gender]')?.value || '').trim(),
               phone: (profForm.querySelector('[data-prof-phone]')?.value || '').trim(),
+              invoice_delivery: (profForm.querySelector('[data-prof-delivery]')?.value || 'both').trim(),
             }),
           });
           const data = await res.json();
@@ -1749,12 +1850,15 @@
         const ced = valOf('[data-wiz-cedula]') || 'Verificada';
         const ph = valOf('[data-wiz-phone]') || 'No indicado';
         const bk = valOf('[data-wiz-bank]') || 'Pago Móvil';
+        const dv = valOf('[data-wiz-delivery]') || 'both';
+        const dvLbl = dv === 'email' ? 'Correo electrónico' : (dv === 'whatsapp' ? 'WhatsApp' : 'Correo y WhatsApp');
         const rf = valOf('[data-wiz-ref]') || 'Ninguno';
         summaryEl.innerHTML = `
           <div><span>Nombre completo:</span><strong>${fn} ${ln}</strong></div>
           <div><span>Cédula / RIF:</span><strong>${ced}</strong></div>
-          <div><span>Teléfono Pago Móvil:</span><strong>${ph}</strong></div>
+          <div><span>Teléfono / WhatsApp:</span><strong>${ph}</strong></div>
           <div><span>Método preferido:</span><strong>${bk}</strong></div>
+          <div><span>Envío Factura Electrónica:</span><strong>${dvLbl}</strong></div>
           <div><span>Código referido:</span><strong>${rf}</strong></div>
         `;
       }
@@ -1807,6 +1911,7 @@
               birth_date: valOf('[data-wiz-birth]'),
               phone: valOf('[data-wiz-phone]'),
               bank: valOf('[data-wiz-bank]'),
+              invoice_delivery: valOf('[data-wiz-delivery]') || 'both',
               referral: valOf('[data-wiz-ref]'),
             }),
           });

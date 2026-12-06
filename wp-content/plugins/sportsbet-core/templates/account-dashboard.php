@@ -158,12 +158,30 @@ if ( ! is_user_logged_in() ) :
 								<input type="text" name="full_name" placeholder="Ej. María Alejandra Rodríguez" autocomplete="name" />
 							</label>
 							<label>
-								Número de teléfono (Pago Móvil)
+								Número de teléfono (Pago Móvil / WhatsApp)
 								<div class="sbp-auth-phone-row">
 									<span class="sbp-phone-prefix">VE +58</span>
 									<input type="tel" name="phone" placeholder="0414-1234567" autocomplete="tel" />
 								</div>
 							</label>
+						</div>
+
+						<div class="sbp-delivery-picker">
+							<span class="sbp-delivery-picker__label">¿Dónde deseas recibir tu Factura Electrónica?</span>
+							<div class="sbp-delivery-pills" role="radiogroup" aria-label="Canal de entrega de Factura Electrónica">
+								<label class="sbp-delivery-pill">
+									<input type="radio" name="invoice_delivery" value="both" checked />
+									<span>📧 + 💬 Correo y WhatsApp</span>
+								</label>
+								<label class="sbp-delivery-pill">
+									<input type="radio" name="invoice_delivery" value="email" />
+									<span>📧 Correo</span>
+								</label>
+								<label class="sbp-delivery-pill">
+									<input type="radio" name="invoice_delivery" value="whatsapp" />
+									<span>💬 WhatsApp</span>
+								</label>
+							</div>
 						</div>
 
 						<div class="sbp-auth-country-pill">
@@ -215,6 +233,8 @@ $u_gender      = (string) get_user_meta( $user->ID, '_sbp_gender', true );
 $u_phone       = (string) get_user_meta( $user->ID, '_sbp_phone', true );
 $u_ref         = (string) get_user_meta( $user->ID, '_sbp_referral_code', true );
 $u_ced         = (string) ( $payer_profile['cedula_rif'] ?? '' );
+$u_delivery    = (string) ( $payer_profile['invoice_delivery'] ?? 'both' );
+$u_deliv_lbl   = class_exists( 'SBP_Lottery_Invoices' ) ? SBP_Lottery_Invoices::delivery_label( $u_delivery ) : 'Correo electrónico y WhatsApp';
 $u_code        = (string) ( $payer_profile['user_code'] ?? ( 'USR-' . str_pad( (string) $user->ID, 5, '0', STR_PAD_LEFT ) ) );
 $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 ?>
@@ -630,7 +650,7 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 
 							<div class="sbp-auth-row-2">
 								<label>
-									Teléfono (Pago Móvil) *
+									Teléfono (Pago Móvil / WhatsApp) *
 									<div class="sbp-auth-phone-row">
 										<span class="sbp-phone-prefix">🇻🇪 +58</span>
 										<input type="tel" data-prof-phone value="<?php echo esc_attr( $u_phone ); ?>" placeholder="0414-1234567" required />
@@ -669,6 +689,15 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 								</label>
 							</div>
 
+							<label>
+								Envío de Factura Electrónica (Correo o WhatsApp)
+								<select data-prof-delivery>
+									<option value="both" <?php selected( $u_delivery, 'both' ); ?>>📧 + 💬 Correo electrónico y WhatsApp (Recomendado)</option>
+									<option value="email" <?php selected( $u_delivery, 'email' ); ?>>📧 Solo por Correo electrónico</option>
+									<option value="whatsapp" <?php selected( $u_delivery, 'whatsapp' ); ?>>💬 Solo por WhatsApp</option>
+								</select>
+							</label>
+
 							<div data-prof-feedback></div>
 							<button type="submit" class="sbp-btn sbp-btn--cta-gold sbp-btn--block sbp-btn--lg">Guardar cambios</button>
 						</form>
@@ -702,6 +731,7 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 							<div><span>Cédula / RIF registrado:</span><strong><?php echo esc_html( $u_ced ?: 'Pendiente' ); ?></strong></div>
 							<div><span>Teléfono Pago Móvil:</span><strong><?php echo esc_html( $u_phone ?: 'Pendiente' ); ?></strong></div>
 							<div><span>Factura Electrónica (CONALOT):</span><strong><?php echo $is_verified ? 'Habilitada automáticamente' : 'Completa tu C.I. y teléfono'; ?></strong></div>
+							<div><span>Canal de entrega de Factura:</span><strong><?php echo esc_html( $u_deliv_lbl ); ?></strong></div>
 						</div>
 					</div>
 				</div>
@@ -721,9 +751,12 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 				<button type="button" class="sbp-invoice-modal__close" data-invoice-close aria-label="Cerrar">&times;</button>
 			</div>
 			<div class="sbp-invoice-modal__body" id="sbp-printable-ticket" data-invoice-render></div>
+			<div class="sbp-invoice-modal__status" data-invoice-send-status hidden></div>
 			<div class="sbp-invoice-modal__foot">
-				<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--sm" data-invoice-print>🖨️ Imprimir / Guardar PDF</button>
-				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-copy>📋 Copiar Texto</button>
+				<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--sm" data-invoice-send-email>📧 Enviar por Correo</button>
+				<a href="#" target="_blank" rel="noopener noreferrer" class="sbp-btn sbp-btn--whatsapp sbp-btn--sm" data-invoice-whatsapp>💬 Enviar por WhatsApp</a>
+				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-print>🖨️ Imprimir / PDF</button>
+				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-copy>📋 Copiar</button>
 				<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-invoice-close style="margin-left:auto;">Cerrar</button>
 			</div>
 		</div>
@@ -772,7 +805,7 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 					<h4>Datos de Pago Móvil</h4>
 					<p class="sbp-wiz-desc">Usaremos estos datos para agilizar tus recargas y retiros por Pago Móvil, Banco de Venezuela o Bancamiga.</p>
 					<div class="sbp-form">
-						<label>Teléfono Pago Móvil * <input type="tel" data-wiz-phone value="<?php echo esc_attr( $u_phone ); ?>" placeholder="Ej. 0414-1234567" required /></label>
+						<label>Teléfono Pago Móvil / WhatsApp * <input type="tel" data-wiz-phone value="<?php echo esc_attr( $u_phone ); ?>" placeholder="Ej. 0414-1234567" required /></label>
 						<label>Banco / Método preferido
 							<select data-wiz-bank>
 								<?php
@@ -781,6 +814,13 @@ $is_verified   = ( '' !== $u_ced && '' !== $u_phone );
 									?>
 									<option value="<?php echo esc_attr( $bk ); ?>" <?php selected( $cur_b, $bk ); ?>><?php echo esc_html( $bk ); ?></option>
 								<?php endforeach; ?>
+							</select>
+						</label>
+						<label>¿Dónde enviamos tu Factura Electrónica?
+							<select data-wiz-delivery>
+								<option value="both" <?php selected( $u_delivery, 'both' ); ?>>📧 + 💬 Correo electrónico y WhatsApp</option>
+								<option value="email" <?php selected( $u_delivery, 'email' ); ?>>📧 Solo por Correo electrónico</option>
+								<option value="whatsapp" <?php selected( $u_delivery, 'whatsapp' ); ?>>💬 Solo por WhatsApp</option>
 							</select>
 						</label>
 					</div>

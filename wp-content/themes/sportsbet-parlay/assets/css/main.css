@@ -9204,6 +9204,403 @@ html[data-sbp-theme="dark"] .sbp-bono-card__highlight {
   font-weight: 700;
 }
 
+/* ---------- Botón Especial Responsive "Lotería y Casino" + Modal Hub (+18) ---------- */
+.sbp-header-special-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #C81D77 0%, #8E1B8E 55%, #5B21B6 100%);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(200, 29, 119, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.sbp-header-special-play:hover,
+.sbp-header-special-play.is-active {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(200, 29, 119, 0.38);
+  filter: brightness(1.06);
+}
+
+.sbp-header-special-play__icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.sbp-header-special-play__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #FACC15;
+  color: #1E1B4B;
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+@media (max-width: 720px) {
+  .sbp-header__inner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .sbp-header__actions {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .sbp-header__actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sbp-header-pill {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+    flex-shrink: 0;
+  }
+
+  .sbp-header-special-play {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .sbp-header-special-play__badge {
+    display: none;
+  }
+
+  .sbp-theme-toggle {
+    padding: 6px 8px;
+    flex-shrink: 0;
+  }
+
+  .sbp-theme-toggle__label {
+    display: none;
+  }
+
+  .sbp-header-login-btn {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+    flex-shrink: 0;
+  }
+}
+
+.sbp-play-modal[hidden] {
+  display: none !important;
+}
+
+.sbp-play-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sbp-play-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 15, 25, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.sbp-play-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 680px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--sbp-surface);
+  color: var(--sbp-ink);
+  border: 1px solid var(--sbp-border);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.sbp-play-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.sbp-play-modal__head h2 {
+  margin: 8px 0 4px;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.sbp-play-modal__head p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sbp-muted);
+}
+
+.sbp-play-modal__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--sbp-border);
+  background: var(--sbp-bg);
+  color: var(--sbp-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sbp-play-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .sbp-play-modal__dialog {
+    padding: 18px 16px;
+  }
+  .sbp-play-modal__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sbp-play-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--sbp-border);
+  background: var(--sbp-bg);
+  text-decoration: none;
+  color: var(--sbp-ink);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sbp-play-choice:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
+}
+
+.sbp-play-choice--loto {
+  border-color: rgba(200, 29, 119, 0.35);
+}
+
+.sbp-play-choice--loto:hover {
+  border-color: var(--sbp-magenta);
+}
+
+.sbp-play-choice--casino {
+  border-color: rgba(109, 40, 217, 0.35);
+}
+
+.sbp-play-choice--casino:hover {
+  border-color: #7C3AED;
+}
+
+.sbp-play-choice__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sbp-play-choice__ico {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.sbp-play-choice__pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(200, 29, 119, 0.12);
+  color: var(--sbp-magenta);
+}
+
+.sbp-play-choice--casino .sbp-play-choice__pill {
+  background: rgba(124, 58, 237, 0.14);
+  color: #7C3AED;
+}
+
+.sbp-play-choice h3 {
+  margin: 2px 0 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+}
+
+.sbp-play-choice p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--sbp-muted);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.sbp-play-choice__go {
+  margin-top: 4px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--sbp-magenta);
+}
+
+.sbp-play-choice--casino .sbp-play-choice__go {
+  color: #7C3AED;
+}
+
+.sbp-play-modal__auth {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(200, 29, 119, 0.09) 0%, rgba(124, 58, 237, 0.08) 100%);
+  border: 1px solid rgba(200, 29, 119, 0.25);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sbp-play-modal__auth strong {
+  display: block;
+  font-size: 0.96rem;
+}
+
+.sbp-play-modal__auth small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.81rem;
+  color: var(--sbp-muted);
+}
+
+.sbp-play-modal__auth-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Envío Factura Electrónica (Correo / WhatsApp) ---------- */
+.sbp-btn--whatsapp {
+  background: #16A34A;
+  color: #FFFFFF !important;
+  border-color: #15803D;
+}
+
+.sbp-btn--whatsapp:hover {
+  background: #15803D;
+  color: #FFFFFF !important;
+}
+
+.sbp-invoice-modal__status {
+  padding: 10px 16px;
+  margin: 0 18px 8px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.sbp-invoice-modal__status.is-ok {
+  background: rgba(15, 157, 88, 0.14);
+  color: #0F9D58;
+  border: 1px solid rgba(15, 157, 88, 0.35);
+}
+
+.sbp-invoice-modal__status.is-error {
+  background: rgba(220, 38, 38, 0.12);
+  color: #DC2626;
+  border: 1px solid rgba(220, 38, 38, 0.32);
+}
+
+.sbp-delivery-picker {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sbp-bg);
+  border: 1px solid var(--sbp-border);
+}
+
+.sbp-delivery-picker__label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--sbp-ink);
+}
+
+.sbp-delivery-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sbp-delivery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--sbp-border);
+  background: var(--sbp-surface);
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sbp-delivery-pill:has(input:checked) {
+  border-color: var(--sbp-magenta);
+  background: rgba(200, 29, 119, 0.1);
+  color: var(--sbp-magenta);
+}
+
+.sbp-casino-teaser__box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-casino-teaser {
+  background: linear-gradient(135deg, #FFFFFF 0%, #FDF2F8 60%, #F5F3FF 100%);
+  color: var(--sbp-ink);
+  border: 1px solid var(--sbp-border);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-casino-teaser p {
+  color: var(--sbp-muted);
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-casino-teaser__box {
+  background: #FFFFFF;
+  border-color: var(--sbp-border);
+  color: var(--sbp-ink);
+}
+
 @media (max-width: 600px) {
   .sbp-fiscal-doc {
     padding: 14px 12px;

@@ -293,7 +293,7 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 			<?php endforeach; ?>
 		</nav>
 
-		<!-- Accesos de Plataforma (En Vivo, Pronósticos, Loterías, Casino, Billetera) -->
+		<!-- Accesos de Plataforma (En Vivo, Pronósticos, Botón Especial Lotería y Casino, Tema, Cuenta) -->
 		<div class="sbp-header__actions">
 			<a class="sbp-header-pill sbp-header-pill--live <?php echo is_page( 'en-vivo' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( $base_live ); ?>">
 				<span class="sbp-live-dot" aria-hidden="true"></span>
@@ -302,12 +302,17 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 			<a class="sbp-header-pill sbp-header-pill--parley <?php echo is_page( 'pronosticos-parley' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/pronosticos-parley/' ) ); ?>">
 				Pronósticos
 			</a>
-			<a class="sbp-header-pill sbp-header-pill--loto <?php echo is_page( 'loterias' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
-				Loterías
-			</a>
-			<a class="sbp-header-pill sbp-header-pill--casino <?php echo is_page( 'casino' ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/casino/' ) ); ?>">
-				Casino
-			</a>
+			<button
+				type="button"
+				class="sbp-header-special-play <?php echo is_page( array( 'loterias', 'casino' ) ) ? 'is-active' : ''; ?>"
+				data-sbp-play-hub-open
+				aria-haspopup="dialog"
+				aria-controls="sbp-play-hub-modal"
+			>
+				<span class="sbp-header-special-play__icon" aria-hidden="true">🎰</span>
+				<span class="sbp-header-special-play__txt">Lotería y Casino</span>
+				<span class="sbp-header-special-play__badge">+18</span>
+			</button>
 
 			<button
 				type="button"
@@ -326,11 +331,76 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 					<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?></strong>
 				</a>
 			<?php else : ?>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-hide-xs" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Entrar</a>
-				<a class="sbp-btn sbp-btn--sm sbp-btn--primary" href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro' ) ); ?>">+18</a>
+				<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-header-login-btn" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Entrar</a>
 			<?php endif; ?>
 		</div>
 	</div>
 </header>
+
+<!-- Modal Especial Responsive: Lotería y Casino (+18) con Acceso a Registro -->
+<div class="sbp-play-modal" id="sbp-play-hub-modal" data-sbp-play-hub-modal hidden role="dialog" aria-modal="true" aria-labelledby="sbp-play-hub-title">
+	<div class="sbp-play-modal__backdrop" data-sbp-play-hub-close></div>
+	<div class="sbp-play-modal__dialog">
+		<div class="sbp-play-modal__head">
+			<div>
+				<span class="sbp-badge sbp-badge--magenta">ZONA DE JUEGO OFICIAL · +18</span>
+				<h2 id="sbp-play-hub-title">Lotería y Casino Sportsbet Parlay</h2>
+				<p>Elige dónde quieres jugar o crea tu cuenta única en menos de 1 minuto.</p>
+			</div>
+			<button type="button" class="sbp-play-modal__close" data-sbp-play-hub-close aria-label="Cerrar">&times;</button>
+		</div>
+
+		<div class="sbp-play-modal__grid">
+			<a class="sbp-play-choice sbp-play-choice--loto" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
+				<div class="sbp-play-choice__top">
+					<span class="sbp-play-choice__ico" aria-hidden="true">🎟️</span>
+					<span class="sbp-play-choice__pill">OFICIAL · EN VIVO</span>
+				</div>
+				<h3>Loterías · El Arrejuntao</h3>
+				<p>Resultados en vivo, 77 Animalitos (×40), Triples, Arrimao y El Pegadito hasta 60.000x.</p>
+				<span class="sbp-play-choice__go">Entrar a Loterías →</span>
+			</a>
+
+			<a class="sbp-play-choice sbp-play-choice--casino" href="<?php echo esc_url( home_url( '/casino/' ) ); ?>">
+				<div class="sbp-play-choice__top">
+					<span class="sbp-play-choice__ico" aria-hidden="true">🎰</span>
+					<span class="sbp-play-choice__pill">FASE 2 · VIP</span>
+				</div>
+				<h3>Casino Online</h3>
+				<p>Slots HD, Ruleta en Vivo, Blackjack y Mesas VIP conectadas a tu Billetera Única.</p>
+				<span class="sbp-play-choice__go">Entrar al Casino →</span>
+			</a>
+		</div>
+
+		<?php if ( ! is_user_logged_in() ) : ?>
+			<div class="sbp-play-modal__auth">
+				<div>
+					<strong>¿Aún no tienes cuenta para jugar?</strong>
+					<small>Regístrate (+18) para recargar por Pago Móvil (BDV / Bancamiga) y recibir tu <strong>Factura Electrónica por Correo o WhatsApp</strong>.</small>
+				</div>
+				<div class="sbp-play-modal__auth-btns">
+					<a class="sbp-btn sbp-btn--cta-gold sbp-btn--lg" href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>">
+						✨ Crear Cuenta (+18)
+					</a>
+					<a class="sbp-btn sbp-btn--outline" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
+						Iniciar Sesión
+					</a>
+				</div>
+			</div>
+		<?php else : ?>
+			<div class="sbp-play-modal__auth sbp-play-modal__auth--logged">
+				<div>
+					<strong>Tu Billetera Única está activa</strong>
+					<small>Saldo disponible: <strong class="sbp-text-green">$<?php echo esc_html( number_format( (float) ( $wallet['balance_available'] ?? 0 ), 2 ) ); ?> USD</strong> · Factura Electrónica por Correo o WhatsApp.</small>
+				</div>
+				<div class="sbp-play-modal__auth-btns">
+					<a class="sbp-btn sbp-btn--green" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
+						💳 Recargar / Mi Billetera
+					</a>
+				</div>
+			</div>
+		<?php endif; ?>
+	</div>
+</div>
 
 <?php get_template_part( 'template-parts/mega-menu' ); ?>
