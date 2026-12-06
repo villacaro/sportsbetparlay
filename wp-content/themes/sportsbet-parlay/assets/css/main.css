@@ -7480,3 +7480,204 @@ html[data-sbp-theme="dark"] .sbp-btn--outline {
   color: #E2E8F0;
   border-color: #37415C;
 }
+
+/* ==========================================================================
+   FACTURA DIGITAL / TICKET DE VENTA OFICIAL (Modelo 3 & Modelo 4 B2B)
+   ========================================================================== */
+.sbp-invoice-modal[hidden] {
+  display: none !important;
+}
+
+.sbp-invoice-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sbp-invoice-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.sbp-invoice-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 860px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--sbp-white);
+  color: var(--sbp-ink);
+  border: 1px solid var(--sbp-border);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+}
+
+.sbp-invoice-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sbp-border);
+}
+
+.sbp-invoice-modal__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--sbp-border);
+  background: transparent;
+  color: var(--sbp-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sbp-invoice-modal__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--sbp-border);
+  background: var(--sbp-bg);
+}
+
+.sbp-invoice-modal__body {
+  padding: 18px;
+  overflow-y: auto;
+  background: var(--sbp-bg);
+}
+
+.sbp-invoice-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--sbp-border);
+  background: var(--sbp-white);
+}
+
+/* Documento Fiscal Digital (Borde punteado exacto al modelo oficial) */
+.sbp-fiscal-doc {
+  background: #F8FAFC;
+  color: #0F172A;
+  border: 2px dashed #475569;
+  border-radius: 10px;
+  padding: 20px 24px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.sbp-fiscal-doc__header {
+  text-align: center;
+}
+
+.sbp-fiscal-doc__company {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #0F172A;
+}
+
+.sbp-fiscal-doc__meta {
+  font-weight: 700;
+  margin-top: 2px;
+  color: #1E293B;
+}
+
+.sbp-fiscal-doc__rule {
+  border: 0;
+  border-top: 1.5px dashed #64748B;
+  margin: 12px 0;
+}
+
+.sbp-fiscal-doc__pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sbp-fiscal-doc__section-title {
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: #0F172A;
+}
+
+.sbp-fiscal-doc__items-head {
+  margin-bottom: 6px;
+}
+
+.sbp-fiscal-doc__item-row {
+  margin-bottom: 5px;
+}
+
+.sbp-fiscal-doc__subnote {
+  display: block;
+  color: #475569;
+  font-size: 0.76rem;
+}
+
+.sbp-fiscal-doc__amt {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sbp-fiscal-doc__grand {
+  margin-top: 5px;
+  font-size: 0.94rem;
+  color: #0F172A;
+}
+
+.sbp-fiscal-doc__usdref {
+  margin-top: 4px;
+  color: #475569;
+  font-size: 0.76rem;
+}
+
+.sbp-fiscal-doc__footnote {
+  font-size: 0.76rem;
+  color: #334155;
+}
+
+@media (max-width: 600px) {
+  .sbp-fiscal-doc {
+    padding: 14px 12px;
+    font-size: 0.75rem;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #sbp-printable-ticket,
+  #sbp-printable-ticket * {
+    visibility: visible !important;
+  }
+  #sbp-printable-ticket {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0;
+    background: #FFFFFF !important;
+  }
+  #sbp-printable-ticket .sbp-fiscal-doc {
+    border-color: #000000 !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}

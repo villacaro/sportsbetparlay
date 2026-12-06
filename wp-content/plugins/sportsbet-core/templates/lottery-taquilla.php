@@ -457,8 +457,35 @@ $can_use_taquilla   = function_exists( 'sbp_can_user_access_lottery_taquilla' ) 
 					Inicia Sesión para Apostar
 				</a>
 			<?php endif; ?>
+			<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--block sbp-btn--sm" style="margin-top:10px;" data-open-invoice-sample="modelo_3">
+				📄 Ver Modelo de Factura / Ticket
+			</button>
 			<p class="sbp-slip-legal">Solo mayores de 18 años. Producto único autorizado: El Arrejuntao (Lotería de Cojedes).</p>
 		</aside>
 		<?php endif; ?>
+	</div>
+
+	<!-- Modal de Factura Digital / Ticket de Venta Oficial (Imprimible / PDF) -->
+	<div class="sbp-invoice-modal" data-sbp-invoice-modal hidden role="dialog" aria-modal="true" aria-labelledby="sbp-invoice-modal-title">
+		<div class="sbp-invoice-modal__backdrop" data-invoice-close></div>
+		<div class="sbp-invoice-modal__dialog">
+			<div class="sbp-invoice-modal__head">
+				<div>
+					<h3 id="sbp-invoice-modal-title" style="margin:0;font-size:1.05rem;">Factura Digital / Ticket de Venta</h3>
+					<small style="color:var(--sbp-muted);">Servicios Integrados Triple 7, C.A. · El Arrejuntao</small>
+				</div>
+				<button type="button" class="sbp-invoice-modal__close" data-invoice-close aria-label="Cerrar">&times;</button>
+			</div>
+			<div class="sbp-invoice-modal__tabs" data-invoice-model-tabs hidden>
+				<button type="button" class="sbp-chip sbp-chip--accent" data-invoice-switch="modelo_3">Modelo 3 · Ticket Taquilla Propia</button>
+				<button type="button" class="sbp-chip" data-invoice-switch="modelo_4">Modelo 4 · Factura B2B Liquidación</button>
+			</div>
+			<div class="sbp-invoice-modal__body" id="sbp-printable-ticket" data-invoice-render></div>
+			<div class="sbp-invoice-modal__foot">
+				<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--sm" data-invoice-print>🖨️ Imprimir / Guardar PDF</button>
+				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-copy>📋 Copiar Texto</button>
+				<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-invoice-close style="margin-left:auto;">Cerrar</button>
+			</div>
+		</div>
 	</div>
 </section>

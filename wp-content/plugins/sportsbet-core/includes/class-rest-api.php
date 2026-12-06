@@ -65,6 +65,16 @@ final class SBP_REST_API {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/lottery/invoice',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_lottery_invoice' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/wallet/deposit',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -226,6 +236,44 @@ final class SBP_REST_API {
 		}
 
 		return new WP_REST_Response( $result, 201 );
+	}
+
+	public static function get_lottery_invoice( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! class_exists( 'SBP_Lottery_Invoices' ) ) {
+			return new WP_REST_Response( array( 'message' => 'Módulo de facturación no disponible.' ), 500 );
+		}
+
+		$sample      = sanitize_key( (string) ( $request->get_param( 'sample' ) ?: '' ) );
+		$doc_id      = absint( $request->get_param( 'id' ) ?: 0 );
+		$ticket_code = sanitize_text_field( (string) ( $request->get_param( 'ticket_code' ) ?: '' ) );
+
+		if ( 'modelo_3' === $sample || 'modelo_4' === $sample ) {
+			$doc               = SBP_Lottery_Invoices::get_sample_document( $sample );
+			$doc['html']       = SBP_Lottery_Invoices::render_document_html( $doc );
+			$doc['plain_text'] = SBP_Lottery_Invoices::render_document_text( $doc );
+			return new WP_REST_Response( array( 'invoice' => $doc ), 200 );
+		}
+
+		if ( ! is_user_logged_in() ) {
+			return new WP_REST_Response( array( 'message' => 'Debes iniciar sesión para consultar tu factura digital.' ), 401 );
+		}
+
+		$doc = null;
+		if ( $doc_id > 0 ) {
+			$doc = SBP_Lottery_Invoices::get_invoice( $doc_id );
+		} elseif ( '' !== $ticket_code ) {
+			$doc = SBP_Lottery_Invoices::get_invoice_by_ticket_code( $ticket_code );
+		}
+
+		if ( ! $doc ) {
+			return new WP_REST_Response( array( 'message' => 'Factura digital no encontrada para este ticket.' ), 404 );
+		}
+
+		if ( ! current_user_can( 'manage_options' ) && (int) $doc['user_id'] !== get_current_user_id() ) {
+			return new WP_REST_Response( array( 'message' => 'No tienes permiso para ver este documento.' ), 403 );
+		}
+
+		return new WP_REST_Response( array( 'invoice' => $doc ), 200 );
 	}
 
 	public static function request_deposit( WP_REST_Request $request ): WP_REST_Response {

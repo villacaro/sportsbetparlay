@@ -65,6 +65,7 @@ require_once SBP_CORE_PATH . 'modules/sports/news-sync.php';
 require_once SBP_CORE_PATH . 'modules/wallet/class-wallet.php';
 require_once SBP_CORE_PATH . 'modules/wallet/payments.php';
 require_once SBP_CORE_PATH . 'modules/lottery/cpt-draws.php';
+require_once SBP_CORE_PATH . 'modules/lottery/class-invoices.php';
 require_once SBP_CORE_PATH . 'modules/lottery/class-tickets.php';
 require_once SBP_CORE_PATH . 'modules/lottery/admin-panel.php';
 
@@ -114,6 +115,7 @@ final class SBP_Core {
 		SBP_News_Sync::init();
 		SBP_Social_Autoposter::init();
 		SBP_Lottery_CPT::init();
+		SBP_Lottery_Invoices::init();
 		SBP_Payments::init();
 		SBP_Lottery_Admin::init();
 		SBP_Casino_CPT::init();

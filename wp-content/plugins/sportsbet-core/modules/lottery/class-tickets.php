@@ -171,11 +171,15 @@ final class SBP_Lottery_Tickets {
 		}
 
 		$updated_wallet = SBP_Wallet::get_wallet( $user_id );
+		$invoice        = class_exists( 'SBP_Lottery_Invoices' )
+			? SBP_Lottery_Invoices::create_sale_ticket_invoice( $user_id, $created_tickets, $total )
+			: null;
 
 		return array(
 			'tickets'           => $created_tickets,
 			'total_staked'      => $total,
 			'balance_available' => $updated_wallet ? $updated_wallet['balance_available'] : 0.00,
+			'invoice'           => $invoice,
 		);
 	}
 

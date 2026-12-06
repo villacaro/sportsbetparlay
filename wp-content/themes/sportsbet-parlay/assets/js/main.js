@@ -548,7 +548,19 @@
             throw new Error(data.message || 'No se pudo emitir el ticket.');
           }
           const codes = (data.tickets || []).map((t) => t.ticket_code).join(', ');
-          showFeedback(`<div class="sbp-alert sbp-alert--success">¡Ticket oficial de El Arrejuntao emitido! Código(s): <strong>${codes}</strong></div>`);
+          if (data.invoice && window.SBP_OPEN_INVOICE) {
+            window.SBP_OPEN_INVOICE(data.invoice, false);
+          }
+          const invBtn = data.invoice
+            ? ` <button type="button" class="sbp-btn sbp-btn--sm sbp-btn--outline" style="margin-top:8px;" data-reopen-last-invoice>📄 Ver Factura ${data.invoice.invoice_number || ''}</button>`
+            : '';
+          showFeedback(`<div class="sbp-alert sbp-alert--success">¡Ticket oficial de El Arrejuntao emitido! Código(s): <strong>${codes}</strong>${invBtn}</div>`);
+          if (data.invoice && feedbackEl) {
+            const reopenBtn = feedbackEl.querySelector('[data-reopen-last-invoice]');
+            if (reopenBtn) {
+              reopenBtn.addEventListener('click', () => window.SBP_OPEN_INVOICE && window.SBP_OPEN_INVOICE(data.invoice, false));
+            }
+          }
           document.querySelectorAll('[data-sbp-wallet-balance]').forEach((el) => {
             el.textContent = `$${Number(data.balance_available || 0).toFixed(2)} USD`;
           });
@@ -1029,6 +1041,96 @@
 
       bindPendingJumpButtons();
       syncNavState();
+    }
+  }
+
+  // 5b. Modal de Factura Digital / Ticket de Venta Oficial (Modelo 3 Taquilla Propia y Modelo 4 B2B).
+  const invModal = document.querySelector('[data-sbp-invoice-modal]');
+  if (invModal) {
+    const invRenderEl = invModal.querySelector('[data-invoice-render]');
+    const invTabsWrap = invModal.querySelector('[data-invoice-model-tabs]');
+    const invSwitchBtns = Array.from(invModal.querySelectorAll('[data-invoice-switch]'));
+    const invCloseBtns = Array.from(invModal.querySelectorAll('[data-invoice-close]'));
+    const invPrintBtn = invModal.querySelector('[data-invoice-print]');
+    const invCopyBtn = invModal.querySelector('[data-invoice-copy]');
+    let currentPlainText = '';
+
+    function closeInvoiceModal() {
+      invModal.hidden = true;
+      document.body.classList.remove('sbp-no-scroll');
+    }
+
+    function openInvoiceDoc(doc, showModelTabs) {
+      if (!invRenderEl) return;
+      invRenderEl.innerHTML = (doc && doc.html) ? doc.html : '<div class="sbp-alert sbp-alert--error">No se pudo renderizar la factura digital.</div>';
+      currentPlainText = (doc && doc.plain_text) ? doc.plain_text : invRenderEl.textContent || '';
+      if (invTabsWrap) invTabsWrap.hidden = !showModelTabs;
+      if (showModelTabs && doc && doc.model) {
+        invSwitchBtns.forEach((b) => b.classList.toggle('sbp-chip--accent', b.getAttribute('data-invoice-switch') === doc.model));
+      }
+      invModal.hidden = false;
+      document.body.classList.add('sbp-no-scroll');
+    }
+
+    window.SBP_OPEN_INVOICE = openInvoiceDoc;
+
+    async function fetchAndOpenInvoice(query, showTabs) {
+      if (invRenderEl) invRenderEl.innerHTML = '<p style="padding:18px;color:var(--sbp-muted);">Generando factura digital oficial...</p>';
+      if (invTabsWrap) invTabsWrap.hidden = !showTabs;
+      invModal.hidden = false;
+      document.body.classList.add('sbp-no-scroll');
+      try {
+        const res = await fetch(`${cfg.restUrl}lottery/invoice?${query}`, {
+          headers: cfg.nonce ? { 'X-WP-Nonce': cfg.nonce } : {},
+        });
+        const data = await res.json();
+        if (!res.ok || !data.invoice) throw new Error(data.message || 'Factura no disponible.');
+        openInvoiceDoc(data.invoice, showTabs);
+      } catch (err) {
+        if (invRenderEl) invRenderEl.innerHTML = `<div class="sbp-alert sbp-alert--error">${err.message || 'No se pudo cargar la factura.'}</div>`;
+      }
+    }
+
+    document.querySelectorAll('[data-open-invoice-sample]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mod = btn.getAttribute('data-open-invoice-sample') || 'modelo_3';
+        fetchAndOpenInvoice(`sample=${encodeURIComponent(mod)}`, true);
+      });
+    });
+
+    invSwitchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mod = btn.getAttribute('data-invoice-switch') || 'modelo_3';
+        invSwitchBtns.forEach((b) => b.classList.toggle('sbp-chip--accent', b === btn));
+        fetchAndOpenInvoice(`sample=${encodeURIComponent(mod)}`, true);
+      });
+    });
+
+    document.querySelectorAll('[data-view-ticket-invoice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const code = btn.getAttribute('data-view-ticket-invoice') || '';
+        if (code) fetchAndOpenInvoice(`ticket_code=${encodeURIComponent(code)}`, false);
+      });
+    });
+
+    invCloseBtns.forEach((btn) => btn.addEventListener('click', closeInvoiceModal));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !invModal.hidden) closeInvoiceModal();
+    });
+
+    if (invPrintBtn) {
+      invPrintBtn.addEventListener('click', () => window.print());
+    }
+
+    if (invCopyBtn) {
+      invCopyBtn.addEventListener('click', () => {
+        if (!navigator.clipboard || !currentPlainText) return;
+        navigator.clipboard.writeText(currentPlainText).then(() => {
+          const orig = invCopyBtn.textContent;
+          invCopyBtn.textContent = '✓ Copiado';
+          setTimeout(() => { invCopyBtn.textContent = orig; }, 1800);
+        });
+      });
     }
   }
 

@@ -136,11 +136,12 @@ $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_G
 					<th>Premio Potencial</th>
 					<th>Estado</th>
 					<th>Fecha</th>
+					<th>Factura</th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php if ( empty( $tickets ) ) : ?>
-					<tr><td colspan="7">Todavía no has jugado tickets de lotería. ¡Prueba suerte en la taquilla!</td></tr>
+					<tr><td colspan="8">Todavía no has jugado tickets de lotería. ¡Prueba suerte en la taquilla!</td></tr>
 				<?php else : ?>
 					<?php foreach ( $tickets as $t ) : ?>
 						<tr>
@@ -151,6 +152,11 @@ $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_G
 							<td class="sbp-text-green">$<?php echo esc_html( number_format( (float) $t['potential_payout'], 2 ) ); ?></td>
 							<td><span class="sbp-pill-status is-<?php echo esc_attr( $t['status'] ); ?>"><?php echo esc_html( strtoupper( $t['status'] ) ); ?></span></td>
 							<td><?php echo esc_html( $t['created_at'] ); ?></td>
+							<td>
+								<button type="button" class="sbp-btn sbp-btn--sm sbp-btn--outline" data-view-ticket-invoice="<?php echo esc_attr( (string) $t['ticket_code'] ); ?>">
+									📄 Ver
+								</button>
+							</td>
 						</tr>
 					<?php endforeach; ?>
 				<?php endif; ?>
@@ -191,5 +197,24 @@ $msg_err      = isset( $_GET['sbp_msg'] ) ? sanitize_text_field( wp_unslash( $_G
 				<?php endif; ?>
 			</tbody>
 		</table>
+	</div>
+
+	<div class="sbp-invoice-modal" data-sbp-invoice-modal hidden role="dialog" aria-modal="true" aria-labelledby="sbp-invoice-modal-title-acc">
+		<div class="sbp-invoice-modal__backdrop" data-invoice-close></div>
+		<div class="sbp-invoice-modal__dialog">
+			<div class="sbp-invoice-modal__head">
+				<div>
+					<h3 id="sbp-invoice-modal-title-acc" style="margin:0;font-size:1.05rem;">Factura Digital / Ticket de Venta</h3>
+					<small style="color:var(--sbp-muted);">Servicios Integrados Triple 7, C.A. · El Arrejuntao</small>
+				</div>
+				<button type="button" class="sbp-invoice-modal__close" data-invoice-close aria-label="Cerrar">&times;</button>
+			</div>
+			<div class="sbp-invoice-modal__body" id="sbp-printable-ticket" data-invoice-render></div>
+			<div class="sbp-invoice-modal__foot">
+				<button type="button" class="sbp-btn sbp-btn--primary sbp-btn--sm" data-invoice-print>🖨️ Imprimir / Guardar PDF</button>
+				<button type="button" class="sbp-btn sbp-btn--outline sbp-btn--sm" data-invoice-copy>📋 Copiar Texto</button>
+				<button type="button" class="sbp-btn sbp-btn--ghost sbp-btn--sm" data-invoice-close style="margin-left:auto;">Cerrar</button>
+			</div>
+		</div>
 	</div>
 </section>

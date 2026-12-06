@@ -48,6 +48,15 @@ final class SBP_Lottery_Admin {
 			'sbp-payments',
 			array( __CLASS__, 'render_payments_page' )
 		);
+
+		add_submenu_page(
+			'sbp-dashboard',
+			__( 'Factura Digital y Tickets', 'sportsbet-core' ),
+			__( 'Factura Digital y Tickets', 'sportsbet-core' ),
+			'sbp_manage_lottery',
+			'sbp-invoices',
+			array( __CLASS__, 'render_invoices_page' )
+		);
 	}
 
 	public static function handle_settle_draw(): void {
@@ -256,6 +265,242 @@ final class SBP_Lottery_Admin {
 					<?php endif; ?>
 				</tbody>
 			</table>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Pantalla WP-Admin: Modelo de Factura Digital B2B (Modelo 4), Ticket de Venta (Modelo 3) e Historial.
+	 */
+	public static function render_invoices_page(): void {
+		if ( ! class_exists( 'SBP_Lottery_Invoices' ) ) {
+			echo '<div class="wrap"><h1>Módulo de facturación no disponible.</h1></div>';
+			return;
+		}
+
+		$cfg      = SBP_Lottery_Invoices::get_issuer_config();
+		$next_seq = (int) get_option( SBP_Lottery_Invoices::SEQ_OPTION, 12450 ) + 1;
+		$view_id  = isset( $_GET['view_doc'] ) ? absint( $_GET['view_doc'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab_mod  = isset( $_GET['preview_model'] ) ? sanitize_key( wp_unslash( $_GET['preview_model'] ) ) : 'modelo_4'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$active   = $view_id > 0 ? SBP_Lottery_Invoices::get_invoice( $view_id ) : null;
+		if ( ! $active ) {
+			$active = SBP_Lottery_Invoices::get_sample_document( 'modelo_3' === $tab_mod ? 'modelo_3' : 'modelo_4' );
+		}
+		$history  = SBP_Lottery_Invoices::get_invoices( 0, 30 );
+		$tz       = new DateTimeZone( 'America/Caracas' );
+		$now      = new DateTimeImmutable( 'now', $tz );
+		?>
+		<div class="wrap sbp-admin-invoices-wrap">
+			<style>
+				.sbp-fiscal-doc {
+					max-width: 820px;
+					background: #F8FAFC;
+					color: #0F172A;
+					border: 2px dashed #475569;
+					border-radius: 10px;
+					padding: 22px 26px;
+					font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+					font-size: 13.5px;
+					line-height: 1.55;
+				}
+				.sbp-fiscal-doc__header { text-align: center; }
+				.sbp-fiscal-doc__company { font-size: 15px; font-weight: 800; letter-spacing: 0.03em; }
+				.sbp-fiscal-doc__meta { font-weight: 700; margin-top: 2px; }
+				.sbp-fiscal-doc__rule { border: 0; border-top: 1.5px dashed #64748B; margin: 12px 0; }
+				.sbp-fiscal-doc__pair { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+				.sbp-fiscal-doc__section-title { font-weight: 800; margin-bottom: 4px; }
+				.sbp-fiscal-doc__items-head { margin-bottom: 6px; }
+				.sbp-fiscal-doc__item-row { margin-bottom: 5px; }
+				.sbp-fiscal-doc__subnote { display: block; color: #475569; font-size: 12px; }
+				.sbp-fiscal-doc__amt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+				.sbp-fiscal-doc__grand { margin-top: 4px; font-size: 14.5px; }
+				.sbp-fiscal-doc__usdref { margin-top: 4px; color: #475569; font-size: 12px; }
+				.sbp-fiscal-doc__footnote { font-size: 12px; color: #334155; }
+				.sbp-inv-grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 18px; }
+				@media (min-width: 1120px) { .sbp-inv-grid { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+				.sbp-inv-card { background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 18px; }
+				.sbp-inv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+				@media print {
+					body * { visibility: hidden !important; }
+					#sbp-printable-invoice, #sbp-printable-invoice * { visibility: visible !important; }
+					#sbp-printable-invoice { position: fixed; left: 0; top: 0; width: 100%; max-width: 100%; margin: 0; border-color: #000; background: #fff; }
+				}
+			</style>
+
+			<h1>Factura Digital y Ticket de Venta — El Arrejuntao (Servicios Integrados Triple 7, C.A.)</h1>
+
+			<?php if ( ! empty( $_GET['sbp_ok'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( sanitize_text_field( wp_unslash( $_GET['sbp_ok'] ) ) ); ?></p></div>
+			<?php endif; ?>
+
+			<div class="sbp-inv-grid">
+				<div class="sbp-inv-card">
+					<div class="sbp-inv-actions">
+						<a class="button <?php echo ( 0 === $view_id && 'modelo_4' === $tab_mod ) ? 'button-primary' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-invoices&preview_model=modelo_4' ) ); ?>">
+							Modelo 4: Factura B2B (Liquidación)
+						</a>
+						<a class="button <?php echo ( 0 === $view_id && 'modelo_3' === $tab_mod ) ? 'button-primary' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-invoices&preview_model=modelo_3' ) ); ?>">
+							Modelo 3: Ticket de Venta (Taquilla Propia)
+						</a>
+						<button type="button" class="button button-primary" onclick="window.print()" style="margin-left:auto;">
+							Imprimir / Guardar PDF
+						</button>
+						<button type="button" class="button" id="sbp-copy-doc-text">
+							Copiar Texto
+						</button>
+					</div>
+
+					<div id="sbp-printable-invoice">
+						<?php echo SBP_Lottery_Invoices::render_document_html( $active ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</div>
+					<textarea id="sbp-doc-plain-text" hidden><?php echo esc_textarea( SBP_Lottery_Invoices::render_document_text( $active ) ); ?></textarea>
+					<script>
+					(function(){
+						var btn = document.getElementById('sbp-copy-doc-text');
+						var txt = document.getElementById('sbp-doc-plain-text');
+						if (btn && txt) {
+							btn.addEventListener('click', function(){
+								navigator.clipboard && navigator.clipboard.writeText(txt.value).then(function(){
+									btn.textContent = '¡Copiado!';
+									setTimeout(function(){ btn.textContent = 'Copiar Texto'; }, 1800);
+								});
+							});
+						}
+					})();
+					</script>
+				</div>
+
+				<div style="display:flex;flex-direction:column;gap:18px;">
+					<div class="sbp-inv-card">
+						<h2 style="margin-top:0;">Emitir Factura Digital B2B (Modelo 4)</h2>
+						<p class="description">Genera y guarda un documento oficial con correlativo automático (próximo: <code><?php echo esc_html( $cfg['invoice_series'] . '-' . str_pad( (string) $next_seq, 8, '0', STR_PAD_LEFT ) ); ?></code>).</p>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="sbp_emit_b2b_invoice" />
+							<?php wp_nonce_field( 'sbp_emit_b2b_action', 'sbp_b2b_nonce' ); ?>
+							<table class="form-table" style="margin-top:8px;">
+								<tr>
+									<th><label for="sbp_b2b_date">Fecha Emisión</label></th>
+									<td><input type="text" id="sbp_b2b_date" name="emission_date" value="<?php echo esc_attr( $now->format( 'd/m/Y' ) ); ?>" class="regular-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_b2b_mod">Modalidad</label></th>
+									<td><input type="text" id="sbp_b2b_mod" name="modality" value="Liquidación Semanal" class="regular-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_b2b_name">Razón Social Adquirente</label></th>
+									<td><input type="text" id="sbp_b2b_name" name="acquirer_name" value="INVERSIONES Y APUESTAS EL TREBOL DE ORO, C.A." class="regular-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_b2b_rif">RIF Adquirente</label></th>
+									<td><input type="text" id="sbp_b2b_rif" name="acquirer_rif" value="J-30987654-2" class="regular-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_b2b_runlot">Licencia RUNLOT</label></th>
+									<td><input type="text" id="sbp_b2b_runlot" name="acquirer_runlot" value="CNL-CA-2026-00142" class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_b2b_addr">Dirección Fiscal</label></th>
+									<td><input type="text" id="sbp_b2b_addr" name="acquirer_address" value="Av. Principal de Sabana Grande, Local 14, Caracas." class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_b2b_concept">Concepto</label></th>
+									<td><input type="text" id="sbp_b2b_concept" name="concept" value="<?php echo esc_attr( 'Participación Operadora / Servicio Plataforma IT (Producto: El Arrejuntao - Semana ' . $now->format( 'W' ) . ')' ); ?>" class="large-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_b2b_amt">Monto (Bs.)</label></th>
+									<td><input type="text" id="sbp_b2b_amt" name="amount_bs" value="45.000,00" class="regular-text" required /></td>
+								</tr>
+							</table>
+							<p><button type="submit" class="button button-primary button-large">Emitir y Guardar Factura Digital</button></p>
+						</form>
+					</div>
+
+					<div class="sbp-inv-card">
+						<h2 style="margin-top:0;">Datos Fiscales del Emisor (Encabezado Oficial)</h2>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="sbp_save_issuer_config" />
+							<?php wp_nonce_field( 'sbp_save_issuer_action', 'sbp_issuer_nonce' ); ?>
+							<table class="form-table" style="margin-top:8px;">
+								<tr>
+									<th><label for="sbp_iss_name">Razón Social</label></th>
+									<td><input type="text" id="sbp_iss_name" name="company_name" value="<?php echo esc_attr( (string) $cfg['company_name'] ); ?>" class="large-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_iss_rif">RIF</label></th>
+									<td><input type="text" id="sbp_iss_rif" name="rif" value="<?php echo esc_attr( (string) $cfg['rif'] ); ?>" class="regular-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_iss_addr">Dirección Fiscal</label></th>
+									<td><input type="text" id="sbp_iss_addr" name="fiscal_address" value="<?php echo esc_attr( (string) $cfg['fiscal_address'] ); ?>" class="large-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_iss_op">Licencia Operador RUNLOT</label></th>
+									<td><input type="text" id="sbp_iss_op" name="runlot_operator" value="<?php echo esc_attr( (string) $cfg['runlot_operator'] ); ?>" class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_iss_it">Licencia Programa IT</label></th>
+									<td><input type="text" id="sbp_iss_it" name="runlot_it" value="<?php echo esc_attr( (string) $cfg['runlot_it'] ); ?>" class="regular-text" /></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_iss_rate">Tasa Referencial (Bs./USD)</label></th>
+									<td><input type="number" step="0.01" min="1" id="sbp_iss_rate" name="exchange_rate" value="<?php echo esc_attr( (string) $cfg['exchange_rate'] ); ?>" class="small-text" /> <span class="description">Usada para expresar en Bs. los tickets de venta (Modelo 3).</span></td>
+								</tr>
+								<tr>
+									<th><label for="sbp_iss_seq">Próximo Correlativo</label></th>
+									<td>
+										<input type="text" name="invoice_series" value="<?php echo esc_attr( (string) $cfg['invoice_series'] ); ?>" style="width:65px;" /> -
+										<input type="number" min="1" id="sbp_iss_seq" name="next_seq" value="<?php echo esc_attr( (string) $next_seq ); ?>" style="width:110px;" />
+										&nbsp; Control: <input type="text" name="control_series" value="<?php echo esc_attr( (string) $cfg['control_series'] ); ?>" style="width:48px;" />
+									</td>
+								</tr>
+								<tr>
+									<th><label for="sbp_iss_tax">Nota Fiscal Subtotal</label></th>
+									<td><input type="text" id="sbp_iss_tax" name="tax_note" value="<?php echo esc_attr( (string) $cfg['tax_note'] ); ?>" class="large-text" /></td>
+								</tr>
+							</table>
+							<p><button type="submit" class="button">Guardar Datos Fiscales</button></p>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="sbp-inv-card" style="margin-top:22px;">
+				<h2 style="margin-top:0;">Historial de Facturas Digitales y Tickets Emitidos</h2>
+				<table class="widefat striped">
+					<thead>
+						<tr>
+							<th>N.° Factura</th>
+							<th>N.° Control</th>
+							<th>Modelo</th>
+							<th>Adquirente</th>
+							<th>Modalidad</th>
+							<th>Total (Bs.)</th>
+							<th>Fecha</th>
+							<th>Acción</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if ( empty( $history ) ) : ?>
+							<tr><td colspan="8">Aún no hay facturas digitales emitidas. Usa el formulario superior o confirma un ticket en <code>/loterias/</code>.</td></tr>
+						<?php else : ?>
+							<?php foreach ( $history as $h ) : ?>
+								<tr>
+									<td><code><?php echo esc_html( (string) $h['invoice_number'] ); ?></code></td>
+									<td><code><?php echo esc_html( (string) $h['control_number'] ); ?></code></td>
+									<td><strong><?php echo 'modelo_3' === $h['model'] ? 'Modelo 3 · Taquilla' : 'Modelo 4 · B2B'; ?></strong></td>
+									<td><?php echo esc_html( (string) $h['acquirer_name'] ); ?></td>
+									<td><?php echo esc_html( (string) $h['modality'] ); ?></td>
+									<td><strong>Bs. <?php echo esc_html( SBP_Lottery_Invoices::format_bs( (float) $h['total'] ) ); ?></strong></td>
+									<td><?php echo esc_html( (string) $h['emission_date'] ); ?></td>
+									<td>
+										<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-invoices&view_doc=' . (int) $h['id'] ) ); ?>">Ver / Imprimir</a>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</tbody>
+				</table>
+			</div>
 		</div>
 		<?php
 	}
