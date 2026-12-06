@@ -5881,3 +5881,224 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 3px;
   background: #E2E8F0;
 }
+
+/* ==========================================================================
+   RESPONSIVE MÓVIL INTEGRAL (320px – 767px) — CERO DESBORDE HORIZONTAL
+   ========================================================================== */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.sbp-container,
+main,
+section,
+article,
+aside {
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .sbp-header__inner {
+    flex-wrap: wrap;
+    min-height: auto;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+
+  .sbp-header__left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sbp-brand__logo {
+    height: 36px;
+    width: auto;
+    max-width: 140px;
+  }
+
+  .sbp-header__actions {
+    width: 100%;
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-top: 8px;
+    padding-bottom: 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .sbp-header__actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sbp-header__actions > * {
+    flex-shrink: 0;
+  }
+
+  .sbp-header-pill {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .sbp-header-pill--casino {
+    display: inline-flex;
+  }
+
+  .sbp-wallet-chip {
+    padding: 5px 10px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .sbp-container {
+    padding: 0 12px;
+  }
+
+  .sbp-section {
+    padding: 18px 0;
+  }
+
+  .sbp-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .sbp-section-title {
+    font-size: 1.2rem;
+    line-height: 1.2;
+  }
+
+  /* Evitar cualquier desborde en grids principales en teléfonos */
+  .sbp-hero-layout,
+  .sbp-hero-subgrid,
+  .sbp-fmag-top,
+  .sbp-fmag-bottom,
+  .sbp-latam-grid,
+  .sbp-paired-grid,
+  .sbp-tech-layout,
+  .sbp-tech-grid,
+  .sbp-more-grid,
+  .sbp-parlay-layout,
+  .sbp-parlay-grid,
+  .sbp-live-studio-grid,
+  .sbp-split-live-parley,
+  .sbp-discipline-layout,
+  .sbp-single-layout,
+  .sbp-footer__grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Pestañas desplazables limpias en móvil */
+  .sbp-lr-tabs,
+  .sbp-f1-tabs,
+  .sbp-filter-pills,
+  .sbp-standings-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .sbp-lr-tabs::-webkit-scrollbar,
+  .sbp-f1-tabs::-webkit-scrollbar,
+  .sbp-filter-pills::-webkit-scrollbar,
+  .sbp-standings-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sbp-lr-tabs > *,
+  .sbp-f1-tabs > *,
+  .sbp-filter-pills > *,
+  .sbp-standings-tabs > * {
+    flex-shrink: 0;
+  }
+
+  /* Filas de partidos 1X2 adaptadas a teléfono */
+  .sbp-lr-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .sbp-lr-odds {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* Tablas con scroll interno controlado */
+  .sbp-f1-table-wrap,
+  .sbp-standings-table-wrap,
+  .sbp-standings-card {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sbp-f1-card,
+  .sbp-fmag-card,
+  .sbp-parlay-calc,
+  .sbp-live-hero-modern__overlay {
+    padding: 14px;
+  }
+
+  /* Feed de noticias por categoría: foto arriba, texto abajo */
+  .sbp-discipline-card,
+  .sbp-discipline-lead {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .sbp-discipline-card__media {
+    width: 100% !important;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Barra admin en móvil */
+  .sbp-admin-social-bar__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .sbp-admin-social-bar__right {
+    justify-content: space-between;
+  }
+
+  .sbp-autopub-toggle {
+    padding: 7px 14px;
+    font-size: 0.78rem;
+  }
+
+  /* Drawer lateral a ancho completo en teléfonos pequeños */
+  .sbp-drawer__panel,
+  .sbp-drawer {
+    max-width: 100vw;
+  }
+
+  /* Ticker superior más compacto en móvil */
+  .sbp-ticker__item {
+    min-width: 148px;
+    padding: 6px 8px;
+  }
+
+  /* Títulos largos no rompen el ancho */
+  h1, h2, h3, h4, p, a {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
