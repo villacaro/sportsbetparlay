@@ -11475,72 +11475,143 @@ html[data-sbp-theme="dark"] .sbp-cas-modal__dialog {
 }
 
 /* Chips de Horarios y Modalidades */
-.sbp-cvip-ar-panel__frame .sbp-chip,
-.sbp-cvip-ar-panel__frame .sbp-mod-toggle,
-.sbp-cvip-ar-panel__frame .sbp-ar-preset,
-.sbp-cvip-ar-panel__frame .sbp-ar-date-nav__arrow,
-.sbp-cvip-ar-panel__frame .sbp-ar-date-nav__center {
+html .sbp-cvip-ar-panel__frame .sbp-chip,
+html .sbp-cvip-ar-panel__frame .sbp-mod-toggle,
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill,
+html .sbp-cvip-ar-panel__frame .sbp-ar-preset,
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__arrow,
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__center {
   background: #2B224C !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #E2E8F0 !important;
+  font-family: var(--sbp-font-sans) !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-chip:hover,
-.sbp-cvip-ar-panel__frame .sbp-mod-toggle:hover {
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill small {
+  color: #B8AED2 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-chip:hover,
+html .sbp-cvip-ar-panel__frame .sbp-mod-toggle:hover,
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill:hover,
+html .sbp-cvip-ar-panel__frame .sbp-ar-preset:hover {
+  background: #362B5E !important;
   border-color: rgba(163, 230, 53, 0.5) !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-chip--accent,
-.sbp-cvip-ar-panel__frame .sbp-mod-toggle.is-active,
-.sbp-cvip-ar-panel__frame .sbp-ar-preset.is-active {
+html .sbp-cvip-ar-panel__frame .sbp-chip--accent,
+html .sbp-cvip-ar-panel__frame .sbp-mod-toggle.is-active,
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill.is-active,
+html .sbp-cvip-ar-panel__frame .sbp-ar-preset.is-active {
   background: linear-gradient(90deg, #84CC16 0%, #4D9F2B 100%) !important;
   border-color: #A3E635 !important;
   color: #0B1206 !important;
-  font-weight: 800;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 18px rgba(132, 204, 22, 0.25) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill.is-active small {
+  color: #1A2E05 !important;
 }
 
 /* Grilla de 77 Animalitos en Estilo Casino VIP */
-.sbp-cvip-ar-panel__frame .sbp-animal-btn {
+html .sbp-cvip-ar-panel__frame .sbp-animal-btn,
+html .sbp-cvip-ar-panel__frame .sbp-ani-btn {
   background: #2B224C !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #F8FAFC !important;
+  font-family: var(--sbp-font-sans) !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-animal-btn:hover {
+html .sbp-cvip-ar-panel__frame .sbp-animal-btn:hover,
+html .sbp-cvip-ar-panel__frame .sbp-ani-btn:hover {
   background: #362B5E !important;
   border-color: rgba(163, 230, 53, 0.55) !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-animal-btn.is-active {
+html .sbp-cvip-ar-panel__frame .sbp-animal-btn.is-active,
+html .sbp-cvip-ar-panel__frame .sbp-ani-btn.is-active {
   background: linear-gradient(135deg, rgba(132, 204, 22, 0.24) 0%, rgba(124, 58, 237, 0.34) 100%) !important;
   border: 1.5px solid #A3E635 !important;
   box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.2) !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-animal-btn__num {
+html .sbp-cvip-ar-panel__frame .sbp-animal-btn__num,
+html .sbp-cvip-ar-panel__frame .sbp-ani-btn__meta strong {
   color: #A3E635 !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-animal-btn__name {
+html .sbp-cvip-ar-panel__frame .sbp-animal-btn__name,
+html .sbp-cvip-ar-panel__frame .sbp-ani-btn__meta small {
   color: #FFFFFF !important;
 }
 
 /* Resumen de Compra Animalitos */
-.sbp-cvip-ar-panel__frame .sbp-animal-summary,
-.sbp-cvip-ar-panel__frame .sbp-animal-summary__card {
+html .sbp-cvip-ar-panel__frame .sbp-animal-summary,
+html .sbp-cvip-ar-panel__frame .sbp-animal-summary__card,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__card {
   background: #17102C !important;
   border-color: rgba(163, 230, 53, 0.28) !important;
   color: #FFFFFF !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-animal-summary__preset,
-.sbp-cvip-ar-panel__frame .sbp-animal-summary__step {
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__title,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__name,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__time strong {
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__kicker,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__num,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__time,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__label,
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__limits {
+  color: #B8AED2 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__img {
+  background: #2B224C !important;
+  border-color: rgba(163, 230, 53, 0.35) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__mult-badge {
+  background: rgba(132, 204, 22, 0.2) !important;
+  color: #A3E635 !important;
+  border: 1px solid rgba(163, 230, 53, 0.4) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-animal-summary__preset,
+html .sbp-cvip-ar-panel__frame .sbp-animal-summary__step,
+html .sbp-cvip-ar-panel__frame .sbp-bs-preset,
+html .sbp-cvip-ar-panel__frame .sbp-bs-stepper__btn,
+html .sbp-cvip-ar-panel__frame .sbp-ani-stat-box {
   background: #2B224C !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #FFFFFF !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-animal-summary__preset.is-active {
+html .sbp-cvip-ar-panel__frame .sbp-ani-stat-box span {
+  color: #B8AED2 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ani-stat-box strong,
+html .sbp-cvip-ar-panel__frame .sbp-ani-stat-box--payout strong {
+  color: #A3E635 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__total-bar {
+  background: rgba(132, 204, 22, 0.14) !important;
+  border: 1px solid rgba(163, 230, 53, 0.35) !important;
+  color: #E2E8F0 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ani-summary__total-bar strong {
+  color: #A3E635 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-animal-summary__preset.is-active,
+html .sbp-cvip-ar-panel__frame .sbp-bs-preset.is-active {
   background: #84CC16 !important;
   color: #0B1206 !important;
   border-color: #A3E635 !important;
@@ -11578,34 +11649,286 @@ html[data-sbp-theme="dark"] .sbp-cas-modal__dialog {
   color: #A3E635 !important;
 }
 
-/* Tarjetas de Resultados Oficiales dentro del Casino */
-.sbp-cvip-ar-panel__frame .sbp-ar-card {
-  background: #2B224C !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: #F8FAFC !important;
+/* Separación limpia dentro del Casino:
+   - En modo Resultados (.is-results-only): SOLO Resultados oficiales a ancho completo, sin taquilla ni ticket.
+   - En modo Taquilla (:not(.is-results-only)): SOLO la taquilla de apuestas, sin resultados debajo.
+   (La página independiente /loterias/ queda 100% intacta). */
+.sbp-cvip-ar-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-ar-stat,
-.sbp-cvip-ar-panel__frame .sbp-ar-animal {
-  background: #1C1334 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+.sbp-cvip-ar-panel.is-results-only .sbp-taquilla__header,
+.sbp-cvip-ar-panel.is-results-only .sbp-taquilla__main > .sbp-dark-heading,
+.sbp-cvip-ar-panel.is-results-only .sbp-draws-grid,
+.sbp-cvip-ar-panel.is-results-only .sbp-bet-builder,
+.sbp-cvip-ar-panel.is-results-only .sbp-ticket-slip {
+  display: none !important;
+}
+
+.sbp-cvip-ar-panel.is-results-only .sbp-taquilla__grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+
+.sbp-cvip-ar-panel:not(.is-results-only) .sbp-ar-results-shell {
+  display: none !important;
+}
+
+/* Sección de Resultados Oficiales 100% Estilo Casino VIP (Morado Profundo + Verde Lima + Fuente Casino) */
+html .sbp-cvip-ar-panel__frame .sbp-ar-results-shell {
+  background: #17102C !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 18px !important;
+  color: #F8FAFC !important;
+  font-family: var(--sbp-font-sans) !important;
+  box-shadow: none !important;
+  margin-top: 0 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-toolbar__heading {
+  color: #FFFFFF !important;
+  font-family: var(--sbp-font-sans) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-live-pill {
+  background: rgba(132, 204, 22, 0.16) !important;
+  border: 1px solid rgba(163, 230, 53, 0.42) !important;
+  color: #A3E635 !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-live-dot {
+  background: #A3E635 !important;
+  box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.24) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-toolbar__brand {
+  color: #B8AED2 !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-search-icon {
+  color: #9E93C0 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-search-input {
+  background: #231942 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-search-input::placeholder {
+  color: #9E93C0 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-search-input:focus {
+  border-color: #A3E635 !important;
+  box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.18) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-search-clear {
+  background: #362B5E !important;
   color: #FFFFFF !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-ar-stat strong,
-.sbp-cvip-ar-panel__frame .sbp-ar-animal strong {
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav {
+  background: #261D45 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__arrow,
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__center {
+  background: transparent !important;
+  border: 0 !important;
+  color: #FFFFFF !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__arrow:first-child {
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__arrow:last-child {
+  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__arrow:hover:not(:disabled),
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__center:hover {
+  background: #33275B !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-date-nav__center svg {
   color: #A3E635 !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-ar-stat span,
-.sbp-cvip-ar-panel__frame .sbp-ar-animal small {
+html .sbp-cvip-ar-panel__frame .sbp-ar-status-bar {
+  background: rgba(132, 204, 22, 0.12) !important;
+  border: 1px solid rgba(163, 230, 53, 0.34) !important;
+  color: #BEF264 !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-day-heading {
+  background: #261D45 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-left: 4px solid #A3E635 !important;
+  color: #FFFFFF !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-day-heading small {
   color: #B8AED2 !important;
 }
 
-.sbp-cvip-ar-panel__frame .sbp-ar-cal-popover {
+html .sbp-cvip-ar-panel__frame .sbp-ar-card {
+  background: #231942 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 10px 26px rgba(8, 5, 18, 0.35) !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-card__top {
+  background: linear-gradient(90deg, #2E2257 0%, #261D45 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-card__top strong {
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-card__num {
+  background: rgba(132, 204, 22, 0.16) !important;
+  color: #A3E635 !important;
+  border: 1px solid rgba(163, 230, 53, 0.4) !important;
+  font-weight: 800 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-stat {
+  background: #17102C !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-stat span {
+  color: #9E93C0 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-stat strong {
+  color: #FFFFFF !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-zodiac small {
+  color: #F472B6 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-arrimao-val {
+  color: #60A5FA !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-pegadito-val {
+  color: #FACC15 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-animal {
+  background: linear-gradient(160deg, rgba(132, 204, 22, 0.16) 0%, #17102C 100%) !important;
+  border: 1px solid rgba(163, 230, 53, 0.36) !important;
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-animal__kicker {
+  color: #A3E635 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-animal strong {
+  color: #A3E635 !important;
+  font-family: var(--sbp-font-sans) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-animal small {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-pending-pill {
+  background: rgba(250, 204, 21, 0.18) !important;
+  border: 1px solid rgba(250, 204, 21, 0.38) !important;
+  color: #FDE047 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-pending-body p {
+  color: #B8AED2 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-pending-body strong {
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-pending-cta {
+  background: linear-gradient(90deg, #84CC16 0%, #4D9F2B 100%) !important;
+  border-color: #A3E635 !important;
+  color: #0B1206 !important;
+  font-weight: 800 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal-popover {
   background: #1C1334 !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   color: #FFFFFF !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__month {
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__nav,
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__quick {
+  background: #2B224C !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__weekdays {
+  color: #9E93C0 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__day {
+  background: #261D45 !important;
+  color: #F8FAFC !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__day:hover:not(:disabled) {
+  background: #362B5E !important;
+  border-color: rgba(163, 230, 53, 0.5) !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__day.is-today {
+  border-color: #A3E635 !important;
+  color: #A3E635 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__day.is-selected {
+  background: linear-gradient(135deg, #84CC16 0%, #4D9F2B 100%) !important;
+  border-color: #BEF264 !important;
+  color: #0B1206 !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__day:disabled:not(.is-empty) {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #5E547F !important;
+}
+
+html .sbp-cvip-ar-panel__frame .sbp-ar-cal__foot {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 /* Estilo Casino VIP unificado para Deportes En Vivo y Recargas/Billetera embebidos */

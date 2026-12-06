@@ -272,7 +272,10 @@ $render_poster = static function ( array $g ): void {
 			<section class="sbp-cvip-sec" data-cas-section-block="arrejuntao-banner">
 				<div class="sbp-cvip-sec__head">
 					<h2>El Arrejuntao · Lotería Oficial en el Casino</h2>
-					<button type="button" class="sbp-cvip-sec__more" data-cas-ar-open="combinadas">Abrir Taquilla Completa</button>
+					<div style="display:flex;gap:8px;flex-wrap:wrap;">
+						<button type="button" class="sbp-cvip-sec__more" data-cas-ar-open="resultados">Resultados En Vivo</button>
+						<button type="button" class="sbp-cvip-sec__more" data-cas-ar-open="combinadas">Abrir Taquilla Completa</button>
+					</div>
 				</div>
 				<div class="sbp-cvip-ar-strip">
 					<button type="button" class="sbp-cvip-ar-card sbp-cvip-ar-card--ani" data-cas-ar-open="animalitos">
@@ -296,15 +299,18 @@ $render_poster = static function ( array $g ): void {
 				</div>
 			</section>
 
-			<!-- PANEL INTERNO DE EL ARREJUNTAO (MISMA TAQUILLA, BILLETERA ÚNICA Y FACTURA ELECTRÓNICA) -->
+			<!-- PANEL INTERNO DE EL ARREJUNTAO (MISMA TAQUILLA, RESULTADOS EN VIVO, BILLETERA ÚNICA Y FACTURA ELECTRÓNICA) -->
 			<section class="sbp-cvip-ar-panel" data-cas-section-block="arrejuntao" hidden>
 				<div class="sbp-cvip-ar-panel__bar">
 					<button type="button" class="sbp-cvip-cta-glass sbp-cvip-ar-back" data-cas-filter-jump="all">← Volver al Lobby Casino</button>
 					<div class="sbp-cvip-ar-panel__title">
-						<strong>EL ARREJUNTAO</strong>
-						<span>Taquilla Oficial Integrada · Billetera Única</span>
+						<strong data-cas-ar-title>EL ARREJUNTAO</strong>
+						<span data-cas-ar-subtitle>Taquilla Oficial Integrada · Billetera Única</span>
 					</div>
-					<a class="sbp-cvip-sec__more" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">Ver en /loterias/ ↗</a>
+					<div class="sbp-cvip-ar-panel__actions">
+						<button type="button" class="sbp-cvip-cta-lime sbp-cvip-cta-sm" data-cas-ar-to-taquilla hidden>Jugar El Arrejuntao →</button>
+						<a class="sbp-cvip-sec__more" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">Ver en /loterias/ ↗</a>
+					</div>
 				</div>
 				<div class="sbp-cvip-ar-panel__frame">
 					<?php

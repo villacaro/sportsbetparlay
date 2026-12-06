@@ -2148,21 +2148,47 @@
 
     const chromeEls = Array.from(casLobby.querySelectorAll('[data-cas-chrome]'));
     const arPanel = casLobby.querySelector('[data-cas-section-block="arrejuntao"]');
+    const arPanelTitle = casLobby.querySelector('[data-cas-ar-title]');
+    const arPanelSub = casLobby.querySelector('[data-cas-ar-subtitle]');
+    const arToTaquillaBtn = casLobby.querySelector('[data-cas-ar-to-taquilla]');
     const depPanel = casLobby.querySelector('[data-cas-section-block="deportes"]');
     const recPanel = casLobby.querySelector('[data-cas-section-block="recargas"]');
     const INTERNAL_PANELS = ['arrejuntao', 'deportes', 'recargas'];
 
     function activateEmbeddedArrejuntao(mode) {
-      if (!arPanel || !mode) return;
-      if (mode === 'resultados') {
-        const resAnchor = arPanel.querySelector('#resultados-arrejuntao, [data-arrejuntao-results-box]');
-        if (resAnchor) {
-          setTimeout(() => resAnchor.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-        }
+      if (!arPanel) return;
+      const isResults = mode === 'resultados';
+      arPanel.classList.toggle('is-results-only', isResults);
+      if (arPanelTitle) {
+        arPanelTitle.textContent = isResults ? 'RESULTADOS OFICIALES · EL ARREJUNTAO' : 'EL ARREJUNTAO';
+      }
+      if (arPanelSub) {
+        arPanelSub.textContent = isResults
+          ? 'Sorteos En Vivo · Lotería de Cojedes · Buscador y Calendario'
+          : 'Taquilla Oficial Integrada · Billetera Única';
+      }
+      if (arToTaquillaBtn) {
+        arToTaquillaBtn.hidden = !isResults;
+      }
+      if (isResults) {
+        setTimeout(() => arPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
         return;
       }
-      const targetCard = arPanel.querySelector(`[data-product-card="${mode}"]`);
-      if (targetCard) targetCard.click();
+      if (mode) {
+        const targetCard = arPanel.querySelector(`[data-product-card="${mode}"]`);
+        if (targetCard) targetCard.click();
+      }
+    }
+
+    if (arToTaquillaBtn) {
+      arToTaquillaBtn.addEventListener('click', () => {
+        activeFilter = 'arrejuntao';
+        filterBtns.forEach((b) => {
+          const isMatch = b.getAttribute('data-cas-filter') === 'arrejuntao' && b.getAttribute('data-cas-ar-mode') === 'combinadas';
+          b.classList.toggle('is-active', isMatch);
+        });
+        applyCasinoFilters('combinadas');
+      });
     }
 
     function applyCasinoFilters(arMode) {
