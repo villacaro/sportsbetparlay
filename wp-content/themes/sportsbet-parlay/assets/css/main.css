@@ -6627,9 +6627,9 @@ aside {
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 980px) {
+@media (min-width: 860px) {
   .sbp-taquilla__grid:not(.sbp-taquilla__grid--readonly) {
-    grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr);
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
     align-items: start;
   }
   .sbp-taquilla__grid:not(.sbp-taquilla__grid--readonly) .sbp-ticket-slip {
@@ -7870,8 +7870,30 @@ html[data-sbp-theme="dark"] .sbp-mod-pill.is-active {
 .sbp-td-slip-right {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
+}
+
+.sbp-cart-row__trash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: rgba(239, 68, 68, 0.08);
+  color: #DC2626;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.sbp-cart-row__trash:hover {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+  transform: scale(1.06);
 }
 
 .sbp-fiscal-doc__td-sub,
