@@ -14033,34 +14033,37 @@ html[data-sbp-theme="dark"] .sbp-match-row.is-live {
   background: linear-gradient(90deg, rgba(217, 30, 54, 0.12) 0%, #131720 40%);
 }
 
-/* Logo oficial de El Arrejuntao en Menú Casino, Promoción y Mega-Menú */
+/* Logo oficial de El Arrejuntao 100% transparente (sin cuadro ni fondo blanco) */
 .sbp-cvip-nav__arlogo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 5px;
-  border-radius: 7px;
-  background: #FFFFFF;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
 }
 
 .sbp-cvip-nav__arlogo img {
   display: block;
-  height: 18px;
+  height: 22px;
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
 }
 
 .sbp-ar-logo-mini {
   display: inline-block;
-  height: 14px;
+  height: 16px;
   width: auto;
-  padding: 1px 3px;
-  border-radius: 4px;
-  background: #FFFFFF;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
   vertical-align: middle;
   margin-right: 4px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
 }
 
 .sbp-cvip-ar-head-brand {
@@ -14074,28 +14077,29 @@ html[data-sbp-theme="dark"] .sbp-match-row.is-live {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 10px;
-  border-radius: 10px;
-  background: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   flex-shrink: 0;
 }
 
 .sbp-cvip-ar-logo-pill img {
   display: block;
-  height: 28px;
+  height: 36px;
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
 }
 
 .sbp-cvip-ar-logo-pill--sm {
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: 0;
+  border-radius: 0;
 }
 
 .sbp-cvip-ar-logo-pill--sm img {
-  height: 22px;
+  height: 28px;
 }
 
 .sbp-cvip-ar-card__top {
@@ -14111,18 +14115,20 @@ html[data-sbp-theme="dark"] .sbp-match-row.is-live {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 8px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   flex-shrink: 0;
 }
 
 .sbp-cvip-ar-card__logo img {
   display: block;
-  height: 24px;
+  height: 32px;
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
 }
 
 .sbp-cvip-ar-panel__title--logo {
@@ -14136,17 +14142,18 @@ html[data-sbp-theme="dark"] .sbp-match-row.is-live {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 10px;
-  border-radius: 10px;
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
 }
 
 .sbp-ar-logo-badge-modal img {
   display: block;
-  height: 30px;
+  height: 36px;
   width: auto;
   object-fit: contain;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.35));
 }
 
 .sbp-drawer-cat__label {
@@ -14157,12 +14164,12 @@ html[data-sbp-theme="dark"] .sbp-match-row.is-live {
 
 .sbp-drawer-ar-logo {
   display: inline-block;
-  height: 18px;
+  height: 20px;
   width: auto;
-  padding: 2px 4px;
-  border-radius: 5px;
-  background: #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
   flex-shrink: 0;
 }
 
