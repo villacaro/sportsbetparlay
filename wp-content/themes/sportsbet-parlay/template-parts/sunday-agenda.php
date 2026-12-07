@@ -185,9 +185,9 @@ $short_source_tags = array(
 		<div class="sbp-agenda-grid">
 			<?php foreach ( $picked as $item ) :
 				$sp        = sbp_get_post_sport( (int) $item->ID );
-				$sport_tag = $short_sport_tags[ $sp['slug'] ] ?? strtoupper( $sp['name'] );
+				$sport_tag = $short_sport_tags[ $sp['slug'] ] ?? mb_strtoupper( $sp['name'], 'UTF-8' );
 				$src_name  = trim( (string) get_post_meta( $item->ID, '_sbp_source_name', true ) );
-				$src_short = $short_source_tags[ $src_name ] ?? strtoupper( $src_name );
+				$src_short = $short_source_tags[ $src_name ] ?? mb_strtoupper( $src_name, 'UTF-8' );
 				$tag_text  = '' !== $src_short ? ( $sport_tag . ' · ' . $src_short ) : $sport_tag;
 				$raw_exc   = trim( wp_strip_all_tags( (string) $item->post_excerpt ) );
 				if ( '' === $raw_exc || $raw_exc === trim( $item->post_title ) ) {

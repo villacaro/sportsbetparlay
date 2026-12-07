@@ -804,6 +804,9 @@ final class SBP_News_Sync {
 		if ( preg_match( '/\b(boxeo|canelo|bivol|benavidez|fury|joshua|wilder|usyk|crawford|inoue|tszyu|nocaut|\bko\b)\b/iu', $title ) ) {
 			return 'boxeo';
 		}
+		if ( preg_match( '/\b(whatsapp|iphone|android|openai|chatgpt|inteligencia\s+artificial|netflix|spotify|tiktok|instagram|windows|apple|samsung|playstation|xbox|nintendo|tel[eé]fono|m[oó]vil|auriculares|coches?|suvs?)\b/iu', $title ) ) {
+			return 'tecnologia';
+		}
 		if ( preg_match( '/\b(tenis|atp|wta|alcaraz|sinner|djokovic|medvedev|zverev|swiatek|sabalenka|wimbledon|roland\s+garros|open\s+de)\b/iu', $title ) ) {
 			return 'tenis';
 		}
