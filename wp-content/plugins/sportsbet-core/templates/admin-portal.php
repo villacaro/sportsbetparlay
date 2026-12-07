@@ -45,7 +45,7 @@ if ( ! $is_allowed ) :
 			align-items: center;
 			justify-content: center;
 			padding: 20px;
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 			background: linear-gradient(135deg, #F8F7FC 0%, #FFFFFF 55%, #FDF2F8 100%);
 			color: #111827;
 		}
@@ -111,8 +111,8 @@ if ( ! $is_allowed ) :
 		.remember { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; color: #4B5563; margin: 12px 0 18px; cursor: pointer; }
 		.btn-submit {
 			width: 100%;
-			padding: 12px 18px;
-			border-radius: 10px;
+			padding: 12px 22px;
+			border-radius: 999px;
 			border: 0;
 			background: linear-gradient(135deg, #7C3AED 0%, #C81D77 100%);
 			color: #FFFFFF;
@@ -456,6 +456,7 @@ $proc_labels = array(
 	<meta name="robots" content="noindex, nofollow" />
 	<title>Administrativo — Sportsbet Parlay · El Arrejuntao</title>
 	<link rel="icon" type="image/svg+xml" href="<?php echo esc_url( $favicon_url ); ?>" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
 	<style>
 		:root {
 			--bg: #FFFFFF;
@@ -464,7 +465,7 @@ $proc_labels = array(
 			--border: #E8EBF0;
 			--ink: #111827;
 			--muted: #6B7280;
-			--violet: #7C3AED;
+			--violet: #6D28D9;
 			--magenta: #C81D77;
 			--green: #15803D;
 			--red: #B91C1C;
@@ -473,7 +474,7 @@ $proc_labels = array(
 		* { box-sizing: border-box; }
 		body {
 			margin: 0;
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 			background: var(--bg);
 			color: var(--ink);
 			font-size: 14px;
@@ -744,22 +745,25 @@ $proc_labels = array(
 		.btn {
 			display: inline-flex;
 			align-items: center;
-			gap: 6px;
-			padding: 7px 13px;
-			border-radius: 9px;
+			justify-content: center;
+			gap: 7px;
+			padding: 8px 18px;
+			border-radius: 999px;
 			border: 1px solid var(--border);
 			background: #FFFFFF;
 			color: #111827;
-			font-size: 12.5px;
-			font-weight: 700;
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			font-size: 13px;
+			font-weight: 600;
 			text-decoration: none;
 			cursor: pointer;
+			transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 		}
-		.btn:hover { background: #F9FAFB; }
-		.btn--primary { background: var(--violet); border-color: var(--violet); color: #FFFFFF; }
-		.btn--primary:hover { background: #6D28D9; }
+		.btn:hover { background: #F9FAFB; transform: translateY(-1px); }
+		.btn--primary { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%); border-color: transparent; color: #FFFFFF; box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28); }
+		.btn--primary:hover { background: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%); box-shadow: 0 6px 16px rgba(109, 40, 217, 0.36); }
 		.btn--green { background: #16A34A; border-color: #15803D; color: #FFFFFF; }
-		.btn--sm { padding: 5px 10px; font-size: 12px; }
+		.btn--sm { padding: 6px 14px; font-size: 12px; }
 		.alert { padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; margin-bottom: 14px; }
 		.alert--ok { background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; }
 		.alert--err { background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; }
