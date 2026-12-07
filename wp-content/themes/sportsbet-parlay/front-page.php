@@ -13,13 +13,10 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 <main class="sbp-main">
 	<div class="sbp-container">
 		<?php
-		// 0A. Sección Destacada de Fórmula 1 — Temporada 2026 (GP de Abu Dabi al inicio de la portada).
-		get_template_part( 'template-parts/f1-season-hub' );
-
-		// 0B. Agenda Destacada del Domingo 6 de Diciembre 2026 (F1, Derbis Europeos, LVBP, NFL Semana 13, Valencia & Pekín).
+		// 0. Lo Más Resaltante de Hoy — 5 titulares deportivos clave del día (dinámico y variado).
 		get_template_part( 'template-parts/sunday-agenda' );
 
-		// 1. Bloque Hero Principal (Destacadas del día: 1 grande + 6 debajo + Sidebar Posiciones, El Arrejuntao e IA).
+		// 1. Bloque Hero Principal (Noticias más resaltantes de hoy: 1 grande + 6 debajo + Sidebar Posiciones e IA).
 		get_template_part( 'template-parts/hero-news' );
 
 		// 1B. Sección Especial de Fútbol estilo Revista (2 apiladas izquierda + 1 destacada derecha + 3 miniaturas abajo).

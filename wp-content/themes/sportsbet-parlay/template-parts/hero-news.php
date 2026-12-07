@@ -1,8 +1,8 @@
 <?php
 /**
- * Template Part: Bloque Hero Editorial (Exclusivo Fútbol / Portada Principal).
- * 1 gran foto destacada arriba + 3 tarjetas fotográficas debajo + iconos de compartir + Sidebar.
- * Registra todos los IDs mostrados en `$GLOBALS['sbp_shown_post_ids']` para evitar repeticiones.
+ * Template Part: Bloque Hero Editorial (Noticias Más Resaltantes de Hoy — Variado Multideporte).
+ * 1 gran foto destacada arriba + 6 tarjetas fotográficas variadas debajo + Sidebar Posiciones e IA.
+ * Prioriza titulares frescos de Univision/TUDN, ESPN, FOX Deportes y MARCA evitando duplicados.
  */
 
 declare(strict_types=1);
@@ -15,17 +15,18 @@ if ( ! isset( $GLOBALS['sbp_shown_post_ids'] ) || ! is_array( $GLOBALS['sbp_show
 	$GLOBALS['sbp_shown_post_ids'] = array();
 }
 
-// Priorizar noticias de Fútbol con fotografía real para la portada principal (1 destacada + 6 debajo).
-$hero_query = new WP_Query(
+// Consulta un pool amplio de noticias deportivas frescas con fotografía HD (sin tecnología ni GP/F1 en la portada principal).
+$pool = get_posts(
 	array(
 		'post_type'      => 'post',
 		'post_status'    => 'publish',
-		'posts_per_page' => 7,
+		'posts_per_page' => 60,
+		'post__not_in'   => $GLOBALS['sbp_shown_post_ids'],
 		'tax_query'      => array(
 			array(
 				'taxonomy' => 'deporte',
 				'field'    => 'slug',
-				'terms'    => array( 'futbol' ),
+				'terms'    => array( 'futbol', 'futbol-mexicano', 'baloncesto', 'futbol-americano', 'beisbol', 'boxeo', 'mma-ufc', 'tenis', 'futbol-argentino' ),
 			),
 		),
 		'meta_query'     => array(
@@ -40,17 +41,18 @@ $hero_query = new WP_Query(
 	)
 );
 
-if ( $hero_query->post_count < 7 ) {
-	$hero_query = new WP_Query(
+if ( count( $pool ) < 7 ) {
+	$pool = get_posts(
 		array(
 			'post_type'      => 'post',
 			'post_status'    => 'publish',
-			'posts_per_page' => 7,
+			'posts_per_page' => 30,
+			'post__not_in'   => $GLOBALS['sbp_shown_post_ids'],
 			'tax_query'      => array(
 				array(
 					'taxonomy' => 'deporte',
 					'field'    => 'slug',
-					'terms'    => array( 'futbol' ),
+					'terms'    => array( 'futbol', 'futbol-mexicano', 'baloncesto', 'futbol-americano', 'beisbol', 'boxeo', 'mma-ufc', 'tenis' ),
 				),
 			),
 			'orderby'        => 'date',
@@ -59,7 +61,71 @@ if ( $hero_query->post_count < 7 ) {
 	);
 }
 
-$posts = $hero_query->posts;
+$priority_sources = array(
+	'Univision / TUDN',
+	'FOX Deportes',
+	'ESPN Deportes',
+	'ESPN México',
+	'MARCA',
+	'MARCA México',
+);
+$cutoff_ts = (int) current_time( 'timestamp' ) - ( 48 * HOUR_IN_SECONDS );
+
+usort(
+	$pool,
+	static function ( WP_Post $a, WP_Post $b ) use ( $priority_sources, $cutoff_ts ): int {
+		$ta = (int) strtotime( $a->post_date );
+		$tb = (int) strtotime( $b->post_date );
+		$sa = (string) get_post_meta( $a->ID, '_sbp_source_name', true );
+		$sb = (string) get_post_meta( $b->ID, '_sbp_source_name', true );
+		$pa = ( $ta >= $cutoff_ts && in_array( $sa, $priority_sources, true ) ) ? 1 : 0;
+		$pb = ( $tb >= $cutoff_ts && in_array( $sb, $priority_sources, true ) ) ? 1 : 0;
+		if ( $pa !== $pb ) {
+			return $pb <=> $pa;
+		}
+		return $tb <=> $ta;
+	}
+);
+
+// Garantiza variedad en las 7 tarjetas del Hero (máx. 2 por medio y máx. 3 por deporte).
+$posts         = array();
+$picked_map    = array();
+$source_counts = array();
+$sport_counts  = array();
+
+foreach ( $pool as $cand ) {
+	if ( count( $posts ) >= 7 ) {
+		break;
+	}
+	$src = (string) get_post_meta( $cand->ID, '_sbp_source_name', true );
+	$sp  = sbp_get_post_sport( (int) $cand->ID );
+	if ( '' !== $src && ( $source_counts[ $src ] ?? 0 ) >= 2 ) {
+		continue;
+	}
+	if ( ( $sport_counts[ $sp['slug'] ] ?? 0 ) >= 3 ) {
+		continue;
+	}
+	$posts[]                     = $cand;
+	$picked_map[ $cand->ID ]     = true;
+	if ( '' !== $src ) {
+		$source_counts[ $src ] = ( $source_counts[ $src ] ?? 0 ) + 1;
+	}
+	$sport_counts[ $sp['slug'] ] = ( $sport_counts[ $sp['slug'] ] ?? 0 ) + 1;
+}
+
+if ( count( $posts ) < 7 ) {
+	foreach ( $pool as $cand ) {
+		if ( count( $posts ) >= 7 ) {
+			break;
+		}
+		if ( isset( $picked_map[ $cand->ID ] ) ) {
+			continue;
+		}
+		$posts[]                 = $cand;
+		$picked_map[ $cand->ID ] = true;
+	}
+}
+
 foreach ( $posts as $hp ) {
 	$GLOBALS['sbp_shown_post_ids'][] = (int) $hp->ID;
 }
@@ -72,6 +138,7 @@ foreach ( $posts as $hp ) {
 				$main       = $posts[0];
 				$main_sport = sbp_get_post_sport( (int) $main->ID );
 				$main_img   = sbp_get_editorial_image_url( (int) $main->ID, $main_sport['slug'] );
+				$main_src   = trim( (string) get_post_meta( $main->ID, '_sbp_source_name', true ) );
 				?>
 				<a class="sbp-overlay-card sbp-overlay-card--big" href="<?php echo esc_url( get_permalink( $main->ID ) ); ?>">
 					<img src="<?php echo esc_url( $main_img ); ?>" alt="<?php echo esc_attr( get_the_title( $main->ID ) ); ?>" loading="eager" />
@@ -80,7 +147,7 @@ foreach ( $posts as $hp ) {
 							<?php echo esc_html( get_the_title( $main->ID ) ); ?>
 						</h1>
 						<span class="sbp-overlay-card__kicker">
-							<?php echo esc_html( $main_sport['name'] ); ?> · <?php echo esc_html( get_the_date( 'd M Y', $main->ID ) ); ?>
+							<?php echo esc_html( $main_sport['name'] ); ?><?php echo '' !== $main_src ? ' · ' . esc_html( $main_src ) : ''; ?> · <?php echo esc_html( get_the_date( 'd M Y', $main->ID ) ); ?>
 						</span>
 					</div>
 				</a>
@@ -91,6 +158,7 @@ foreach ( $posts as $hp ) {
 					<?php
 					$sub_sport = sbp_get_post_sport( (int) $sub->ID );
 					$sub_img   = sbp_get_editorial_image_url( (int) $sub->ID, $sub_sport['slug'] );
+					$sub_src   = trim( (string) get_post_meta( $sub->ID, '_sbp_source_name', true ) );
 					?>
 					<a class="sbp-overlay-card sbp-overlay-card--sub" href="<?php echo esc_url( get_permalink( $sub->ID ) ); ?>">
 						<img src="<?php echo esc_url( $sub_img ); ?>" alt="<?php echo esc_attr( get_the_title( $sub->ID ) ); ?>" loading="lazy" />
@@ -99,7 +167,7 @@ foreach ( $posts as $hp ) {
 								<?php echo esc_html( get_the_title( $sub->ID ) ); ?>
 							</h2>
 							<span class="sbp-overlay-card__kicker">
-								<?php echo esc_html( $sub_sport['name'] ); ?>
+								<?php echo esc_html( $sub_sport['name'] ); ?><?php echo '' !== $sub_src ? ' · ' . esc_html( $sub_src ) : ''; ?>
 							</span>
 						</div>
 					</a>
