@@ -7372,11 +7372,11 @@ html:not([data-sbp-theme="dark"]) .sbp-footer__bottom {
    2. MODO OSCURO GLOBAL (html[data-sbp-theme="dark"])
    -------------------------------------------------------------------------- */
 html[data-sbp-theme="dark"] {
-  --sbp-bg: #0D1015;
-  --sbp-white: #161A22;
-  --sbp-ink: #F3F4F6;
-  --sbp-muted: #9CA3AF;
-  --sbp-border: rgba(255, 255, 255, 0.08);
+  --sbp-bg: #0B0E14;
+  --sbp-white: #131720;
+  --sbp-ink: #F1F5F9;
+  --sbp-muted: #94A3B8;
+  --sbp-border: rgba(255, 255, 255, 0.07);
   --sbp-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
 }
 
@@ -13497,14 +13497,22 @@ html .sbp-cvip-ar-panel__frame .sbp-ar-cal__foot {
 }
 
 /* ==========================================================================
-   SISTEMA EMPRESARIAL UNIFICADO (BET365 / DRAFTKINGS / STAKE — v2.27.0)
-   1. Botones cápsula estilo "Pronósticos" (border-radius: 9999px) en TODA la web
-   2. Tipografía única Inter + números tabulares (tabular-nums) + escala clara
-   3. Base oscura controlada (#0D1015 / #161A22 / rgba(255,255,255,0.08)) y
-      banners/hubs 100% acordes al tema claro y oscuro
+   SISTEMA EMPRESARIAL UNIFICADO ESTILO "PRONÓSTICOS" (STAKE / BET365 — v2.28.0)
+   1. Todos los botones y pestañas: h-9 (36px), px-3.5 (14px), rounded-lg (8px),
+      Activa/Primaria: #112A22 / borde #2A6F56 / texto #7EE2B8
+      Secundaria/Inactiva: #161B22 / borde #2A313C / texto #CBD5E1 -> hover verde esmeralda
+   2. Tipografía única Inter + tabular-nums en tiempos, marcadores y saldos
+   3. Base #0B0E14 + tarjetas #131720 border rgba(255,255,255,0.07) rounded-xl (12px)
    ========================================================================== */
+:root {
+  --sbp-btn-pro-bg: #112A22;
+  --sbp-btn-pro-border: #2A6F56;
+  --sbp-btn-pro-text: #7EE2B8;
+  --sbp-btn-pro-hover: #17382E;
+  --sbp-btn-pro-hover-border: #388E6F;
+}
 
-/* 1. Botones y pestañas unificados estilo cápsula "Pronósticos" (9999px) */
+/* 1. Geometría base obligatoria para todos los botones interactivos y pestañas */
 .sbp-btn,
 .sbp-btn--sm,
 .sbp-btn--lg,
@@ -13522,78 +13530,34 @@ html .sbp-cvip-ar-panel__frame .sbp-ar-cal__foot {
 .sbp-theme-toggle,
 .sbp-wallet-chip,
 .sbp-promo-banner-card__btn,
-.sbp-cvip-cta-lime,
-.sbp-cvip-cta-glass,
-.sbp-cvip-mbar__dep,
-.sbp-cvip-plat-act,
 .page-numbers {
-  border-radius: 9999px !important;
-  font-family: var(--sbp-font-sans) !important;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.sbp-btn,
-.sbp-pill,
-.sbp-f1-tab,
-.sbp-f1-more,
-.sbp-parlay-filter-btn,
-.sbp-acc-subtab,
-.sbp-tab-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 36px;
-  padding: 0 16px;
-  font-size: 0.83rem;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px !important;
+  font-family: var(--sbp-font-sans) !important;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-}
-
-.sbp-btn--sm,
-.sbp-chip {
-  min-height: 34px;
-  padding: 0 14px;
-  font-size: 0.8rem;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: all 0.15s ease;
 }
 
 .sbp-btn--lg {
-  min-height: 44px;
-  padding: 0 24px;
-  font-size: 0.92rem;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
 }
 
-/* Estado base secundario/inactivo — Tema Claro */
-html:not([data-sbp-theme="dark"]) .sbp-btn--outline,
-html:not([data-sbp-theme="dark"]) .sbp-pill,
-html:not([data-sbp-theme="dark"]) .sbp-f1-tab,
-html:not([data-sbp-theme="dark"]) .sbp-f1-more,
-html:not([data-sbp-theme="dark"]) .sbp-results-tab,
-html:not([data-sbp-theme="dark"]) .sbp-parlay-filter-btn,
-html:not([data-sbp-theme="dark"]) .sbp-acc-subtab,
-html:not([data-sbp-theme="dark"]) .sbp-tab-btn {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  color: #1F2937;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-html:not([data-sbp-theme="dark"]) .sbp-btn--outline:hover,
-html:not([data-sbp-theme="dark"]) .sbp-pill:hover,
-html:not([data-sbp-theme="dark"]) .sbp-f1-tab:hover,
-html:not([data-sbp-theme="dark"]) .sbp-f1-more:hover,
-html:not([data-sbp-theme="dark"]) .sbp-results-tab:hover,
-html:not([data-sbp-theme="dark"]) .sbp-parlay-filter-btn:hover,
-html:not([data-sbp-theme="dark"]) .sbp-acc-subtab:hover {
-  background: #F8FAFC;
-  border-color: #CBD5E1;
-  color: #0F172A;
-  transform: translateY(-1px);
-}
-
-/* Estado base secundario/inactivo — Tema Oscuro (#1E2229 + borde fino 1px con brillo sutil) */
+/* Variante Secundaria / Inactiva — Modo Oscuro (#161B22 / #2A313C / #CBD5E1 -> hover verde Pronósticos) */
 html[data-sbp-theme="dark"] .sbp-btn--outline,
 html[data-sbp-theme="dark"] .sbp-btn--ghost,
 html[data-sbp-theme="dark"] .sbp-pill,
@@ -13604,11 +13568,11 @@ html[data-sbp-theme="dark"] .sbp-results-tab,
 html[data-sbp-theme="dark"] .sbp-parlay-filter-btn,
 html[data-sbp-theme="dark"] .sbp-acc-subtab,
 html[data-sbp-theme="dark"] .sbp-tab-btn,
+html[data-sbp-theme="dark"] .sbp-theme-toggle,
 html[data-sbp-theme="dark"] .page-numbers {
-  background: #1E2229;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #E5E7EB;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: #161B22 !important;
+  border: 1px solid #2A313C !important;
+  color: #CBD5E1 !important;
 }
 
 html[data-sbp-theme="dark"] .sbp-btn--outline:hover,
@@ -13620,73 +13584,111 @@ html[data-sbp-theme="dark"] .sbp-f1-more:hover,
 html[data-sbp-theme="dark"] .sbp-results-tab:hover,
 html[data-sbp-theme="dark"] .sbp-parlay-filter-btn:hover,
 html[data-sbp-theme="dark"] .sbp-acc-subtab:hover,
-html[data-sbp-theme="dark"] .sbp-tab-btn:hover {
-  background: #252A34;
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #FFFFFF;
-  transform: translateY(-1px);
+html[data-sbp-theme="dark"] .sbp-tab-btn:hover,
+html[data-sbp-theme="dark"] .sbp-theme-toggle:hover,
+html[data-sbp-theme="dark"] .page-numbers:hover {
+  background: var(--sbp-btn-pro-bg) !important;
+  border-color: var(--sbp-btn-pro-border) !important;
+  color: var(--sbp-btn-pro-text) !important;
+  transform: none;
 }
 
-/* Estado Activo / Primario — Magenta de marca o Verde Esmeralda con resplandor exterior sutil */
-.sbp-btn--primary,
-.sbp-pill.is-active,
-.sbp-f1-tab.is-active,
-.sbp-results-tab.is-active,
-.sbp-parlay-filter-btn.is-active,
-.sbp-acc-subtab.is-active,
-.page-numbers.current,
+/* Variante Activa / Primaria (idéntica a "Pronósticos") — Modo Oscuro */
+html[data-sbp-theme="dark"] .sbp-btn--primary,
+html[data-sbp-theme="dark"] .sbp-btn--green,
+html[data-sbp-theme="dark"] .sbp-header-pill--parley,
 html[data-sbp-theme="dark"] .sbp-pill.is-active,
+html[data-sbp-theme="dark"] .sbp-chip--accent,
 html[data-sbp-theme="dark"] .sbp-f1-tab.is-active,
 html[data-sbp-theme="dark"] .sbp-results-tab.is-active,
 html[data-sbp-theme="dark"] .sbp-parlay-filter-btn.is-active,
 html[data-sbp-theme="dark"] .sbp-acc-subtab.is-active,
-html[data-sbp-theme="dark"] .page-numbers.current,
+html[data-sbp-theme="dark"] .sbp-promo-banner-card__btn,
+html[data-sbp-theme="dark"] .page-numbers.current {
+  background: var(--sbp-btn-pro-bg) !important;
+  border: 1px solid var(--sbp-btn-pro-border) !important;
+  color: var(--sbp-btn-pro-text) !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-btn--primary:hover,
+html[data-sbp-theme="dark"] .sbp-btn--green:hover,
+html[data-sbp-theme="dark"] .sbp-header-pill--parley:hover,
+html[data-sbp-theme="dark"] .sbp-header-pill--parley.is-active,
+html[data-sbp-theme="dark"] .sbp-promo-banner-card__btn:hover {
+  background: var(--sbp-btn-pro-hover) !important;
+  border-color: var(--sbp-btn-pro-hover-border) !important;
+  color: #A7F3D0 !important;
+  transform: none;
+}
+
+/* Variante Secundaria / Inactiva — Modo Claro (acorde al tema claro) */
+html:not([data-sbp-theme="dark"]) .sbp-btn--outline,
+html:not([data-sbp-theme="dark"]) .sbp-pill,
+html:not([data-sbp-theme="dark"]) .sbp-f1-tab,
+html:not([data-sbp-theme="dark"]) .sbp-f1-more,
+html:not([data-sbp-theme="dark"]) .sbp-results-tab,
+html:not([data-sbp-theme="dark"]) .sbp-parlay-filter-btn,
+html:not([data-sbp-theme="dark"]) .sbp-acc-subtab,
+html:not([data-sbp-theme="dark"]) .sbp-tab-btn,
+html:not([data-sbp-theme="dark"]) .page-numbers {
+  background: #FFFFFF !important;
+  border: 1px solid #D8DEE9 !important;
+  color: #334155 !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-btn--outline:hover,
+html:not([data-sbp-theme="dark"]) .sbp-pill:hover,
+html:not([data-sbp-theme="dark"]) .sbp-f1-tab:hover,
+html:not([data-sbp-theme="dark"]) .sbp-f1-more:hover,
+html:not([data-sbp-theme="dark"]) .sbp-results-tab:hover,
+html:not([data-sbp-theme="dark"]) .sbp-parlay-filter-btn:hover,
+html:not([data-sbp-theme="dark"]) .sbp-acc-subtab:hover,
+html:not([data-sbp-theme="dark"]) .sbp-tab-btn:hover,
+html:not([data-sbp-theme="dark"]) .page-numbers:hover {
+  background: #ECFDF5 !important;
+  border-color: #34D399 !important;
+  color: #065F46 !important;
+  transform: none;
+}
+
+/* Variante Activa / Primaria — Modo Claro (esmeralda suave acorde al estilo "Pronósticos") */
+html:not([data-sbp-theme="dark"]) .sbp-btn--primary,
+html:not([data-sbp-theme="dark"]) .sbp-btn--green,
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--parley,
 html:not([data-sbp-theme="dark"]) .sbp-pill.is-active,
 html:not([data-sbp-theme="dark"]) .sbp-f1-tab.is-active,
-html:not([data-sbp-theme="dark"]) .sbp-results-tab.is-active {
-  background: var(--sbp-magenta) !important;
-  border-color: var(--sbp-magenta) !important;
-  color: #FFFFFF !important;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(200, 29, 119, 0.28);
+html:not([data-sbp-theme="dark"]) .sbp-results-tab.is-active,
+html:not([data-sbp-theme="dark"]) .sbp-parlay-filter-btn.is-active,
+html:not([data-sbp-theme="dark"]) .sbp-acc-subtab.is-active,
+html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__btn,
+html:not([data-sbp-theme="dark"]) .page-numbers.current {
+  background: #ECFDF5 !important;
+  border: 1px solid #34D399 !important;
+  color: #065F46 !important;
 }
 
-.sbp-btn--primary:hover {
-  background: var(--sbp-magenta-hover) !important;
-  border-color: var(--sbp-magenta-hover) !important;
-  box-shadow: 0 6px 18px rgba(200, 29, 119, 0.36);
-  transform: translateY(-1px);
+html:not([data-sbp-theme="dark"]) .sbp-btn--primary:hover,
+html:not([data-sbp-theme="dark"]) .sbp-btn--green:hover,
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--parley:hover,
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--parley.is-active,
+html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__btn:hover {
+  background: #D1FAE5 !important;
+  border-color: #10B981 !important;
+  color: #064E3B !important;
+  transform: none;
 }
 
-.sbp-btn--green,
-.sbp-header-pill--parley.is-active,
-.sbp-header-pill--parley:hover {
-  background: var(--sbp-green) !important;
-  border-color: var(--sbp-green) !important;
-  color: #FFFFFF !important;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(15, 157, 88, 0.26);
-}
-
-.sbp-btn--green:hover {
-  background: var(--sbp-green-hover) !important;
-  box-shadow: 0 6px 18px rgba(15, 157, 88, 0.34);
-  transform: translateY(-1px);
-}
-
-/* Pestañas de resultados en cápsula limpia (sin subrayado inferior rectangular) */
+/* Pestañas de resultados unificadas (sin subrayado inferior) */
 .sbp-results-tabs {
   gap: 8px;
   padding: 12px 16px;
 }
 
 .sbp-results-tab {
-  min-height: 34px;
-  padding: 0 14px;
   border-bottom-width: 1px !important;
 }
 
-/* 2. Tipografía Empresarial Inter: Títulos, Categorías (11px uppercase) y Números Tabulares */
+/* 2. Tipografía única Inter + números tabulares alineados */
 h1, h2, h3,
 .sbp-section-title,
 .sbp-f1-title,
@@ -13696,7 +13698,6 @@ h1, h2, h3,
 }
 
 .sbp-badge,
-.sbp-agenda-item__tag,
 .sbp-ai-kicker,
 .sbp-results-pro__kicker,
 .sbp-cvip-kicker,
@@ -13707,6 +13708,7 @@ h1, h2, h3,
   letter-spacing: 0.05em !important;
 }
 
+.tabular-data,
 .sbp-f1-lap,
 .sbp-f1-gap,
 .sbp-f1-pts,
@@ -13730,38 +13732,37 @@ h1, h2, h3,
   font-variant-numeric: tabular-nums !important;
 }
 
-/* 3. Acabado Profesional sin neones compitiendo (Agenda Estelar + Superficies #0D1015 / #161A22) */
+/* 3. Limpieza visual de tarjetas: base #0B0E14, tarjetas #131720, borde white/7%, rounded-xl (12px) */
 .sbp-card,
 .sbp-agenda-card,
 .sbp-f1-card,
+.sbp-results-pro__card,
 .sbp-video-hub,
 .sbp-parlay-calc,
 .sbp-latest-widget {
+  border-radius: 12px;
   padding: 20px 22px;
 }
 
 .sbp-agenda-item {
+  border-radius: 12px;
   padding: 16px;
   gap: 8px;
 }
 
+/* Badge discreto en Agenda Estelar (sin barras ni colores chillones) */
 .sbp-agenda-item__tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 9999px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   background: #F1F5F9;
   border: 1px solid #E2E8F0;
-  color: #334155;
-}
-
-.sbp-agenda-item__dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  flex-shrink: 0;
+  color: #475569;
 }
 
 .sbp-agenda-item__title {
@@ -13774,7 +13775,8 @@ h1, h2, h3,
 }
 
 html[data-sbp-theme="dark"] body {
-  background: #0D1015;
+  background-color: #0B0E14;
+  color: #F1F5F9;
 }
 
 html[data-sbp-theme="dark"] .sbp-card,
@@ -13792,9 +13794,10 @@ html[data-sbp-theme="dark"] .sbp-studio,
 html[data-sbp-theme="dark"] .sbp-account__hero,
 html[data-sbp-theme="dark"] .sbp-sidebar-loto-card,
 html[data-sbp-theme="dark"] .sbp-lottery-banner {
-  background: #161A22;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  background: #131720;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
 }
 
 html[data-sbp-theme="dark"] .sbp-agenda-item,
@@ -13805,20 +13808,21 @@ html[data-sbp-theme="dark"] .sbp-video-item,
 html[data-sbp-theme="dark"] .sbp-parlay-leg,
 html[data-sbp-theme="dark"] .sbp-parlay-empty,
 html[data-sbp-theme="dark"] .sbp-metric-box {
-  background: #1B202A;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #F3F4F6;
+  background: #161B24;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  color: #F1F5F9;
 }
 
 html[data-sbp-theme="dark"] .sbp-agenda-item:hover {
-  background: #202633;
-  border-color: rgba(200, 29, 119, 0.45);
+  background: #1A202C;
+  border-color: #2A6F56;
 }
 
 html[data-sbp-theme="dark"] .sbp-agenda-item__tag {
-  background: #1E2229;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #D1D5DB;
+  color: #CBD5E1;
 }
 
 html[data-sbp-theme="dark"] .sbp-agenda-item__desc,
@@ -13827,7 +13831,7 @@ html[data-sbp-theme="dark"] .sbp-f1-muted,
 html[data-sbp-theme="dark"] .sbp-espn-lead__excerpt,
 html[data-sbp-theme="dark"] .sbp-espn-story__excerpt,
 html[data-sbp-theme="dark"] .sbp-muted {
-  color: #9CA3AF;
+  color: #94A3B8;
 }
 
 html[data-sbp-theme="dark"] .sbp-f1-tabs,
@@ -13836,17 +13840,18 @@ html[data-sbp-theme="dark"] .sbp-f1-schedule-head,
 html[data-sbp-theme="dark"] .sbp-f1-timing-row,
 html[data-sbp-theme="dark"] .sbp-f1-table th,
 html[data-sbp-theme="dark"] .sbp-f1-table td {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.07);
 }
 
-/* 4. TODOS los Banners y Hubs 100% acordes al Tema Claro */
+/* 4. Banners y Hubs 100% acordes al Tema Claro */
 html:not([data-sbp-theme="dark"]) .sbp-live-hero-modern {
   border: 1px solid #E2E8F0;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-live-hero-modern__overlay {
-  background: linear-gradient(105deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.91) 56%, rgba(253, 242, 248, 0.8) 100%);
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.91) 56%, rgba(236, 253, 245, 0.82) 100%);
   color: #0F172A;
 }
 
@@ -13864,9 +13869,9 @@ html:not([data-sbp-theme="dark"]) .sbp-live-hero-modern__logo {
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-live-hero-modern__time {
-  background: #FDF2F8;
-  border: 1px solid #FBCFE8;
-  color: #BE185D;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-video-hub {
@@ -13888,9 +13893,9 @@ html:not([data-sbp-theme="dark"]) .sbp-video-item {
 
 html:not([data-sbp-theme="dark"]) .sbp-video-item:hover,
 html:not([data-sbp-theme="dark"]) .sbp-video-item.is-active {
-  background: #FDF2F8;
-  border-color: var(--sbp-magenta);
-  color: #9D174D;
+  background: #ECFDF5;
+  border-color: #34D399;
+  color: #065F46;
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-parlay-calc {
@@ -13907,8 +13912,8 @@ html:not([data-sbp-theme="dark"]) .sbp-parlay-total-row strong {
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-parlay-calc__count {
-  background: #FDF2F8;
-  color: var(--sbp-magenta);
+  background: #ECFDF5;
+  color: #065F46;
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-parlay-empty,
@@ -13931,14 +13936,14 @@ html:not([data-sbp-theme="dark"]) .sbp-parlay-calc input {
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card {
-  background: linear-gradient(155deg, #F8FAFC 0%, #FDF2F8 60%, #FFFFFF 100%);
+  background: linear-gradient(155deg, #F8FAFC 0%, #ECFDF5 60%, #FFFFFF 100%);
   color: #0F172A;
   border: 1px solid #E2E8F0;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__kicker {
-  color: var(--sbp-magenta);
+  color: #065F46;
 }
 
 html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__content h3 {
@@ -13949,16 +13954,6 @@ html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__content p {
   color: #475569;
 }
 
-html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__btn {
-  background: var(--sbp-magenta);
-  color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(200, 29, 119, 0.28);
-}
-
-html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__btn:hover {
-  background: var(--sbp-magenta-hover);
-}
-
 html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__mock {
   background: #FFFFFF;
   border-color: #E2E8F0;
@@ -13967,20 +13962,20 @@ html:not([data-sbp-theme="dark"]) .sbp-promo-banner-card__mock {
 
 /* 5. Resultados y widgets deportivos en Tema Oscuro */
 html[data-sbp-theme="dark"] .sbp-results-tabs {
-  background: #11151D;
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: #0F131B;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
 }
 
 html[data-sbp-theme="dark"] .sbp-results-panel__meta {
-  background: #161A22;
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-  color: #9CA3AF;
+  background: #131720;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+  color: #94A3B8;
 }
 
 html[data-sbp-theme="dark"] .sbp-results-panel__meta strong,
 html[data-sbp-theme="dark"] .sbp-ai-hero-widget__head h3,
 html[data-sbp-theme="dark"] .sbp-ai-mini__body h4 {
-  color: #F3F4F6;
+  color: #F1F5F9;
 }
 
 html[data-sbp-theme="dark"] .sbp-match-row {
@@ -13988,11 +13983,11 @@ html[data-sbp-theme="dark"] .sbp-match-row {
 }
 
 html[data-sbp-theme="dark"] .sbp-match-row:hover {
-  background: #1B202A;
+  background: #181D27;
 }
 
 html[data-sbp-theme="dark"] .sbp-match-row.is-live {
-  background: linear-gradient(90deg, rgba(217, 30, 54, 0.14) 0%, #161A22 40%);
+  background: linear-gradient(90deg, rgba(217, 30, 54, 0.12) 0%, #131720 40%);
 }
 
 @media (max-width: 600px) {

@@ -65,7 +65,6 @@ $events = array(
 			<?php foreach ( $events as $ev ) : ?>
 				<a class="sbp-agenda-item" href="<?php echo esc_url( $ev['url'] ); ?>">
 					<span class="sbp-agenda-item__tag">
-						<i class="sbp-agenda-item__dot" style="background: <?php echo esc_attr( $ev['color'] ); ?>;" aria-hidden="true"></i>
 						<?php echo esc_html( $ev['tag'] ); ?>
 					</span>
 					<h3 class="sbp-agenda-item__title"><?php echo esc_html( $ev['title'] ); ?></h3>
