@@ -44,6 +44,7 @@ $plat_cfg       = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_p
 $plat_bi        = class_exists( 'SBP_Casino_Engine' ) ? SBP_Casino_Engine::get_platform_bi_metrics() : array();
 $admin_portal_u = home_url( '/administrativo/' );
 $hero_img       = get_template_directory_uri() . '/assets/images/casino/hero-casino-vip.jpg';
+$arrejuntao_logo = get_template_directory_uri() . '/assets/images/logo-el-arrejuntao.png';
 $casino_reg_url = home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/casino/' ) ) );
 $casino_log_url = home_url( '/mi-cuenta/?redirect_to=' . rawurlencode( home_url( '/casino/' ) ) );
 
@@ -132,7 +133,10 @@ $render_poster = static function ( array $g ): void {
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="slots">Slots</button>
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="live">En Vivo</button>
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="crash">Crash</button>
-		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="combinadas">El Arrejuntao</button>
+		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="combinadas">
+			<img src="<?php echo esc_url( $arrejuntao_logo ); ?>" alt="" class="sbp-ar-logo-mini" width="22" height="14" />
+			El Arrejuntao
+		</button>
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="animalitos">Animalitos</button>
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="arrejuntao" data-cas-ar-mode="resultados">Resultados</button>
 		<button type="button" class="sbp-cvip-mchip" data-cas-filter="deportes">Parley</button>
@@ -211,8 +215,8 @@ $render_poster = static function ( array $g ): void {
 
 			<div class="sbp-cvip-side__group">
 				<button type="button" class="sbp-cvip-nav sbp-cvip-nav--arrejuntao" data-cas-filter="arrejuntao" data-cas-ar-mode="combinadas">
-					<span class="sbp-cvip-nav__ico">
-						<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="10" r="1.2"/><circle cx="16" cy="10" r="1.2"/><circle cx="8" cy="14" r="1.2"/><circle cx="12" cy="14" r="1.2"/><circle cx="16" cy="14" r="1.2"/></svg>
+					<span class="sbp-cvip-nav__arlogo">
+						<img src="<?php echo esc_url( $arrejuntao_logo ); ?>" alt="El Arrejuntao" width="32" height="20" loading="lazy" />
 					</span>
 					<span class="sbp-cvip-nav__txt">El Arrejuntao</span>
 					<span class="sbp-cvip-nav__chev"><?php echo $chev_svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
@@ -314,7 +318,12 @@ $render_poster = static function ( array $g ): void {
 			<!-- 2B. ACCESO INTEGRADO EL ARREJUNTAO DENTRO DEL CASINO (SIN BORRAR /loterias/) -->
 			<section class="sbp-cvip-sec" data-cas-section-block="arrejuntao-banner">
 				<div class="sbp-cvip-sec__head">
-					<h2>El Arrejuntao · Lotería Oficial en el Casino</h2>
+					<div class="sbp-cvip-ar-head-brand">
+						<span class="sbp-cvip-ar-logo-pill">
+							<img src="<?php echo esc_url( $arrejuntao_logo ); ?>" alt="El Arrejuntao Oficial" width="54" height="32" loading="lazy" />
+						</span>
+						<h2>El Arrejuntao · Lotería Oficial en el Casino</h2>
+					</div>
 					<div style="display:flex;gap:8px;flex-wrap:wrap;">
 						<button type="button" class="sbp-cvip-sec__more" data-cas-ar-open="resultados">Resultados En Vivo</button>
 						<button type="button" class="sbp-cvip-sec__more" data-cas-ar-open="combinadas">Abrir Taquilla Completa</button>
@@ -322,19 +331,28 @@ $render_poster = static function ( array $g ): void {
 				</div>
 				<div class="sbp-cvip-ar-strip">
 					<button type="button" class="sbp-cvip-ar-card sbp-cvip-ar-card--ani" data-cas-ar-open="animalitos">
-						<span class="sbp-cvip-ar-card__tag">77 ANIMALITOS · PAGA ×40</span>
+						<div class="sbp-cvip-ar-card__top">
+							<span class="sbp-cvip-ar-card__tag">77 ANIMALITOS · PAGA ×40</span>
+							<span class="sbp-cvip-ar-card__logo"><img src="<?php echo esc_url( $arrejuntao_logo ); ?>" alt="El Arrejuntao" width="44" height="26" loading="lazy" /></span>
+						</div>
 						<strong>Animalito El Arrejuntao</strong>
 						<small>Grilla ilustrada multi-selección + Resumen de Compra en Bs.</small>
 						<span class="sbp-cvip-ar-card__go">Jugar aquí →</span>
 					</button>
 					<button type="button" class="sbp-cvip-ar-card sbp-cvip-ar-card--tri" data-cas-ar-open="combinadas">
-						<span class="sbp-cvip-ar-card__tag">MULTI-MODALIDAD · HASTA 6.000×</span>
+						<div class="sbp-cvip-ar-card__top">
+							<span class="sbp-cvip-ar-card__tag">MULTI-MODALIDAD · HASTA 6.000×</span>
+							<span class="sbp-cvip-ar-card__logo"><img src="<?php echo esc_url( $arrejuntao_logo ); ?>" alt="El Arrejuntao" width="44" height="26" loading="lazy" /></span>
+						</div>
 						<strong>Terminales, Triples y Arrimao</strong>
 						<small>Combina varios números, horarios y Triple + Signo en un ticket.</small>
 						<span class="sbp-cvip-ar-card__go">Jugar aquí →</span>
 					</button>
 					<button type="button" class="sbp-cvip-ar-card sbp-cvip-ar-card--peg" data-cas-ar-open="completa9">
-						<span class="sbp-cvip-ar-card__tag">9 EN 1 · HASTA 60.000×</span>
+						<div class="sbp-cvip-ar-card__top">
+							<span class="sbp-cvip-ar-card__tag">9 EN 1 · HASTA 60.000×</span>
+							<span class="sbp-cvip-ar-card__logo"><img src="<?php echo esc_url( $arrejuntao_logo ); ?>" alt="El Arrejuntao" width="44" height="26" loading="lazy" /></span>
+						</div>
 						<strong>El Pegadito · Jugada Completa</strong>
 						<small>Ingresa 5 cifras y juega las 9 modalidades oficiales en 1 clic.</small>
 						<span class="sbp-cvip-ar-card__go">Jugar aquí →</span>
@@ -346,9 +364,14 @@ $render_poster = static function ( array $g ): void {
 			<section class="sbp-cvip-ar-panel" data-cas-section-block="arrejuntao" hidden>
 				<div class="sbp-cvip-ar-panel__bar">
 					<button type="button" class="sbp-cvip-cta-glass sbp-cvip-ar-back" data-cas-filter-jump="all">← Volver al Lobby Casino</button>
-					<div class="sbp-cvip-ar-panel__title">
-						<strong data-cas-ar-title>EL ARREJUNTAO</strong>
-						<span data-cas-ar-subtitle>Taquilla Oficial Integrada · Billetera Única</span>
+					<div class="sbp-cvip-ar-panel__title sbp-cvip-ar-panel__title--logo">
+						<span class="sbp-cvip-ar-logo-pill sbp-cvip-ar-logo-pill--sm">
+							<img src="<?php echo esc_url( $arrejuntao_logo ); ?>" alt="El Arrejuntao" width="42" height="24" loading="lazy" />
+						</span>
+						<div>
+							<strong data-cas-ar-title>EL ARREJUNTAO</strong>
+							<span data-cas-ar-subtitle>Taquilla Oficial Integrada · Billetera Única</span>
+						</div>
 					</div>
 					<div class="sbp-cvip-ar-panel__actions">
 						<button type="button" class="sbp-cvip-cta-lime sbp-cvip-cta-sm" data-cas-ar-to-taquilla hidden>Jugar El Arrejuntao →</button>

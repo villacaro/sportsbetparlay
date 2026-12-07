@@ -255,7 +255,12 @@ $simple_panels = array(
 					class="sbp-drawer-cat <?php echo 'futbol' === $cat_key ? 'is-active' : ''; ?>"
 					data-drawer-cat="<?php echo esc_attr( $cat_key ); ?>"
 				>
-					<span><?php echo esc_html( $cat['label'] ); ?></span>
+					<span class="sbp-drawer-cat__label">
+						<?php if ( 'loterias' === $cat_key ) : ?>
+							<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-el-arrejuntao.png' ); ?>" alt="El Arrejuntao" class="sbp-drawer-ar-logo" width="28" height="17" loading="lazy" />
+						<?php endif; ?>
+						<?php echo esc_html( $cat['label'] ); ?>
+					</span>
 					<span class="sbp-drawer-cat__arrow" aria-hidden="true">&rsaquo;</span>
 				</button>
 			<?php endforeach; ?>
@@ -287,7 +292,7 @@ $simple_panels = array(
 		<div class="sbp-drawer__section">
 			<div class="sbp-drawer__label">Síguenos en</div>
 			<div class="sbp-themes-list">
-				<a href="https://x.com/SportsbetOficia" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:700;">X · @SportsbetOficia</a>
+				<a href="https://x.com/SportsbetOficia" target="_blank" rel="noopener noreferrer" style="font-weight:700;">X · @SportsbetOficia</a>
 			</div>
 		</div>
 	</div>

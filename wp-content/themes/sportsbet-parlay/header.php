@@ -366,7 +366,9 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 		<div class="sbp-play-modal__grid">
 			<a class="sbp-play-choice sbp-play-choice--loto" href="<?php echo esc_url( home_url( '/loterias/' ) ); ?>">
 				<div class="sbp-play-choice__top">
-					<span class="sbp-play-choice__ico" aria-hidden="true">🎟️</span>
+					<span class="sbp-ar-logo-badge-modal">
+						<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-el-arrejuntao.png' ); ?>" alt="El Arrejuntao Oficial" width="56" height="34" loading="lazy" />
+					</span>
 					<span class="sbp-play-choice__pill">OFICIAL · EN VIVO</span>
 				</div>
 				<h3>Loterías · El Arrejuntao</h3>
