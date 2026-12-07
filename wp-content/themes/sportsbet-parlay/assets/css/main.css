@@ -14166,6 +14166,296 @@ html[data-sbp-theme="dark"] .sbp-match-row.is-live {
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   BOTÓN ÚNICO UNIFICADO PARA TODA LA WEB (ESTILO "VER RESULTADOS OFICIALES")
+   - Misma forma (8px), misma altura (36px), mismo borde fino (1px) y fondo
+     tintado elegante en TODOS los botones de la web, cabecera, admin y casino.
+   ========================================================================== */
+.sbp-header-special-play,
+.sbp-header-pill--live,
+.sbp-header-pill--parley,
+.sbp-header-pill--loto,
+.sbp-drawer-trigger,
+.sbp-btn--cta-gold,
+.sbp-btn--whatsapp,
+.sbp-btn--dark,
+.sbp-admin-social-bar__cfg,
+.sbp-autopub-toggle,
+.sbp-cvip-cta-lime,
+.sbp-cvip-cta-glass,
+.sbp-cvip-sec__more,
+.sbp-cvip-mbar__menu,
+.sbp-cvip-mbar__dep,
+.sbp-cvip-mchip,
+.sbp-cvip-plat-act,
+.sbp-cvip-demo-pill,
+.sbp-sb-tab,
+.sbp-sb-sport,
+.sbp-ar-preset,
+.sbp-ar-pending-cta,
+.sbp-bs-preset,
+.sbp-plat-tab,
+.sbp-cas-mode-btn,
+.sbp-espn-selector__btn {
+  border-radius: 8px !important;
+  font-family: var(--sbp-font-sans) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+
+.sbp-header-special-play,
+.sbp-header-pill,
+.sbp-theme-toggle,
+.sbp-wallet-chip,
+.sbp-btn,
+.sbp-admin-social-bar__cfg,
+.sbp-autopub-toggle {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+}
+
+.sbp-btn--lg {
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 18px !important;
+  font-size: 14px !important;
+}
+
+/* Botón "Lotería y Casino" — mismo estilo exacto de "Ver Resultados Oficiales" en color Magenta de marca */
+html[data-sbp-theme="dark"] .sbp-header-special-play {
+  background: #2B1228 !important;
+  border: 1px solid #9D266A !important;
+  color: #F48CC2 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-header-special-play:hover,
+html[data-sbp-theme="dark"] .sbp-header-special-play.is-active {
+  background: #3B1737 !important;
+  border-color: #C81D77 !important;
+  color: #FCE7F3 !important;
+  transform: none !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-special-play {
+  background: #FDF2F8 !important;
+  border: 1px solid #DB2777 !important;
+  color: #9D174D !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-special-play:hover,
+html:not([data-sbp-theme="dark"]) .sbp-header-special-play.is-active {
+  background: #FCE7F3 !important;
+  border-color: #BE185D !important;
+  color: #831843 !important;
+  transform: none !important;
+}
+
+/* Botón "En Vivo" — mismo estilo exacto en color Rojo Live */
+html[data-sbp-theme="dark"] .sbp-header-pill--live {
+  background: #2A1216 !important;
+  border: 1px solid #8F2B35 !important;
+  color: #FCA5A5 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-header-pill--live:hover,
+html[data-sbp-theme="dark"] .sbp-header-pill--live.is-active {
+  background: #3A171E !important;
+  border-color: #DC2626 !important;
+  color: #FEE2E2 !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-header-pill--live {
+  background: #FEF2F2 !important;
+  border: 1px solid #EF4444 !important;
+  color: #B91C1C !important;
+}
+
+/* Botones de barra superior Admin — mismo estilo exacto */
+.sbp-admin-social-bar__cfg {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  background: #161B22 !important;
+  border: 1px solid #2A313C !important;
+  color: #CBD5E1 !important;
+}
+
+.sbp-admin-social-bar__cfg:hover {
+  background: #112A22 !important;
+  border-color: #2A6F56 !important;
+  color: #7EE2B8 !important;
+}
+
+.sbp-autopub-toggle {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  background: #161B22 !important;
+  border: 1px solid #2A313C !important;
+  color: #CBD5E1 !important;
+}
+
+.sbp-autopub-toggle.is-active {
+  background: #112A22 !important;
+  border: 1px solid #2A6F56 !important;
+  color: #7EE2B8 !important;
+}
+
+/* Botón Saldo y Botón Tema — mismo borde 1px, misma altura 36px, mismo radio 8px */
+html[data-sbp-theme="dark"] .sbp-wallet-chip {
+  background: #161B22 !important;
+  border: 1px solid #2A313C !important;
+  color: #CBD5E1 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-wallet-chip strong {
+  color: #7EE2B8 !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-wallet-chip {
+  background: #ECFDF5 !important;
+  border: 1px solid #10B981 !important;
+  color: #065F46 !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-wallet-chip strong {
+  color: #047857 !important;
+}
+
+/* Botones CTA Gold / WhatsApp / Dark — mismo estilo exacto */
+html[data-sbp-theme="dark"] .sbp-btn--cta-gold,
+html[data-sbp-theme="dark"] .sbp-btn--whatsapp {
+  background: #112A22 !important;
+  border: 1px solid #2A6F56 !important;
+  color: #7EE2B8 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-btn--cta-gold:hover,
+html[data-sbp-theme="dark"] .sbp-btn--whatsapp:hover {
+  background: #17382E !important;
+  border-color: #388E6F !important;
+  color: #A7F3D0 !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-btn--cta-gold,
+html:not([data-sbp-theme="dark"]) .sbp-btn--whatsapp {
+  background: #ECFDF5 !important;
+  border: 1px solid #10B981 !important;
+  color: #065F46 !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-btn--cta-gold:hover,
+html:not([data-sbp-theme="dark"]) .sbp-btn--whatsapp:hover {
+  background: #D1FAE5 !important;
+  border-color: #059669 !important;
+  color: #064E3B !important;
+}
+
+/* Botones dentro del Casino VIP — mismo estilo exacto (8px + fondo tintado + borde 1px + texto luminoso) */
+.sbp-cvip-cta-lime,
+.sbp-cvip-mbar__dep,
+.sbp-cvip-plat-act,
+.sbp-cvip-mchip.is-active,
+.sbp-sb-sport.is-active,
+.sbp-sb-tab.is-active,
+.sbp-plat-tab.is-active,
+html .sbp-cvip-ar-panel__frame .sbp-btn--green,
+html .sbp-cvip-ar-panel__frame .sbp-btn--primary,
+html .sbp-cvip-ar-panel__frame .sbp-ar-preset.is-active,
+html .sbp-cvip-ar-panel__frame .sbp-ar-pending-cta,
+html .sbp-cvip-ar-panel__frame .sbp-chip--accent,
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill.is-active,
+html .sbp-cvip-ar-panel__frame .sbp-bs-preset.is-active {
+  background: #1B2C12 !important;
+  border: 1px solid #5B9A24 !important;
+  color: #BEF264 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.sbp-cvip-cta-lime:hover,
+.sbp-cvip-mbar__dep:hover,
+.sbp-cvip-plat-act:hover,
+html .sbp-cvip-ar-panel__frame .sbp-btn--green:hover,
+html .sbp-cvip-ar-panel__frame .sbp-btn--primary:hover {
+  background: #253D19 !important;
+  border-color: #84CC16 !important;
+  color: #D9F99D !important;
+  filter: none !important;
+}
+
+.sbp-cvip-cta-glass,
+.sbp-cvip-sec__more,
+.sbp-cvip-mbar__menu,
+.sbp-cvip-mchip,
+.sbp-sb-tab,
+.sbp-sb-sport,
+.sbp-plat-tab,
+.sbp-cvip-demo-pill,
+html .sbp-cvip-ar-panel__frame .sbp-btn--outline,
+html .sbp-cvip-ar-panel__frame .sbp-ar-preset,
+html .sbp-cvip-ar-panel__frame .sbp-chip,
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill {
+  background: #1E1636 !important;
+  border: 1px solid #3A2E63 !important;
+  color: #CBD5E1 !important;
+  backdrop-filter: none !important;
+}
+
+.sbp-cvip-cta-glass:hover,
+.sbp-cvip-sec__more:hover,
+.sbp-cvip-mbar__menu:hover,
+.sbp-cvip-mchip:hover,
+.sbp-sb-tab:hover,
+.sbp-sb-sport:hover,
+.sbp-plat-tab:hover,
+.sbp-cvip-demo-pill:hover,
+html .sbp-cvip-ar-panel__frame .sbp-btn--outline:hover,
+html .sbp-cvip-ar-panel__frame .sbp-ar-preset:hover,
+html .sbp-cvip-ar-panel__frame .sbp-chip:hover,
+html .sbp-cvip-ar-panel__frame .sbp-mod-pill:hover {
+  background: #1B2C12 !important;
+  border-color: #5B9A24 !important;
+  color: #BEF264 !important;
+}
+
+.sbp-cvip-nav {
+  border-radius: 8px !important;
+}
+
+.sbp-cvip-nav.is-active {
+  background: #1B2C12 !important;
+  border: 1px solid #5B9A24 !important;
+  color: #BEF264 !important;
+  box-shadow: none !important;
+}
+
+.sbp-cvip-nav.is-active .sbp-cvip-nav__ico,
+.sbp-cvip-nav.is-active .sbp-cvip-nav__chev {
+  color: #BEF264 !important;
+}
+
+/* Badges de cabecera (ej. EL ARREJUNTAO · RESULTADOS OFICIALES) — misma línea sobria 6px */
+html[data-sbp-theme="dark"] .sbp-badge--magenta {
+  background: #2B1228 !important;
+  border: 1px solid #9D266A !important;
+  color: #F48CC2 !important;
+  border-radius: 6px !important;
+}
+
+html:not([data-sbp-theme="dark"]) .sbp-badge--magenta {
+  background: #FDF2F8 !important;
+  border: 1px solid #F472B6 !important;
+  color: #9D174D !important;
+  border-radius: 6px !important;
+}
+
 @media (max-width: 600px) {
   .sbp-fiscal-doc {
     padding: 14px 12px;
