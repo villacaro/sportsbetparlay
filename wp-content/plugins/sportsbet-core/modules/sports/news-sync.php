@@ -106,7 +106,6 @@ final class SBP_News_Sync {
 			array( 'sport' => 'futbol-argentino', 'source' => 'La Nación',       'url' => 'https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/deportes/futbol/',              'featured' => false, 'limit' => $mrss_cap ),
 			array( 'sport' => 'futbol-argentino', 'source' => 'AS Argentina',    'url' => 'https://feeds.as.com/mrss-s/pages/as/site/argentina.as.com/section/futbol/portada/',       'featured' => false, 'limit' => $mrss_cap ),
 			array( 'sport' => 'futbol-brasileno', 'source' => 'Mundo Deportivo', 'url' => 'https://www.mundodeportivo.com/rss/futbol/america',                                        'featured' => false, 'limit' => $mrss_cap, 'keywords' => array( 'brasil', 'brasileir', 'flamengo', 'palmeiras', 'corinthians', 'botafogo', 'santos', 'fluminense', 'sao paulo', 'são paulo', 'gremio', 'cruzeiro', 'mineiro', 'neymar', 'canarinha', 'seleçao', 'selecao', 'inter de porto', 'vasco', 'bahia' ) ),
-			array( 'sport' => 'futbol-brasileno', 'source' => 'Globo Esporte',   'url' => 'https://ge.globo.com/rss/ge/futebol/',                                                     'featured' => false, 'limit' => 1 ),
 			array( 'sport' => 'beisbol',          'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/beisbol',                                                    'featured' => false, 'limit' => $mrss_cap ),
 			array( 'sport' => 'tenis',            'source' => 'MARCA',           'url' => 'https://e00-marca.uecdn.es/rss/tenis.xml',                                                 'featured' => false, 'limit' => $mrss_cap ),
 			array( 'sport' => 'formula-1',        'source' => 'Motorsport.com',  'url' => 'https://lat.motorsport.com/rss/f1/news/',                                                'featured' => true,  'limit' => $mrss_cap ),
@@ -124,8 +123,8 @@ final class SBP_News_Sync {
 			array( 'sport' => 'hipica',           'source' => 'Meridiano',       'url' => 'https://www.meridiano.net/rss/hipismo',                                                    'featured' => false, 'limit' => $mrss_cap ),
 			array( 'sport' => 'golf',             'source' => 'MARCA',           'url' => 'https://e00-marca.uecdn.es/rss/golf.xml',                                                  'featured' => false, 'limit' => $mrss_cap ),
 			array( 'sport' => 'esports',          'source' => 'MARCA',           'url' => 'https://e00-marca.uecdn.es/rss/videojuegos.xml',                                           'featured' => false, 'limit' => $mrss_cap ),
-			array( 'sport' => 'tecnologia',       'source' => 'El País',         'url' => 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada',      'featured' => false, 'limit' => $mrss_cap ),
-			array( 'sport' => 'tecnologia',       'source' => 'Xataka',          'url' => 'https://feeds.weblogssl.com/xataka2',                                                      'featured' => false, 'limit' => $mrss_cap ),
+			array( 'sport' => 'tecnologia',       'source' => 'El País',         'url' => 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada',      'featured' => false, 'limit' => 1 ),
+			array( 'sport' => 'tecnologia',       'source' => 'Xataka',          'url' => 'https://feeds.weblogssl.com/xataka2',                                                      'featured' => false, 'limit' => 1 ),
 		);
 
 		foreach ( $mrss_sources as $src ) {
@@ -747,18 +746,24 @@ final class SBP_News_Sync {
 	}
 
 	/**
-	 * Filtra titulares incompletos, stubs de marcadores, portadas genéricas o basura de agenda.
+	 * Filtra titulares incompletos, stubs de marcadores, portadas genéricas o publicidad de terceros.
 	 */
 	private static function is_valid_headline( string $title ): bool {
-		$len = mb_strlen( trim( $title ), 'UTF-8' );
+		$trimmed = trim( $title );
+		$len     = mb_strlen( $trimmed, 'UTF-8' );
 		if ( $len < 22 ) {
 			return false;
 		}
-		if ( preg_match( '/\b(Noticias\s*$|Programaci[oó]n\s+de\b|204\d|203\d|en\s+vivo\s+minuto\s+a\s+minuto\s*$)/iu', $title ) ) {
+		// Descarta stubs simples tipo "Equipo A vs Equipo B" sin contexto editorial.
+		if ( preg_match( '/^[^:?!–—-]{3,42}\s+vs\.?\s+[^:?!–—-]{3,42}$/iu', $trimmed ) && str_word_count( $trimmed ) <= 8 ) {
+			return false;
+		}
+		// Descarta agenda genérica, calendarios vacíos o promociones de casas de apuestas ajenas.
+		if ( preg_match( '/\b(Noticias\s*$|Programaci[oó]n\s+de\b|Calendario\s+de\s+f[uú]tbol|204\d|203\d|en\s+vivo\s+minuto\s+a\s+minuto\s*$|supercuota|casino\s+marbella|cuota\s+mejorada|bono\s+de\s+bienvenida|betfair|codere|bet365|1xbet|kirolbet|winamax|sportium|apuestas\s+y\s+pron[oó]sticos|seat\s+le[oó]n|cupra|coche\s+el[eé]ctrico)\b/iu', $trimmed ) ) {
 			return false;
 		}
 		// Evita portadas SEO tipo "TUDN: Liga MX, Fútbol, Boxeo, MLB, NFL..."
-		if ( preg_match( '/^(TUDN|ESPN|FOX Deportes|MARCA)\s*:/iu', $title ) ) {
+		if ( preg_match( '/^(TUDN|ESPN|FOX Deportes|MARCA)\s*:/iu', $trimmed ) ) {
 			return false;
 		}
 		return true;
@@ -769,7 +774,7 @@ final class SBP_News_Sync {
 	 */
 	private static function is_mexico_football_headline( string $title ): bool {
 		return (bool) preg_match(
-			'/\b(liga\s*mx|chivas|guadalajara|am[eé]rica|cruz\s+azul|rayados|monterrey|tigres|toluca|pumas|pachuca|necaxa|quer[eé]taro|mazatl[aá]n|xolos|tijuana|santos\s+laguna|atlas|le[oó]n|ju[aá]rez|puebla|selecci[oó]n\s+mexicana|tri\b|apertura\s+20\d\d|clausura\s+20\d\d|f[uú]tbol\s+mexicano|liguilla|akron|azteca|banorte)\b/iu',
+			'/\b(liga\s*mx|chivas|guadalajara|am[eé]rica|cruz\s+azul|rayados|monterrey|tigres|toluca|pumas|pachuca|necaxa|quer[eé]taro|mazatl[aá]n|xolos|tijuana|santos\s+laguna|atlas|club\s+le[oó]n|la\s+fiera|fc\s+ju[aá]rez|puebla|selecci[oó]n\s+mexicana|tri\b|apertura\s+20\d\d|clausura\s+20\d\d|f[uú]tbol\s+mexicano|liguilla|akron|azteca|banorte)\b/iu',
 			$title
 		);
 	}
