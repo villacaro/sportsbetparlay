@@ -1,0 +1,19 @@
+{
+  "name": "Sportsbet Parlay",
+  "short_name": "Sportsbet",
+  "theme_color": "#260736",
+  "background_color": "#0B0E14",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/wp-content/themes/sportsbet-parlay/assets/images/favicon-192x192.png?v=20261206",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/wp-content/themes/sportsbet-parlay/assets/images/favicon-512x512.png?v=20261206",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

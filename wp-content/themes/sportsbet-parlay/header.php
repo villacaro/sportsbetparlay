@@ -177,9 +177,13 @@ $mega_menus = array(
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<script>(function(){try{var t=localStorage.getItem('sbp_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-sbp-theme',t);}}catch(e){}})();</script>
-	<link rel="icon" type="image/svg+xml" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon.svg' ); ?>" />
-	<link rel="shortcut icon" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon.svg' ); ?>" />
-	<link rel="apple-touch-icon" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-sportsbet-official.jpg' ); ?>" />
+	<link rel="icon" href="<?php echo esc_url( home_url( '/favicon.ico?v=20261206' ) ); ?>" sizes="48x48" />
+	<link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon-192x192.png?v=20261206' ); ?>" />
+	<link rel="icon" type="image/png" sizes="96x96" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon-96x96.png?v=20261206' ); ?>" />
+	<link rel="icon" type="image/png" sizes="48x48" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon-48x48.png?v=20261206' ); ?>" />
+	<link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/favicon-180x180.png?v=20261206' ); ?>" />
+	<link rel="manifest" href="<?php echo esc_url( get_template_directory_uri() . '/assets/images/site.webmanifest?v=20261206' ); ?>" />
+	<meta name="theme-color" content="#260736" />
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>

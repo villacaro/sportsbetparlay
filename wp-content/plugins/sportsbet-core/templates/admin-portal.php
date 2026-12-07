@@ -20,7 +20,7 @@ nocache_headers();
 
 $portal_url  = home_url( '/administrativo/' );
 $logo_url    = get_template_directory_uri() . '/assets/images/logo-sportsbet-official.jpg';
-$favicon_url = get_template_directory_uri() . '/assets/images/favicon.svg';
+$favicon_url = get_template_directory_uri() . '/assets/images/favicon-192x192.png?v=20261206';
 $is_allowed  = is_user_logged_in() && ( current_user_can( 'manage_options' ) || current_user_can( 'sbp_manage_payments' ) || current_user_can( 'sbp_manage_lottery' ) );
 $msg_ok      = isset( $_GET['sbp_ok'] ) ? sanitize_text_field( wp_unslash( $_GET['sbp_ok'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $msg_err     = isset( $_GET['sbp_err'] ) ? sanitize_text_field( wp_unslash( $_GET['sbp_err'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -35,7 +35,7 @@ if ( ! $is_allowed ) :
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta name="robots" content="noindex, nofollow" />
 	<title>Acceso Administrativo — Sportsbet Parlay</title>
-	<link rel="icon" type="image/svg+xml" href="<?php echo esc_url( $favicon_url ); ?>" />
+	<link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url( $favicon_url ); ?>" />
 	<style>
 		* { box-sizing: border-box; }
 		body {
@@ -455,7 +455,7 @@ $proc_labels = array(
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta name="robots" content="noindex, nofollow" />
 	<title>Administrativo — Sportsbet Parlay · El Arrejuntao</title>
-	<link rel="icon" type="image/svg+xml" href="<?php echo esc_url( $favicon_url ); ?>" />
+	<link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url( $favicon_url ); ?>" />
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
 	<style>
 		:root {
