@@ -14033,6 +14033,91 @@ html[data-sbp-theme="dark"] .sbp-match-row.is-live {
   background: linear-gradient(90deg, rgba(217, 30, 54, 0.12) 0%, #131720 40%);
 }
 
+/* 5B. Tarjetas Fútbol de América (MX / AR / BR), Picks de Parley y Archivo de Disciplinas en Tema Oscuro */
+html[data-sbp-theme="dark"] .sbp-latam-col,
+html[data-sbp-theme="dark"] .sbp-pick-card,
+html[data-sbp-theme="dark"] .sbp-espn-lead,
+html[data-sbp-theme="dark"] .sbp-espn-story {
+  background: #131720 !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+  color: #F1F5F9;
+}
+
+html[data-sbp-theme="dark"] .sbp-latam-col__brand h3,
+html[data-sbp-theme="dark"] .sbp-latam-mini__body h5,
+html[data-sbp-theme="dark"] .sbp-latam-mini__body h5 a,
+html[data-sbp-theme="dark"] .sbp-pick-match,
+html[data-sbp-theme="dark"] .sbp-pick-selection strong,
+html[data-sbp-theme="dark"] .sbp-pick-conf__head strong,
+html[data-sbp-theme="dark"] .sbp-espn-lead__title,
+html[data-sbp-theme="dark"] .sbp-espn-lead__title a,
+html[data-sbp-theme="dark"] .sbp-espn-story__title,
+html[data-sbp-theme="dark"] .sbp-espn-story__title a {
+  color: #F1F5F9 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-latam-mini__body h5 a:hover,
+html[data-sbp-theme="dark"] .sbp-espn-lead__title a:hover,
+html[data-sbp-theme="dark"] .sbp-espn-story__title a:hover {
+  color: #7EE2B8 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-latam-col__brand small,
+html[data-sbp-theme="dark"] .sbp-latam-mini__body span,
+html[data-sbp-theme="dark"] .sbp-pick-selection__label,
+html[data-sbp-theme="dark"] .sbp-pick-analysis,
+html[data-sbp-theme="dark"] .sbp-pick-conf__head,
+html[data-sbp-theme="dark"] .sbp-espn-lead__excerpt,
+html[data-sbp-theme="dark"] .sbp-espn-story__excerpt,
+html[data-sbp-theme="dark"] .sbp-espn-meta {
+  color: #94A3B8 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-latam-col__more {
+  color: #F48CC2 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-latam-col__more:hover {
+  color: #7EE2B8 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-latam-list {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-pick-selection {
+  background: #0F131B !important;
+  border-left-color: #2A6F56 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-pick-conf__bar {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-pick-toggle {
+  background: #161B22 !important;
+  border: 1px solid #2A313C !important;
+  color: #CBD5E1 !important;
+  border-radius: 8px !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-pick-toggle:hover,
+html[data-sbp-theme="dark"] .sbp-pick-toggle.is-active {
+  background: #112A22 !important;
+  border-color: #2A6F56 !important;
+  color: #7EE2B8 !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-pick-card.is-picked {
+  border-color: #2A6F56 !important;
+  box-shadow: 0 10px 26px rgba(17, 42, 34, 0.45) !important;
+}
+
+html[data-sbp-theme="dark"] .sbp-espn-story:hover {
+  border-color: rgba(126, 226, 184, 0.32) !important;
+}
+
 /* Logo oficial de El Arrejuntao 100% transparente (sin cuadro ni fondo blanco) */
 .sbp-cvip-nav__arlogo {
   display: inline-flex;

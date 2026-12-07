@@ -235,6 +235,17 @@ final class SBP_News_Sync {
 				'max_per_sport'=> 2,
 			),
 
+			// Cobertura Fútbol Brasileño en Español (ESPN / MARCA)
+			array(
+				'sport'        => 'futbol-brasileno',
+				'query'        => '(site:espn.com.mx OR site:espndeportes.espn.com OR site:marca.com) (Brasileirao OR Flamengo OR Palmeiras OR Botafogo OR Corinthians OR Neymar OR "seleccion de Brasil") when:7d',
+				'gl'           => 'MX',
+				'source_label' => 'ESPN Deportes',
+				'limit'        => 3,
+				'featured'     => false,
+				'auto_sport'   => false,
+			),
+
 			// Cobertura Venezolana (Hípica y LVBP)
 			array(
 				'sport'        => 'hipica',
