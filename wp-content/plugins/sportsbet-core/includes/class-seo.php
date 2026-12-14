@@ -77,11 +77,18 @@ final class SBP_SEO_Manager {
 		add_filter( 'wp_sitemaps_taxonomies', array( __CLASS__, 'filter_sitemap_taxonomies' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( __CLASS__, 'filter_sitemap_posts_query_args' ), 10, 2 );
 
+		// 3b. Integración nativa con Rank Math SEO (`sitemap_index.xml`, canonicals y robots) cuando esté activo.
+		add_filter( 'rank_math/frontend/canonical', array( __CLASS__, 'filter_rank_math_canonical' ), 20 );
+		add_filter( 'rank_math/frontend/robots', array( __CLASS__, 'filter_rank_math_robots' ), 20 );
+		add_filter( 'rank_math/sitemap/exclude_post_type', array( __CLASS__, 'filter_rank_math_exclude_post_type' ), 20, 2 );
+		add_filter( 'rank_math/sitemap/exclude_taxonomy', array( __CLASS__, 'filter_rank_math_exclude_taxonomy' ), 20, 2 );
+		add_filter( 'rank_math/sitemap/posts_to_exclude', array( __CLASS__, 'filter_rank_math_posts_to_exclude' ), 20 );
+
 		// 4. Redirecciones 301 limpias (sin cadenas) para consolidar duplicados `/category/<deporte>/` -> `/noticias/<deporte>/`.
 		add_action( 'template_redirect', array( __CLASS__, 'handle_clean_redirects' ), 1 );
 
-		// 5. `robots.txt` optimizado para evitar rastreo masivo de parámetros duplicados (`?liga=`, `?vista=`, etc.).
-		add_filter( 'robots_txt', array( __CLASS__, 'filter_robots_txt' ), 20, 2 );
+		// 5. `robots.txt` optimizado (prioridad 999 para ejecutarse después de Rank Math / Yoast).
+		add_filter( 'robots_txt', array( __CLASS__, 'filter_robots_txt' ), 999, 2 );
 
 		// 6. Cabecera HTTP Link canonical en respuestas parametrizadas para reforzar la señal a Googlebot.
 		add_action( 'send_headers', array( __CLASS__, 'send_canonical_http_header' ) );
@@ -326,6 +333,76 @@ final class SBP_SEO_Manager {
 			}
 		}
 		return $args;
+	}
+
+	/**
+	 * Rank Math SEO: garantiza que toda vista pública (incluidos archivos `deporte` y URLs parametrizadas)
+	 * tenga una URL canónica limpia sin `?liga=` ni `?vista=`.
+	 */
+	public static function filter_rank_math_canonical( string $canonical ): string {
+		$clean = self::get_current_canonical_url();
+		if ( '' === $canonical && '' !== $clean ) {
+			return $clean;
+		}
+		if ( '' !== $canonical && self::has_filter_query_params() && '' !== $clean ) {
+			return $clean;
+		}
+		if ( is_category() && '' !== $clean ) {
+			return $clean;
+		}
+		return $canonical;
+	}
+
+	/**
+	 * Rank Math SEO: asegura `noindex, follow` solo en rutas privadas/CPTs internos (nunca en URLs parametrizadas con canonical).
+	 *
+	 * @param array<string, string> $robots Directivas de Rank Math.
+	 * @return array<string, string>
+	 */
+	public static function filter_rank_math_robots( array $robots ): array {
+		$is_private_page = is_page( self::PRIVATE_PAGE_SLUGS );
+		$is_locked_lot   = is_page( 'loterias' ) && function_exists( 'sbp_is_public_lottery_open' ) && ! sbp_is_public_lottery_open();
+		$is_internal_cpt = is_singular( array( 'sbp_match', 'sbp_lottery_draw', 'sbp_casino_game' ) );
+
+		if ( $is_private_page || $is_locked_lot || $is_internal_cpt ) {
+			$robots['index']  = 'noindex';
+			$robots['follow'] = 'follow';
+		}
+		return $robots;
+	}
+
+	/**
+	 * Rank Math SEO: excluye CPTs internos del `sitemap_index.xml`.
+	 */
+	public static function filter_rank_math_exclude_post_type( bool $exclude, string $post_type ): bool {
+		if ( in_array( $post_type, array( 'sbp_match', 'sbp_lottery_draw', 'sbp_casino_game' ), true ) ) {
+			return true;
+		}
+		return $exclude;
+	}
+
+	/**
+	 * Rank Math SEO: excluye taxonomías duplicadas/internas del `sitemap_index.xml` (mantiene solo `deporte`).
+	 */
+	public static function filter_rank_math_exclude_taxonomy( bool $exclude, string $taxonomy ): bool {
+		if ( in_array( $taxonomy, array( 'category', 'post_tag', 'tipo_loteria', 'categoria_casino' ), true ) ) {
+			return true;
+		}
+		return $exclude;
+	}
+
+	/**
+	 * Rank Math SEO: excluye páginas privadas (`mi-cuenta`, `administrativo`, etc.) del sitemap de páginas.
+	 *
+	 * @param array<int, int> $ids IDs actualmente excluidos.
+	 * @return array<int, int>
+	 */
+	public static function filter_rank_math_posts_to_exclude( array $ids ): array {
+		$excluded = self::get_excluded_page_ids();
+		if ( empty( $excluded ) ) {
+			return $ids;
+		}
+		return array_values( array_unique( array_merge( $ids, $excluded ) ) );
 	}
 
 	/**

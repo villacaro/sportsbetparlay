@@ -169,19 +169,20 @@ final class SBP_SEO_Guardian {
 				);
 			}
 
-			// 7. Sondeo HTTP: `/wp-sitemap.xml` (sin users, sin CPTs internos, sin category duplicada).
-			$sm_resp = wp_remote_get( home_url( '/wp-sitemap.xml' ), array( 'timeout' => 5, 'redirection' => 2, 'sslverify' => false ) );
+			// 7. Sondeo HTTP: Sitemap XML activo (`sitemap_index.xml` si Rank Math/Yoast está activo, o `wp-sitemap.xml`).
+			$sitemap_path = ( defined( 'RANK_MATH_VERSION' ) || defined( 'WPSEO_VERSION' ) ) ? '/sitemap_index.xml' : '/wp-sitemap.xml';
+			$sm_resp      = wp_remote_get( home_url( $sitemap_path ), array( 'timeout' => 5, 'redirection' => 2, 'sslverify' => false ) );
 			if ( ! is_wp_error( $sm_resp ) && 200 === (int) wp_remote_retrieve_response_code( $sm_resp ) ) {
 				$sbody     = (string) wp_remote_retrieve_body( $sm_resp );
 				$bad_items = array();
-				foreach ( array( 'wp-sitemap-users', 'sbp_match', 'sbp_lottery_draw', 'sbp_casino_game', 'taxonomies-category', 'taxonomies-post_tag' ) as $needle ) {
+				foreach ( array( 'wp-sitemap-users', 'author-sitemap', 'sbp_match', 'sbp_lottery_draw', 'sbp_casino_game', 'category-sitemap', 'post_tag-sitemap', 'taxonomies-category', 'taxonomies-post_tag' ) as $needle ) {
 					if ( false !== strpos( $sbody, $needle ) ) {
 						$bad_items[] = $needle;
 					}
 				}
 				$checks[] = array(
 					'id'      => 'xml_sitemap',
-					'label'   => 'Sitemap XML limpio (/wp-sitemap.xml)',
+					'label'   => 'Sitemap XML limpio (' . $sitemap_path . ')',
 					'status'  => empty( $bad_items ) ? 'ok' : 'critical',
 					'detail'  => empty( $bad_items )
 						? 'HTTP 200 OK · Solo expone contenido editorial indexable (posts, páginas públicas y taxonomía deporte).'
@@ -191,9 +192,9 @@ final class SBP_SEO_Guardian {
 			} else {
 				$checks[] = array(
 					'id'      => 'xml_sitemap',
-					'label'   => 'Sitemap XML limpio (/wp-sitemap.xml)',
+					'label'   => 'Sitemap XML limpio (' . $sitemap_path . ')',
 					'status'  => 'warning',
-					'detail'  => 'No se pudo verificar /wp-sitemap.xml vía HTTP desde el servidor local.',
+					'detail'  => 'No se pudo verificar ' . $sitemap_path . ' vía HTTP desde el servidor local.',
 					'fixable' => false,
 				);
 			}
@@ -326,6 +327,10 @@ final class SBP_SEO_Guardian {
 			update_option( 'permalink_structure', '/%postname%/' );
 		}
 		flush_rewrite_rules();
+		if ( class_exists( '\RankMath\Sitemap\Cache' ) ) {
+			\RankMath\Sitemap\Cache::invalidate_storage();
+		}
+		do_action( 'litespeed_purge_all' );
 		self::run_audit( true );
 
 		wp_safe_redirect( add_query_arg( array( 'page' => 'sbp-seo-guardian', 'fixed' => '1' ), admin_url( 'options-general.php' ) ) );
