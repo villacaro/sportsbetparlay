@@ -151,7 +151,7 @@ $first_key     = array_key_first( $league_boards );
 
 							<!-- Columna Derecha: Enlace Ver directo / Ver previa -->
 							<div class="sbp-match-row__action">
-								<a class="sbp-match-cta <?php echo $is_live ? 'is-live' : ''; ?>" href="<?php echo esc_url( home_url( '/en-vivo/?liga=' . $key ) ); ?>">
+								<a class="sbp-match-cta <?php echo $is_live ? 'is-live' : ''; ?>" href="<?php echo esc_url( home_url( '/en-vivo/?liga=' . $key ) ); ?>" rel="nofollow">
 									<?php echo esc_html( $cta_label ); ?> <span aria-hidden="true">&rsaquo;</span>
 								</a>
 							</div>

@@ -3155,6 +3155,318 @@
     });
   });
 
+  // 8c. Portada Destacada #1: UEFA Champions League + "Qué ver en el fútbol internacional hoy"
+  //     Reproductor con 3 fases por encuentro (Previa · Durante el Partido · Post-Partido) y reloj VET.
+  document.querySelectorAll('[data-sbp-matchday-hub]').forEach((hub) => {
+    const posterEl = hub.querySelector('[data-md-poster]');
+    const tourneyEl = hub.querySelector('[data-md-tourney]');
+    const statusBadgeEl = hub.querySelector('[data-md-status-badge]');
+    const homeCrestEl = hub.querySelector('[data-md-home-crest]');
+    const awayCrestEl = hub.querySelector('[data-md-away-crest]');
+    const homeNameEl = hub.querySelector('[data-md-home-name]');
+    const awayNameEl = hub.querySelector('[data-md-away-name]');
+    const scoreEl = hub.querySelector('[data-md-score]');
+    const playInlineBtns = Array.from(hub.querySelectorAll('[data-md-play-inline]'));
+    const embedWrapEl = hub.querySelector('[data-md-embed-wrap]');
+    const embedFrameEl = hub.querySelector('[data-md-embed-frame]');
+    const embedCaptionEl = hub.querySelector('[data-md-embed-caption]');
+    const embedExtEl = hub.querySelector('[data-md-embed-ext]');
+    const embedCloseBtn = hub.querySelector('[data-md-embed-close]');
+    const videoTitleEl = hub.querySelector('[data-md-video-title]');
+    const summaryEl = hub.querySelector('[data-md-summary]');
+    const venueEl = hub.querySelector('[data-md-venue]');
+    const channelEl = hub.querySelector('[data-md-channel]');
+    const watchBtnEl = hub.querySelector('[data-md-watch-btn]');
+    const watchLabelEl = hub.querySelector('[data-md-watch-label]');
+    const phaseBtns = Array.from(hub.querySelectorAll('[data-md-phase]'));
+    const uclCards = Array.from(hub.querySelectorAll('.sbp-ucl-match-card[data-md-select]'));
+    const agendaRows = Array.from(hub.querySelectorAll('[data-md-row]'));
+    const filterBtns = Array.from(hub.querySelectorAll('[data-md-filter]'));
+    const vetClockEl = hub.querySelector('[data-vet-clock] strong');
+    const playerEl = hub.querySelector('[data-md-player]');
+
+    let currentMatch = null;
+    let currentPhase = 'post';
+    let embedOpen = false;
+    let embedReqSeq = 0;
+
+    function parseMatchAttr(el) {
+      const raw = el ? el.getAttribute('data-md-match') : '';
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function computeAutoPhase(match) {
+      if (!match) return 'pre';
+      if (match.kickoff_iso) {
+        const koMs = Date.parse(match.kickoff_iso);
+        if (!Number.isNaN(koMs)) {
+          const diffMin = Math.floor((Date.now() - koMs) / 60000);
+          if (diffMin >= 0 && diffMin <= 125) return 'live';
+          if (diffMin > 125) return 'post';
+          return 'pre';
+        }
+      }
+      return match.default_phase || 'post';
+    }
+
+    function buildCrestMarkup(name, abbr, color, logoUrl, size) {
+      const safeName = String(name || '').replace(/"/g, '&quot;');
+      const safeAbbr = String(abbr || 'FC').replace(/</g, '&lt;');
+      const safeColor = String(color || '#1D4ED8').replace(/"/g, '');
+      const s = Number(size) || 44;
+      if (logoUrl) {
+        const safeUrl = String(logoUrl).replace(/"/g, '&quot;');
+        return `<img class="sbp-md-crest" src="${safeUrl}" alt="${safeName}" width="${s}" height="${s}" onerror="this.style.display='none';if(this.nextElementSibling){this.nextElementSibling.style.display='inline-flex';}" /><span class="sbp-md-shield" style="--club-bg:${safeColor};width:${s}px;height:${s}px;display:none;" aria-hidden="true">${safeAbbr}</span>`;
+      }
+      return `<span class="sbp-md-shield" style="--club-bg:${safeColor};width:${s}px;height:${s}px;" aria-hidden="true">${safeAbbr}</span>`;
+    }
+
+    function renderMatchPlayer(match, requestedPhase) {
+      if (!match || !match.videos) return;
+      currentMatch = match;
+      const phase = ['pre', 'live', 'post'].includes(requestedPhase) ? requestedPhase : computeAutoPhase(match);
+      currentPhase = phase;
+      const vid = match.videos[phase] || match.videos.post || match.videos.pre;
+
+      if (posterEl && match.image) {
+        posterEl.src = match.image;
+        posterEl.alt = `${match.home || ''} vs ${match.away || ''}`;
+      }
+      if (tourneyEl) {
+        tourneyEl.textContent = `${match.tournament || ''} · ${match.stage || ''}`.replace(/^\s*·\s*|\s*·\s*$/g, '');
+      }
+      if (statusBadgeEl) {
+        statusBadgeEl.classList.remove('is-pre', 'is-live', 'is-post');
+        statusBadgeEl.classList.add(`is-${phase}`);
+        statusBadgeEl.textContent =
+          phase === 'live'
+            ? '● EN VIVO · ENCUENTRO'
+            : phase === 'post'
+            ? '✓ POST-PARTIDO · RESUMEN'
+            : '⏱ PREVIA ACTIVA';
+      }
+      if (homeCrestEl) {
+        homeCrestEl.innerHTML = buildCrestMarkup(match.home, match.home_abbr, match.home_color, match.home_logo, 44);
+      }
+      if (awayCrestEl) {
+        awayCrestEl.innerHTML = buildCrestMarkup(match.away, match.away_abbr, match.away_color, match.away_logo, 44);
+      }
+      if (homeNameEl) homeNameEl.textContent = match.home || '';
+      if (awayNameEl) awayNameEl.textContent = match.away || '';
+      if (scoreEl) scoreEl.textContent = match.score ? match.score : (match.time_vet || 'HOY');
+      if (videoTitleEl && vid) videoTitleEl.textContent = vid.title || '';
+      if (summaryEl) summaryEl.textContent = match.summary || '';
+      if (venueEl) venueEl.textContent = `🏟️ ${match.venue || ''}`;
+      if (channelEl) channelEl.textContent = `📺 ${match.channel || ''}`;
+      if (watchBtnEl && vid) watchBtnEl.href = vid.url || '#';
+      if (watchLabelEl && vid) watchLabelEl.textContent = vid.label || 'Ver Video';
+
+      phaseBtns.forEach((btn) => {
+        const isAct = btn.getAttribute('data-md-phase') === phase;
+        btn.classList.toggle('is-active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+
+      uclCards.forEach((card) => {
+        const m = parseMatchAttr(card);
+        card.classList.toggle('is-active', Boolean(m && m.id === match.id));
+      });
+      agendaRows.forEach((row) => {
+        const m = parseMatchAttr(row);
+        row.classList.toggle('is-selected', Boolean(m && m.id === match.id));
+      });
+    }
+
+    function closeInlineEmbed() {
+      embedOpen = false;
+      embedReqSeq += 1;
+      if (embedWrapEl) embedWrapEl.hidden = true;
+      if (embedFrameEl) embedFrameEl.innerHTML = '';
+    }
+
+    async function openInlineEmbed(match, phase) {
+      if (!match || !match.videos || !embedWrapEl || !embedFrameEl) return;
+      const vid = match.videos[phase] || match.videos.post || match.videos.pre;
+      if (!vid) return;
+
+      embedOpen = true;
+      const reqId = ++embedReqSeq;
+      embedWrapEl.hidden = false;
+      if (embedCaptionEl) {
+        embedCaptionEl.textContent = `${match.home} vs ${match.away} · ${vid.label || ''}`;
+      }
+      if (embedExtEl) {
+        embedExtEl.href = vid.url || '#';
+      }
+
+      function mountIframe(embedUrl, watchUrl) {
+        if (reqId !== embedReqSeq) return;
+        if (embedExtEl && watchUrl) embedExtEl.href = watchUrl;
+        if (watchBtnEl && watchUrl) watchBtnEl.href = watchUrl;
+        const safeSrc = String(embedUrl).replace(/"/g, '&quot;');
+        const safeTitle = String(vid.title || 'Video deportivo').replace(/"/g, '&quot;');
+        embedFrameEl.innerHTML = `<iframe src="${safeSrc}" title="${safeTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      }
+
+      // 1. Si ya hay un ID manual guardado desde wp-admin, reproducir inmediatamente.
+      if (vid.embed_id && /^[a-zA-Z0-9_-]{11}$/.test(vid.embed_id)) {
+        mountIframe(
+          `https://www.youtube-nocookie.com/embed/${vid.embed_id}?autoplay=1&rel=0&modestbranding=1`,
+          `https://www.youtube.com/watch?v=${vid.embed_id}`
+        );
+        return;
+      }
+
+      // 2. Resolver video oficial automáticamente desde el endpoint REST de WordPress.
+      embedFrameEl.innerHTML = '<div class="sbp-ucl-embed__state"><span>Cargando video oficial del encuentro...</span></div>';
+      try {
+        const params = new URLSearchParams({
+          match_id: match.id || '',
+          phase: phase || 'post',
+          q: vid.query || `${match.home || ''} ${match.away || ''} ${match.tournament || ''}`,
+        });
+        const res = await fetch(`${cfg.restUrl}matchday-video?${params.toString()}`);
+        const data = await res.json();
+        if (reqId !== embedReqSeq) return;
+        if (res.ok && data && data.embed_url) {
+          if (data.video_id) {
+            vid.embed_id = data.video_id;
+          }
+          mountIframe(data.embed_url, data.watch_url || vid.url);
+          return;
+        }
+        throw new Error('fallback');
+      } catch (err) {
+        if (reqId !== embedReqSeq) return;
+        const fallbackUrl = String(vid.url || '#').replace(/"/g, '&quot;');
+        embedFrameEl.innerHTML = `<div class="sbp-ucl-embed__state"><p style="margin:0;">Este video se reproduce directamente en YouTube.</p><a class="sbp-btn sbp-btn--sm sbp-ucl-watch-cta" href="${fallbackUrl}" target="_blank" rel="noopener noreferrer">▶ Abrir Video en YouTube ↗</a></div>`;
+      }
+    }
+
+    // Estado inicial desde la primera tarjeta Champions League.
+    if (uclCards.length > 0) {
+      const initMatch = parseMatchAttr(uclCards[0]);
+      if (initMatch) {
+        currentMatch = initMatch;
+        currentPhase = computeAutoPhase(initMatch);
+      }
+    }
+
+    // Botones "▶ Reproducir Aquí" (círculo central + botón verde).
+    playInlineBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (currentMatch) {
+          openInlineEmbed(currentMatch, currentPhase);
+        }
+      });
+    });
+
+    if (embedCloseBtn) {
+      embedCloseBtn.addEventListener('click', closeInlineEmbed);
+    }
+
+    // Cambio de fase dentro del reproductor (1. Previa | 2. En Vivo | 3. Resumen Post-Partido).
+    phaseBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ph = btn.getAttribute('data-md-phase') || 'pre';
+        if (currentMatch) {
+          renderMatchPlayer(currentMatch, ph);
+          if (embedOpen) {
+            openInlineEmbed(currentMatch, ph);
+          }
+        }
+      });
+    });
+
+    // Selección de partido desde tarjetas Champions League o botón de partido en la tabla de hoy.
+    hub.querySelectorAll('[data-md-select]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const match = parseMatchAttr(trigger);
+        if (!match) return;
+        const autoPh = computeAutoPhase(match);
+        renderMatchPlayer(match, autoPh);
+        if (embedOpen) {
+          openInlineEmbed(match, autoPh);
+        }
+        if (playerEl && trigger.closest('[data-md-row]')) {
+          playerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+
+    // Botones directos por fase en cada fila de la agenda (Previa · En Vivo · Resumen) -> reproducen embebido al instante.
+    hub.querySelectorAll('[data-md-select-phase]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const match = parseMatchAttr(btn);
+        const phase = btn.getAttribute('data-md-select-phase') || 'pre';
+        if (!match) return;
+        renderMatchPlayer(match, phase);
+        openInlineEmbed(match, phase);
+        if (playerEl) {
+          playerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+
+    // Filtros por torneo en "Qué ver en el fútbol internacional hoy".
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-md-filter') || 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        agendaRows.forEach((row) => {
+          const rKey = row.getAttribute('data-md-filter-key') || '';
+          row.style.display = (key === 'all' || rKey === key) ? '' : 'none';
+        });
+      });
+    });
+
+    // Reloj en vivo hora de Venezuela (UTC-4) y transición automática Previa → En Vivo → Finalizado.
+    function syncVenezuelaLifecycle() {
+      if (vetClockEl) {
+        try {
+          vetClockEl.textContent = new Intl.DateTimeFormat('es-VE', {
+            timeZone: 'America/Caracas',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+          }).format(new Date());
+        } catch (e) {
+          // Fallback silencioso si el navegador no soporta timeZone IANA.
+        }
+      }
+
+      agendaRows.forEach((row) => {
+        const ko = row.getAttribute('data-md-kickoff') || '';
+        const koMs = Date.parse(ko);
+        if (Number.isNaN(koMs)) return;
+        const diffMin = Math.floor((Date.now() - koMs) / 60000);
+        const phase = diffMin >= 0 && diffMin <= 125 ? 'live' : (diffMin > 125 ? 'post' : 'pre');
+
+        row.classList.remove('is-phase-pre', 'is-phase-live', 'is-phase-post');
+        row.classList.add(`is-phase-${phase}`);
+
+        const stateEl = row.querySelector('[data-md-row-state]');
+        if (stateEl) {
+          stateEl.classList.remove('is-pre', 'is-live', 'is-post');
+          stateEl.classList.add(`is-${phase}`);
+          stateEl.textContent = phase === 'live' ? '● EN VIVO' : (phase === 'post' ? '✓ Finalizado' : 'Previa');
+        }
+
+        row.querySelectorAll('[data-md-select-phase]').forEach((vbtn) => {
+          vbtn.classList.toggle('is-recommended', vbtn.getAttribute('data-md-select-phase') === phase);
+        });
+      });
+    }
+
+    syncVenezuelaLifecycle();
+    setInterval(syncVenezuelaLifecycle, 60000);
+  });
+
   // 8. Copiar enlace en botones de compartir noticias.
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-copy-url]');

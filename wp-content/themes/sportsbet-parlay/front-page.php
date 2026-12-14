@@ -13,6 +13,9 @@ $GLOBALS['sbp_shown_post_ids'] = array();
 <main class="sbp-main">
 	<div class="sbp-container">
 		<?php
+		// 00. DESTACADO #1 EN PORTADA: UEFA Champions League (Logo + Imágenes + Videos Pre/En Vivo/Post) + Agenda "Qué ver en el fútbol internacional hoy".
+		get_template_part( 'template-parts/champions-matchday-spotlight' );
+
 		// 0. Lo Más Resaltante de Hoy — 5 titulares deportivos clave del día (dinámico y variado).
 		get_template_part( 'template-parts/sunday-agenda' );
 

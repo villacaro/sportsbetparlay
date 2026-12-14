@@ -35,6 +35,16 @@ final class SBP_REST_API {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/matchday-video',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_matchday_video' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/draws',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -673,6 +683,32 @@ final class SBP_REST_API {
 				'ok'      => true,
 				'rg'      => $saved,
 				'message' => 'Tus límites de Juego Responsable (+18) fueron guardados y aplicados inmediatamente.',
+			),
+			200
+		);
+	}
+
+	/**
+	 * Resuelve el video embebible de YouTube (manual wp-admin o automático cacheado) para un encuentro y fase.
+	 */
+	public static function get_matchday_video( WP_REST_Request $request ): WP_REST_Response {
+		if ( ! class_exists( 'SBP_Matchday_Videos' ) ) {
+			return new WP_REST_Response( array( 'ok' => false, 'message' => 'Módulo de videos no disponible.' ), 500 );
+		}
+		$match_id = sanitize_key( (string) $request->get_param( 'match_id' ) );
+		$phase    = sanitize_key( (string) $request->get_param( 'phase' ) );
+		$query    = sanitize_text_field( (string) $request->get_param( 'q' ) );
+
+		$resolved = SBP_Matchday_Videos::resolve_video( $match_id, $phase ?: 'post', $query );
+		return new WP_REST_Response(
+			array(
+				'ok'        => true,
+				'match_id'  => $match_id,
+				'phase'     => $phase ?: 'post',
+				'video_id'  => $resolved['video_id'],
+				'embed_url' => $resolved['embed_url'],
+				'watch_url' => $resolved['watch_url'],
+				'source'    => $resolved['source'],
 			),
 			200
 		);

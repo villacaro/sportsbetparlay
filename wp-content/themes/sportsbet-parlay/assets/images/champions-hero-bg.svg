@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bgMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050B24"/>
+      <stop offset="45%" stop-color="#0A1B5C"/>
+      <stop offset="100%" stop-color="#07102E"/>
+    </linearGradient>
+    <radialGradient id="beamL" cx="18%" cy="12%" r="55%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beamR" cx="85%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#C81D77" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#C81D77" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="420" fill="url(#bgMain)"/>
+  <rect width="1200" height="420" fill="url(#beamL)"/>
+  <rect width="1200" height="420" fill="url(#beamR)"/>
+
+  <!-- Subtle Starfield Geometric Arcs -->
+  <g fill="none" stroke="rgba(147,197,253,0.12)" stroke-width="1.5">
+    <circle cx="980" cy="210" r="190"/>
+    <circle cx="980" cy="210" r="260"/>
+    <circle cx="980" cy="210" r="330"/>
+    <circle cx="180" cy="390" r="240"/>
+  </g>
+
+  <!-- Large Watermark Starball on Right -->
+  <g transform="translate(1010, 200)" opacity="0.14">
+    <circle r="150" fill="url(#starGlow)" stroke="#93C5FD" stroke-width="2"/>
+    <polygon points="0,-52 15,-17 52,-13 23,10 32,48 0,28 -32,48 -23,10 -52,-13 -15,-17" fill="#E0F2FE"/>
+    <polygon points="0,-122 9,-99 33,-97 14,-82 20,-59 0,-72 -20,-59 -14,-82 -33,-97 -9,-99" fill="#BAE6FD"/>
+    <polygon points="94,-62 102,-41 124,-39 107,-25 112,-4 94,-15 76,-4 81,-25 64,-39 86,-41" fill="#BAE6FD"/>
+    <polygon points="-94,-62 -86,-41 -64,-39 -81,-25 -76,-4 -94,-15 -112,-4 -107,-25 -124,-39 -102,-41" fill="#BAE6FD"/>
+    <polygon points="92,46 100,66 122,68 105,82 110,102 92,91 74,102 79,82 62,68 84,66" fill="#93C5FD"/>
+    <polygon points="-92,46 -84,66 -62,68 -79,82 -74,102 -92,91 -110,102 -105,82 -122,68 -100,66" fill="#93C5FD"/>
+  </g>
+
+  <!-- Subtle Star Sparks -->
+  <g fill="#E0F2FE" opacity="0.45">
+    <circle cx="110" cy="64" r="2"/>
+    <circle cx="240" cy="38" r="1.5"/>
+    <circle cx="420" cy="82" r="2"/>
+    <circle cx="640" cy="48" r="1.8"/>
+    <circle cx="780" cy="96" r="1.5"/>
+    <circle cx="890" cy="54" r="2.2"/>
+    <circle cx="1120" cy="88" r="1.8"/>
+    <circle cx="520" cy="340" r="1.5"/>
+  </g>
+</svg>

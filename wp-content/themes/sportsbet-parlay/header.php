@@ -205,10 +205,24 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 				</span>
 			</div>
 			<div class="sbp-admin-social-bar__right">
-				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( home_url( '/administrativo/' ) ); ?>">
+				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( home_url( '/administrativo/' ) ); ?>" rel="nofollow">
 					🏦 Portal Administrativo
 				</a>
-				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-social-autoposter' ) ); ?>">
+				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( admin_url( 'options-general.php?page=sbp-matchday-videos' ) ); ?>" rel="nofollow">
+					🎬 Videos Portada
+				</a>
+				<?php if ( class_exists( 'SBP_SEO_Guardian' ) ) :
+					$seo_rep = SBP_SEO_Guardian::get_last_report();
+					$seo_ok  = 'ok' === (string) ( $seo_rep['overall'] ?? 'ok' );
+					$seo_lbl = $seo_ok
+						? sprintf( '🛡️ SEO: OK (%d/%d)', (int) ( $seo_rep['ok_count'] ?? 0 ), (int) ( $seo_rep['total'] ?? 0 ) )
+						: sprintf( '⚠️ SEO: %d alerta(s)', (int) ( ( $seo_rep['critical_count'] ?? 0 ) + ( $seo_rep['warn_count'] ?? 0 ) ) );
+					?>
+					<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( admin_url( 'options-general.php?page=sbp-seo-guardian' ) ); ?>" rel="nofollow">
+						<?php echo esc_html( $seo_lbl ); ?>
+					</a>
+				<?php endif; ?>
+				<a class="sbp-admin-social-bar__cfg" href="<?php echo esc_url( admin_url( 'admin.php?page=sbp-social-autoposter' ) ); ?>" rel="nofollow">
 					Configurar X / IG
 				</a>
 				<button
@@ -264,30 +278,34 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 						<div class="sbp-mega-drop__caret" aria-hidden="true"></div>
 						<div class="sbp-mega-drop__inner">
 							<div class="sbp-mega-drop__sidebar">
-								<?php foreach ( $m_data['sidebar'] as $s_link ) : ?>
-									<a href="<?php echo esc_url( $s_link[1] ); ?>"><?php echo esc_html( $s_link[0] ); ?></a>
+								<?php foreach ( $m_data['sidebar'] as $s_link ) :
+									$is_param = false !== strpos( (string) $s_link[1], '?' );
+									?>
+									<a href="<?php echo esc_url( $s_link[1] ); ?>"<?php echo $is_param ? ' rel="nofollow"' : ''; ?>><?php echo esc_html( $s_link[0] ); ?></a>
 								<?php endforeach; ?>
 							</div>
 							<div class="sbp-mega-drop__comp">
 								<div class="sbp-mega-drop__comp-title">Competiciones</div>
 								<div class="sbp-mega-drop__grid">
 									<?php foreach ( $m_data['leagues'] as $lg ) :
-										$lg_url = ! empty( $lg['custom_url'] ) ? $lg['custom_url'] : $m_data['url'] . '?liga=' . $lg['slug'];
+										$lg_url    = ! empty( $lg['custom_url'] ) ? $lg['custom_url'] : $m_data['url'] . '?liga=' . $lg['slug'];
+										$lg_param  = false !== strpos( (string) $lg_url, '?' );
+										$lg_rel    = $lg_param ? ' rel="nofollow"' : '';
 										?>
 										<div class="sbp-mega-league">
-											<a class="sbp-mega-league__badge" href="<?php echo esc_url( $lg_url ); ?>" style="background: <?php echo esc_attr( $lg['bg'] ); ?>;">
+											<a class="sbp-mega-league__badge" href="<?php echo esc_url( $lg_url ); ?>"<?php echo $lg_rel; ?> style="background: <?php echo esc_attr( $lg['bg'] ); ?>;">
 												<?php echo esc_html( $lg['code'] ); ?>
 											</a>
 											<div class="sbp-mega-league__info">
-												<a class="sbp-mega-league__name" href="<?php echo esc_url( $lg_url ); ?>">
+												<a class="sbp-mega-league__name" href="<?php echo esc_url( $lg_url ); ?>"<?php echo $lg_rel; ?>>
 													<?php echo esc_html( $lg['name'] ); ?>
 												</a>
 												<div class="sbp-mega-league__links">
-													<a href="<?php echo esc_url( $base_live . '?liga=' . $lg['slug'] ); ?>">Resultados</a>
+													<a href="<?php echo esc_url( $base_live . '?liga=' . $lg['slug'] ); ?>" rel="nofollow">Resultados</a>
 													<span>|</span>
-													<a href="<?php echo esc_url( $base_live . '?liga=' . $lg['slug'] . '#posiciones' ); ?>">Posiciones</a>
+													<a href="<?php echo esc_url( $base_live . '?liga=' . $lg['slug'] . '#posiciones' ); ?>" rel="nofollow">Posiciones</a>
 													<span>|</span>
-													<a href="<?php echo esc_url( $lg_url ); ?>">Calendario</a>
+													<a href="<?php echo esc_url( $lg_url ); ?>"<?php echo $lg_rel; ?>>Calendario</a>
 												</div>
 											</div>
 										</div>
@@ -347,7 +365,7 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 						<strong data-sbp-wallet-balance>$<?php echo esc_html( number_format( (float) $wallet['balance_available'], 2 ) ); ?></strong>
 					</a>
 				<?php else : ?>
-					<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-header-login-btn" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">Entrar</a>
+					<a class="sbp-btn sbp-btn--sm sbp-btn--ghost sbp-header-login-btn" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" rel="nofollow">Entrar</a>
 				<?php endif; ?>
 			</div>
 		</div>

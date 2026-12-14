@@ -54,12 +54,15 @@ function sbp_can_user_access_lottery_taquilla(): bool {
 // Carga de clases principales.
 require_once SBP_CORE_PATH . 'includes/class-roles.php';
 require_once SBP_CORE_PATH . 'includes/class-activator.php';
+require_once SBP_CORE_PATH . 'includes/class-seo.php';
+require_once SBP_CORE_PATH . 'includes/class-seo-guardian.php';
 
 // Módulos Fase 1A: Deportes, Marcadores, Noticias en Tiempo Real y Cabina de Comentaristas.
 require_once SBP_CORE_PATH . 'modules/sports/cpt-matches.php';
 require_once SBP_CORE_PATH . 'modules/sports/live-feed.php';
 require_once SBP_CORE_PATH . 'modules/sports/commentators.php';
 require_once SBP_CORE_PATH . 'modules/sports/news-sync.php';
+require_once SBP_CORE_PATH . 'modules/sports/matchday-videos.php';
 
 // Módulos Fase 1B: Billetera Única y Loterías.
 require_once SBP_CORE_PATH . 'modules/wallet/class-wallet.php';
@@ -125,8 +128,11 @@ final class SBP_Core {
 	 * Inicializa los módulos activos del plugin.
 	 */
 	public function boot_modules(): void {
+		SBP_SEO_Manager::init();
+		SBP_SEO_Guardian::init();
 		SBP_Sports_CPT::init();
 		SBP_News_Sync::init();
+		SBP_Matchday_Videos::init();
 		SBP_Social_Autoposter::init();
 		SBP_Lottery_CPT::init();
 		SBP_Lottery_Invoices::init();
