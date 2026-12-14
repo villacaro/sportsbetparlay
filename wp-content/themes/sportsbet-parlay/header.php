@@ -416,10 +416,10 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 					<small>Regístrate (+18) para recargar por Pago Móvil (BDV / Bancamiga) y recibir tu <strong>Factura Electrónica por Correo o WhatsApp</strong>.</small>
 				</div>
 				<div class="sbp-play-modal__auth-btns">
-					<a class="sbp-btn sbp-btn--cta-gold sbp-btn--lg" href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>">
+					<a class="sbp-btn sbp-btn--cta-gold sbp-btn--lg" href="<?php echo esc_url( home_url( '/mi-cuenta/?modo=registro&redirect_to=' . rawurlencode( home_url( '/loterias/' ) ) ) ); ?>" rel="nofollow">
 						✨ Crear Cuenta (+18)
 					</a>
-					<a class="sbp-btn sbp-btn--outline" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
+					<a class="sbp-btn sbp-btn--outline" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" rel="nofollow">
 						Iniciar Sesión
 					</a>
 				</div>
@@ -431,7 +431,7 @@ if ( current_user_can( 'manage_options' ) && class_exists( 'SBP_Social_Autoposte
 					<small>Saldo disponible: <strong class="sbp-text-green">$<?php echo esc_html( number_format( (float) ( $wallet['balance_available'] ?? 0 ), 2 ) ); ?> USD</strong> · Factura Electrónica por Correo o WhatsApp.</small>
 				</div>
 				<div class="sbp-play-modal__auth-btns">
-					<a class="sbp-btn sbp-btn--green" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>">
+					<a class="sbp-btn sbp-btn--green" href="<?php echo esc_url( home_url( '/mi-cuenta/' ) ); ?>" rel="nofollow">
 						💳 Recargar / Mi Billetera
 					</a>
 				</div>

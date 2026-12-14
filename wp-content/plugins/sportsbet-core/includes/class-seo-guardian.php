@@ -248,9 +248,10 @@ final class SBP_SEO_Guardian {
 			}
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Lectura local de plantilla del tema.
 			$src = (string) file_get_contents( $path );
-			if ( preg_match_all( '/<a\b[^>]*\?(?:liga|vista|modo)=[^>]*>/i', $src, $matches ) ) {
+			// Captura etiquetas `<a ...>` completas aunque contengan bloques `<?php ... ?>` en sus atributos.
+			if ( preg_match_all( '/<a\b(?:<\?php.*?\?>|[^>])*>/is', $src, $matches ) ) {
 				foreach ( $matches[0] as $tag ) {
-					if ( false === stripos( $tag, 'nofollow' ) ) {
+					if ( preg_match( '/\?(?:liga|vista|modo)=/i', $tag ) && false === stripos( $tag, 'nofollow' ) ) {
 						$offenders[] = basename( $path );
 						break;
 					}
